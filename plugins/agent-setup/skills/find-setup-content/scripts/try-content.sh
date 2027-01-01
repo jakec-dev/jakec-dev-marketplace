@@ -167,7 +167,7 @@ loaded_without_hooks() {
       return 0
       ;;
     */CLAUDE.md | */AGENTS.md)
-      if touched_files "$checkout" "$transcript" | grep -q "^${path%/*}/"; then echo touched; else echo no; fi
+      if grep -q "^${path%/*}/" < <(touched_files "$checkout" "$transcript"); then echo touched; else echo no; fi
       return 0
       ;;
     .claude/rules/*.md) ;;
@@ -386,8 +386,8 @@ done
 
 has_skills=0
 has_instructions=0
-if watched_paths "$spec" | grep -q '\.claude/skills/'; then has_skills=1; fi
-if watched_paths "$spec" | grep -qv '\.claude/skills/'; then has_instructions=1; fi
+if grep -q '\.claude/skills/' < <(watched_paths "$spec"); then has_skills=1; fi
+if grep -qv '\.claude/skills/' < <(watched_paths "$spec"); then has_instructions=1; fi
 for arm in with without; do
   awk -F '\t' -v arm="$arm" -v skills="$has_skills" -v instructions="$has_instructions" '
     NR > 1 && $1 == arm {
