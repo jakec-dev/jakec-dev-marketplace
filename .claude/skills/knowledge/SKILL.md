@@ -155,6 +155,7 @@ table of contents, so a ledger left behind would name sections that no longer ex
      on unchanged lines too
    - an `excluded` reason that names a section the new documentation no longer has
    - a fact that two files now both state, because the documentation split its section
-8. **Rerun the evals:** `claude plugin eval plugins/agent-setup`. Where a case gets worse, check its grader against the
-   new documentation before blaming the plugin.
+8. **Rerun the evals:** `claude plugin eval plugins/agent-setup --judge-model sonnet --keep-temp`. The default judge,
+   Haiku, splits its votes on long answers such as an audit. Where a case gets worse, read the answer in its trace and
+   check its grader against the new documentation before blaming the plugin.
 9. **Report** as in step 9 of the build, then delete `upstream/refresh/old` and `upstream/refresh/packets`.

@@ -16,7 +16,7 @@ In development. Six skills are ready to use; the rest of the setup, and the auto
 
 | Skill | What it does |
 | --- | --- |
-| `/agent-setup:find-setup-content` | Proposes what the setup should hold, and finds what does nothing or has gone stale, each tested with and without it |
+| `/agent-setup:find-setup-content` | Proposes what the setup should hold, and audits the setup you have: what fails silently, what does nothing, what has gone stale and what to improve |
 | `/agent-setup:write-hook` | Writes, fixes or explains a hook, or says when another tool fits better |
 | `/agent-setup:write-rule` | Writes, fixes or explains a rule in `.claude/rules/`, or says when another tool fits better |
 | `/agent-setup:write-settings` | Writes, fixes or explains settings: permission rules and modes, auto mode, the sandbox and managed settings, or says when another tool fits better |
