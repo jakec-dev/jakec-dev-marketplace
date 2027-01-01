@@ -43,6 +43,8 @@ Moved text.
 One.
 ## Dropped
 Two.
+## No row
+Five.
 EOF
 cat >"$root/new/llms-full.txt" <<'EOF'
 # Hooks
@@ -58,6 +60,8 @@ Moved text.
 Three.
 ## Brand new
 Four.
+## No row
+Six.
 EOF
 for side in old new; do
   "$shell" "$scripts/docs-toc.sh" "$root/$side/llms-full.txt" >"$root/$side/toc.tsv"
@@ -123,6 +127,15 @@ Lines 5 to 7 of the new export.
 
 ---
 It runs [-once.-]{+twice.+}'
+expect 'a changed section no ledger lists has a packet of its own' "$root/out/unlisted.md" \
+  '## changed: hooks › No row
+
+- Ledger: no row
+
+Lines 14 to 15 of the new export.
+
+---
+[-Five.-]{+Six.+}'
 expect 'an excluded section that was removed is listed' "$root/out/gone.tsv" $'hooks\thooks\tDropped'
 expect 'new sections are listed, with where the same text was' "$root/out/added.tsv" \
   $'hooks\t2\tNew name\t8\t9\thooks › Renamed\nhooks\t2\tBrand new\t12\t13\t'

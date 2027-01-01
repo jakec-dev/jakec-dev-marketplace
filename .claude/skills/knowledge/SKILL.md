@@ -134,8 +134,8 @@ table of contents, so a ledger left behind would name sections that no longer ex
 2. **Write the packets.** Run `scripts/docs-packets.sh upstream/refresh/old upstream/claude-code maintenance/ledger
    upstream/refresh/packets`. For the guidance's Anthropic pages, run step 2 of "Build guidance" and compare the old
    and new `upstream/anthropic/fingerprints.tsv` with `scripts/docs-diff.sh`.
-3. **Sort the new and the left-out sections.** Give `added.tsv`, divided by page, and each type's `excluded.md` to
-   `general-purpose` subagents, with step 3's definition of a candidate and its exclusion grounds. Each returns, per
+3. **Sort the new and the left-out sections.** Give `added.tsv`, `unlisted.md` and each type's `excluded.md`, divided
+   by page, to `general-purpose` subagents, with step 3's definition of a candidate and its exclusion grounds. Each returns, per
    section, the types it states a fact about, with the fact quoted, or the ground that excludes it. Check every
    proposed inclusion, and a sample of every ground, against the source yourself. Renamed and split sections keep
    their owner: match each removed section with the new sections that took its facts.

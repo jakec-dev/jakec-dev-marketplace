@@ -4,6 +4,7 @@
 #
 #   <out-dir>/<type>/<topic>.md   every changed or removed section the topic file owns, whole or in part
 #   <out-dir>/<type>/excluded.md  every changed section the type leaves out, to check that its reason still holds
+#   <out-dir>/unlisted.md         every changed section no ledger has a row for, which may now say something a type needs
 #   <out-dir>/gone.tsv            type, page and heading of each excluded row whose section was removed
 #   <out-dir>/added.tsv           each new section: page, level, heading, start, end, and the removed section with the
 #                                 same text, when there is one
@@ -12,8 +13,8 @@
 # [-old-] and {+new+} text. A removed section gives its old text. Headings are `## <status>: <page> › <heading>`.
 #
 # A long diff is mostly a table whose rows belong to many files. Over 8000 characters, a file that takes named parts
-# gets only the changes holding a `name` its reasons give, and an excluded row gets none; the packet says so. The
-# changelog is left out, since it is never a source.
+# gets only the changes holding a `name` its reasons give, and an excluded or unlisted section gets none; the packet
+# says so. The changelog is left out, since it is never a source.
 #
 # Usage: docs-packets.sh <old-dir> <new-dir> <ledger-dir> <out-dir>
 #   <old-dir>, <new-dir>  each hold llms-full.txt, toc.tsv and fingerprints.tsv
@@ -87,7 +88,15 @@ wait
 
 mkdir -p "$out"
 : >"$out/gone.tsv"
-for ledger in "$ledgers"/*.tsv; do
+# The sections no ledger has a row for get rows of their own, as if an `unlisted` type left them out.
+mkdir "$work/ledgers"
+cp "$ledgers"/*.tsv "$work/ledgers/"
+awk -F '\t' -v OFS='\t' '
+  FILENAME != ARGV[ARGC - 1] { listed[$1 FS $2] = 1; next }
+  FNR == 1 { print "page", "heading", "decision", "file", "reason" }
+  $1 == "changed" && !(($4 FS $5) in listed) { print $4, $5, "excluded", "", "no row" }
+' "$ledgers"/*.tsv "$work/changes.tsv" >"$work/ledgers/unlisted.tsv"
+for ledger in "$work/ledgers"/*.tsv; do
   type=$(basename "$ledger" .tsv)
   mkdir "$out/$type"
   awk -F '\t' -v OFS='\t' -v type="$type" -v out="$out" -v sections="$work/sections" -v removed="$work/old" '
@@ -150,6 +159,8 @@ for ledger in "$ledgers"/*.tsv; do
   ' "$work/changes.tsv" "$ledger" &
 done
 wait
+if [ -f "$out/unlisted/excluded.md" ]; then mv "$out/unlisted/excluded.md" "$out/unlisted.md"; else : >"$out/unlisted.md"; fi
+rmdir "$out/unlisted"
 
 awk -F '\t' -v OFS='\t' '
   FNR == 1 { file++ }
