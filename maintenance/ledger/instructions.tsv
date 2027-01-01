@@ -325,9 +325,7 @@ code-review-pull-requests	Related resources	excluded		only introduces or links
 code-review-local	What the review reads and edits	excluded		repeats How CLAUDE.md files load: a local review is a Claude Code session; `REVIEW.md` belongs to the Code Review service (web)
 code-review-local	Change or build on the review	excluded		repeats How CLAUDE.md files load: a local review follows CLAUDE.md like any session
 errors	Find your error	excluded		its `Instruction file not loaded` row repeats Instruction file not loaded
-plugins/mods/overview	Mods built into Claude Code (2)	excluded		repeats Mods built into Claude Code
 plugins/mods/overview	Read the source of built-in mods	excluded		only links to the mods' source
-plugins/mods/overview	Read the source of built-in mods (2)	excluded		repeats Read the source of built-in mods
 plugin-evals	How runs are isolated	excluded		the rest belongs to another tool type (plugins)
 plugins/relevance	`relevance.signals`	excluded		belongs to another tool type (plugins)
 plugins/mods/api	Call a model	excluded		belongs to another tool type (mods)

@@ -133,9 +133,7 @@ plugins/manifest-reference	Standard layout	excluded		its agents row repeats Agen
 plugins/cli-reference	Validate a directory	included	troubleshooting.md	the bullets on validating `agents` directories without a manifest and the symlink bullets, as they apply to `agents`, and the agent clause of the marketplace-run bullet
 plugins/create	Convert an existing `.claude/` setup	included	placing.md	the clause that while the originals are still under `.claude/` they stay loaded alongside the plugin's copies, and the clause that Claude sees `reviewer` and `my-plugin:reviewer` as two subagents
 plugins/create	Convert an existing `.claude/` setup	excluded		the rest is tutorial steps or belongs to another tool type (plugins)
-plugins/create	Convert an existing `.claude/` setup (2)	excluded		repeats the first copy of the section, which appears twice in the export
 plugins/create	Plugin layout	excluded		its `agents/` row repeats Agents
-plugins/create	Plugin layout (2)	excluded		repeats the first copy of the section, which appears twice in the export
 permissions	Additional directories grant file access, not configuration	included	placing.md	the clause that subagents from a flag-added directory load through the `project` setting source, the clause that bare mode skips them, the Subagents row with its header, and the subagents clause of the `/add-dir` subdirectory paragraph
 permissions	Move the session to another directory	included	placing.md	the clause that `/cd` loads the new directory's subagents
 permissions	What runs before you trust a folder	included	tools.md	the inline `mcpServers` row with the table header, and the sentences on reading the columns and the nested-repository case; the by-hand trust instruction appears only as a mention
@@ -308,7 +306,6 @@ code-review-local	What the review reads and edits	excluded		about the bundled `/
 code-review-local	How findings are reported	excluded		about the bundled `/code-review` command
 plugin-evals	"Agent type '...' not found" for one of your plugin's agents	excluded		belongs to another tool type (plugins)
 plugins/create	A component path isn't found	excluded		belongs to another tool type (plugins)
-plugins/create	A component path isn't found (2)	excluded		repeats the first copy of the section, which appears twice in the export
 plugins/troubleshooting	`commands path not found: <path>`	excluded		belongs to another tool type (plugins)
 plugins/troubleshooting	`Plugin <name> has conflicting manifests`	excluded		belongs to another tool type (plugins)
 plugins/troubleshooting	`--plugin-dir is disabled by your organization's managed settings (disableSideloadFlags)`	excluded		its `--plugin-dir` message line, marketplace remedy and `/plugin` Errors message are about plugins
@@ -591,7 +588,6 @@ interactive-mode	Ask /btw about a subagent	included	forking.md	the first paragra
 interactive-mode	Ask /btw about a subagent	excluded		the teammate sentence belongs to another tool type (agent teams)
 sub-agents	What loads at startup	excluded		the rest is not about subagents or belongs to another reference
 plugins/create	Test and debug	excluded		belongs to another tool type (plugins)
-plugins/create	Test and debug (2)	excluded		repeats the first copy of the section, which appears twice in the export
 sub-agents	Subagent files Claude Code skips	excluded		the plugin-subagent sentence repeats plugins/components › Frontmatter fields in plugin agents
 cli-reference	System prompt flags in resumed conversations	included	invoking.md	the first paragraph, and the sentences that in bare mode recording stays off unless `--system-prompt-snapshot on` and that `--system-prompt-snapshot off` rebuilds the prompt on every request
 cli-reference	System prompt flags in resumed conversations	excluded		the version sentences are history

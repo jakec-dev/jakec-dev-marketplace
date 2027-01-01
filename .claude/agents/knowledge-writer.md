@@ -1,7 +1,7 @@
 ---
 name: knowledge-writer
 description: Writes one agent-setup knowledge file from the documentation sections it owns, and returns the ledger rows for them. Use when the knowledge skill hands over a topic.
-tools: Read, Grep, Write, Bash
+tools: Read, Grep, Write, Edit, Bash
 model: sonnet
 ---
 
@@ -32,3 +32,18 @@ and last line including its subsections.
 `upstream/anthropic/toc.tsv`; link it from `https://platform.claude.com/docs/en/<path>`, copying the anchor from
 `curl -sL` of that page. Each guideline is one `##` section ending in its `- Check:` bullet. Read the reference
 `index.md` files you are given, and state nothing that contradicts them.
+
+**When you are told it is a refresh,** your file exists, and you are given a packet: each changed or removed section
+your file owns, as a word diff of its old and new text, with the part the ledger gives your file. Read your file,
+then the packet, then each new section you are given.
+
+- Change only what the documentation changed. A diff that only rewords a fact your file states correctly needs no
+  edit, unless the file quotes it.
+- Correct each statement the new text no longer supports, and delete one whose support is gone. Before you delete a
+  fact from a removed section, search the new export for it with `scripts/docs-find.sh`: it has often moved. Then
+  link the fact to its new section.
+- Add each new fact in your sections that your file's task needs, at the place a reader would look for it.
+- Where the diff shows part of a paragraph, read the section in the new export before you write.
+- Use the Edit tool rather than writing the file again. Update the `## Contents` list when a heading changes.
+- Return the ledger rows that changed: those to delete, and those to add or replace, in full. Then list each section
+  in your packet that needed no edit, by heading.

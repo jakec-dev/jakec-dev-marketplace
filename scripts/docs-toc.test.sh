@@ -86,6 +86,25 @@ expect 'platform page' 0 "platform.claude.com/agents/skills${tab}1${tab}Platform
 platform.claude.com/agents/skills${tab}2${tab}Part${tab}4${tab}4${tab}4
 platform.claude.com/agents/skills${tab}1${tab}Elsewhere${tab}5${tab}6${tab}6" "$root/platform.txt"
 
+# A page repeated with the same text is listed once, and neither its lines nor its sections join the page before it.
+printf '%s\n' '# One' 'Source: https://code.claude.com/docs/en/one' '## Part' 'text' '' \
+  '# Two' 'Source: https://code.claude.com/docs/en/two' '## Part' 'text' '' \
+  '# One' 'Source: https://code.claude.com/docs/en/one' '## Part' 'text' '' '' \
+  '# Three' 'Source: https://code.claude.com/docs/en/three' \
+  '# Two' 'Source: https://code.claude.com/docs/en/two' '## Part' 'text' >"$root/repeated.txt"
+expect 'a repeated page is listed once' 0 "one${tab}1${tab}One${tab}1${tab}2${tab}5
+one${tab}2${tab}Part${tab}3${tab}5${tab}5
+two${tab}1${tab}Two${tab}6${tab}7${tab}10
+two${tab}2${tab}Part${tab}8${tab}10${tab}10
+three${tab}1${tab}Three${tab}17${tab}18${tab}18" "$root/repeated.txt"
+
+printf '%s\n' '# One' 'Source: https://code.claude.com/docs/en/one' '## Part' 'text' \
+  '# One' 'Source: https://code.claude.com/docs/en/one' '## Part' 'other text' >"$root/differs.txt"
+expect 'a repeated page whose text differs is kept' 0 "one${tab}1${tab}One${tab}1${tab}2${tab}4
+one${tab}2${tab}Part${tab}3${tab}4${tab}4
+one${tab}1${tab}One (2)${tab}5${tab}6${tab}8
+one${tab}2${tab}Part (2)${tab}7${tab}8${tab}8" "$root/differs.txt"
+
 printf 'No pages here.\n# A title with no Source line\n' >"$root/empty.txt"
 expect 'file with no pages' 1 '' "$root/empty.txt"
 expect 'missing file' 2 '' "$root/missing.txt"

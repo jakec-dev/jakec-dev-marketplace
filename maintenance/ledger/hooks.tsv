@@ -677,32 +677,22 @@ plugins/components	Server names, tool names, and reloads	excluded		repeats Match
 plugins/components	Skills	excluded		compares or recommends tool types (guidance)
 plugins/components	When plugin hooks fire	included	placing.md	
 plugins/create	A component path isn't found	excluded		repeats Hooks fail to load
-plugins/create	A component path isn't found (2)	excluded		repeats the first copy of the section, which appears twice in the export
 plugins/create	Convert an existing `.claude/` setup	included	placing.md	the hook sentences
 plugins/create	Convert an existing `.claude/` setup	excluded		the rest is not about hooks
-plugins/create	Convert an existing `.claude/` setup (2)	excluded		repeats the first copy of the section, which appears twice in the export
 plugins/create	Create a Claude Code plugin	excluded		names hooks only in passing
-plugins/create	Create a Claude Code plugin (2)	excluded		repeats the first copy of the section, which appears twice in the export
 plugins/create	Create your first plugin	excluded		names hooks only in passing
-plugins/create	Create your first plugin (2)	excluded		repeats the first copy of the section, which appears twice in the export
 plugins/create	Decide when to use a plugin	excluded		compares or recommends tool types (guidance)
-plugins/create	Decide when to use a plugin (2)	excluded		repeats the first copy of the section, which appears twice in the export
 plugins/create	Next steps	excluded		only introduces or links
-plugins/create	Next steps (2)	excluded		repeats the first copy of the section, which appears twice in the export
 plugins/create	Plugin layout	included	placing.md	the `hooks/hooks.json` row
 plugins/create	Plugin layout	excluded		the rest is not about hooks
-plugins/create	Plugin layout (2)	excluded		repeats the first copy of the section, which appears twice in the export
 plugins/create	Test and debug	included	troubleshooting.md	the sentence on checking a hook by triggering its event and reading the debug log
 plugins/create	Test and debug	excluded		the rest is not about hooks
-plugins/create	Test and debug (2)	excluded		repeats the first copy of the section, which appears twice in the export
 plugins/create-marketplace	Keep unused submodules out of the clone	included	placing.md	the sentence that Claude Code clones the repository and fetches only the submodules that hold plugin files, and the paragraph that a plugin at the marketplace root running a file from a submodule writes the path out
 plugins/create-marketplace	Keep unused submodules out of the clone	excluded		the rest belongs to another tool type (plugins)
 plugins/host-marketplace	Distribute through organization settings	excluded		repeats Hooks (plugins/components)
 plugins/host-marketplace	When Claude Code skips a headersHelper command or drops its output	excluded		its hooks clause repeats the `allowManagedHooksOnly` bullets of Hook locations; the rest belongs to another tool type (plugins)
 plugins/install	Install a plugin	excluded		repeats Hooks (plugins/components)
-plugins/install	Install a plugin (2)	excluded		repeats the first copy of the section, which appears twice in the export
 plugins/install	Install and manage plugins	excluded		names hooks only in passing
-plugins/install	Install and manage plugins (2)	excluded		repeats the first copy of the section, which appears twice in the export
 plugins/loading	Hooks when two enabled plugins share a name	included	placing.md	all but the hooks-module clauses
 plugins/loading	Hooks when two enabled plugins share a name	excluded		the hooks-module clauses belong to another tool type (mods)
 plugins/loading	In-place and copied plugins	included	placing.md	the hook-process sentence
@@ -789,24 +779,12 @@ plugins/mods/interface	When Claude Code redraws without being asked	excluded		be
 plugins/mods/interface	When the user collapses the band	excluded		belongs to another tool type (mods)
 plugins/mods/interface	Which controls need a `key`	excluded		belongs to another tool type (mods)
 plugins/mods/overview	Compare mods, settings hooks, skills, and MCP servers	excluded		compares or recommends tool types (guidance)
-plugins/mods/overview	Compare mods, settings hooks, skills, and MCP servers (2)	excluded		repeats the first copy of the section, which appears twice in the export
-plugins/mods/overview	How a mod works (2)	excluded		repeats the first copy of the section, which appears twice in the export
-plugins/mods/overview	List what a mod does before you install one (2)	excluded		repeats the first copy of the section, which appears twice in the export
 plugins/mods/overview	Mods built into Claude Code	excluded		belongs to another tool type (mods)
-plugins/mods/overview	Mods built into Claude Code (2)	excluded		repeats the first copy of the section, which appears twice in the export
 plugins/mods/overview	Mods overview	included	placing.md	the sentence naming settings hooks beside mods
 plugins/mods/overview	Mods overview	excluded		the rest belongs to another tool type (mods)
-plugins/mods/overview	Mods overview (2)	excluded		repeats the first copy of the section, which appears twice in the export
-plugins/mods/overview	Read the source of built-in mods (2)	excluded		repeats the first copy of the section, which appears twice in the export
-plugins/mods/overview	Try a sample mod (2)	excluded		repeats the first copy of the section, which appears twice in the export
 plugins/mods/overview	Turn mods on or off	excluded		belongs to another tool type (mods)
-plugins/mods/overview	Turn mods on or off (2)	excluded		repeats the first copy of the section, which appears twice in the export
-plugins/mods/overview	What a hook can do with an event (2)	excluded		repeats the first copy of the section, which appears twice in the export
 plugins/mods/overview	What a mod can do	excluded		compares or recommends tool types (guidance)
-plugins/mods/overview	What a mod can do (2)	excluded		repeats the first copy of the section, which appears twice in the export
 plugins/mods/overview	What a mod can reach	excluded		its `PreToolUse` hook sentences repeat permissions › Precedence among rules, hooks, and mods; the rest belongs to another tool type (mods)
-plugins/mods/overview	What a mod can reach (2)	excluded		repeats the first copy of the section, which appears twice in the export
-plugins/mods/overview	Where mods run (2)	excluded		repeats the first copy of the section, which appears twice in the export
 plugins/mods/reference	Agent and organization fields on `tool.check`	excluded		belongs to another tool type (mods)
 plugins/mods/reference	Commands and configuration	excluded		belongs to another tool type (mods)
 plugins/mods/reference	Files	included	placing.md	the clause that `hooks/hooks.json` can also hold settings hooks under `hooks`
