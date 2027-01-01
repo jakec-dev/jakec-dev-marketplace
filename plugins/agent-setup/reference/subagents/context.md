@@ -18,16 +18,15 @@ What a subagent sees and keeps: startup context, memory, resuming, names, transc
   Claude has already read. Claude composes a delegation message that summarizes
   the task, and the subagent works from there. The exception is a fork, which inherits the parent conversation
   instead of starting fresh. [sub-agents › What loads at startup](https://code.claude.com/docs/en/sub-agents#what-loads-at-startup)
-- A non-fork subagent's initial context contains, among other things:
+- A non-fork subagent's initial context includes:
   [sub-agents › What loads at startup](https://code.claude.com/docs/en/sub-agents#what-loads-at-startup)
   - **System prompt**: the agent's own prompt plus environment details that Claude Code appends, not the Claude Code
-    system prompt. Custom subagents define theirs in the markdown body or `prompt` field. Built-in agents have
-    predefined prompts.
+    system prompt. Custom subagents define theirs in the markdown body or `prompt` field.
   - **Task message**: the delegation prompt Claude writes when it hands off the work.
   - **Git status**: a snapshot Claude Code reads from your repository when the subagent starts. For a subagent in its
     own worktree of that repository, the snapshot shows the worktree's branch, status, and recent commits. Absent
-    outside a Git repository or whenever the snapshot is turned off; see `includeGitInstructions`. Only Explore and Plan
-    skip it, and you can't change which subagents receive it.
+    outside a Git repository or whenever the snapshot is turned off; see `includeGitInstructions`. Explore and Plan skip
+    it regardless.
   - **Sibling roster**: a system reminder listing `main` and every other named agent in the session, each a valid
     `to` value for `SendMessage`. The roster appears only when the subagent's tools include `SendMessage` and at
     least one other agent has a name, whether Claude named it when spawning it or it runs as an agent team
@@ -42,15 +41,13 @@ What a subagent sees and keeps: startup context, memory, resuming, names, transc
   [sub-agents › What loads at startup](https://code.claude.com/docs/en/sub-agents#what-loads-at-startup)
   - **Output style**: a subagent runs its own system prompt, so your output style doesn't shape its responses,
     except in a fork.
-  - **Auto memory**: the main conversation's auto memory isn't loaded. To give a subagent persistent memory of its
-    own, use the `memory` field.
   - **Context window size**: a subagent's context window is sized by its own model, not the parent's. Delegating to a
     model with a smaller window gives that subagent the smaller window.
 
 ## Persistent memory
 
 - The `memory` field gives the subagent a persistent directory that survives across conversations. The subagent uses
-  it to build up knowledge over time, such as codebase patterns, debugging insights, and architectural decisions.
+  it to build up knowledge over time, such as your preferences, your corrections, and project decisions.
   [sub-agents › Enable persistent memory](https://code.claude.com/docs/en/sub-agents#enable-persistent-memory)
 
   ```yaml
@@ -61,7 +58,7 @@ What a subagent sees and keeps: startup context, memory, resuming, names, transc
   ---
 
   You are a code reviewer. As you review code, update your agent memory with
-  patterns, conventions, and recurring issues you discover.
+  the review preferences and corrections you're given.
   ```
 
 - Choose a scope based on how broadly the memory should apply:
@@ -79,8 +76,8 @@ What a subagent sees and keeps: startup context, memory, resuming, names, transc
   [sub-agents › Enable persistent memory](https://code.claude.com/docs/en/sub-agents#enable-persistent-memory)
 - When memory is enabled, the subagent's system prompt includes instructions for reading and writing to the memory
   directory, and the first 200 lines or 25KB of `MEMORY.md` in the memory directory, whichever comes first, with
-  instructions to curate `MEMORY.md` if it exceeds that limit. Read, Write, and Edit tools are automatically enabled
-  so the subagent can manage its memory files.
+  instructions to curate `MEMORY.md` if it exceeds that limit. Claude Code adds Read, Write, and Edit to the
+  subagent's tools, and they work outside the memory directory too. To remove one, list it in `disallowedTools`.
   [sub-agents › Enable persistent memory](https://code.claude.com/docs/en/sub-agents#enable-persistent-memory)
 - Markdown files in a subagent memory directory, such as `.claude/agent-memory/`, are an exception to the protected
   `.claude` directory, in a session started without `--restricted`.
@@ -89,31 +86,31 @@ What a subagent sees and keeps: startup context, memory, resuming, names, transc
 ## Resuming and SendMessage
 
 - Each subagent invocation creates a new instance rather than continuing an earlier one. To continue an existing
-  subagent's work instead of starting over, ask Claude to resume it. Resumed subagents retain their full
+  subagent's work, ask Claude to resume it. Resumed subagents retain their full
   conversation history, including all previous tool calls, results, and reasoning. If the subagent spawned
   background subagents of its own, that history includes the results they delivered while it ran.
   [sub-agents › Resume subagents](https://code.claude.com/docs/en/sub-agents#resume-subagents)
-- When a subagent completes, Claude receives its agent ID. The built-in Explore and Plan agents are one-shot and
-  return no agent ID, so Claude can't resume them; use `general-purpose` or a custom subagent to continue work.
+- When a subagent completes, Claude receives its agent ID. The built-in Explore and Plan agents can finish without
+  giving Claude an ID to resume them with, so for work you'll continue later, use `general-purpose` or a custom
+  subagent.
   [sub-agents › Resume subagents](https://code.claude.com/docs/en/sub-agents#resume-subagents)
 - When a subagent stops at its `maxTurns` limit, Claude Code marks the returned output as partial, and Claude can
   resume the subagent to continue its work.
   [sub-agents › Resume subagents](https://code.claude.com/docs/en/sub-agents#resume-subagents)
 - Claude uses the `SendMessage` tool with the agent's ID or name as the `to` field to resume it. `SendMessage`
-  doesn't require agent teams to be enabled; only structured team-protocol messages such as `shutdown_request` and
-  `plan_approval_response` do. In sessions where cross-session messaging is enabled, Claude can use the same tool to
-  message your other Claude Code sessions.
+  doesn't require agent teams to be enabled. Only structured team-protocol messages such as `shutdown_request` and
+  `plan_approval_response` require them.
   [sub-agents › Resume subagents](https://code.claude.com/docs/en/sub-agents#resume-subagents)
 - Denying `SendMessage` also removes messaging to subagents and agent-team teammates, since the same tool serves both.
   [cross-session-messaging › Turn off cross-session messaging](https://code.claude.com/docs/en/cross-session-messaging#turn-off-cross-session-messaging)
-- When Claude sends a completed subagent a message with the `SendMessage` tool, the subagent resumes in the
+- When Claude sends a completed subagent a message with the `SendMessage` tool, the subagent can resume in the
   background without a new `Agent` invocation. The same applies to a subagent that Claude stopped with the
   `TaskStop` tool, once its stopped run has exited. The resumed run keeps the tool set from where the subagent first
   ran and can keep reading the prompt cache the original run warmed.
   [sub-agents › Resume subagents](https://code.claude.com/docs/en/sub-agents#resume-subagents)
-- A subagent that has the `SendMessage` tool can send that message too. In an interactive session, the resumed agent
-  then reports back to the subagent that resumed it, not to your main conversation, and that subagent waits for the
-  result before finishing its own work. When a subagent messages an agent it reports to, such as its own launcher,
+- A subagent that has the `SendMessage` tool can send that message too. In an interactive terminal session, the resumed
+  agent then reports back to the subagent that resumed it, not to your main conversation, and that subagent waits for
+  the result before finishing its own work. When a subagent messages an agent it reports to, such as its own launcher,
   Claude Code resumes that agent without redirecting its results.
   [sub-agents › Resume subagents](https://code.claude.com/docs/en/sub-agents#resume-subagents)
 - A subagent you stopped yourself, with `x` in `/tasks` or an SDK `stop_task` request, doesn't auto-resume. If
@@ -131,10 +128,15 @@ What a subagent sees and keeps: startup context, memory, resuming, names, transc
   the current conversation and resets on `/clear`.
   [sub-agents › Resume subagents](https://code.claude.com/docs/en/sub-agents#resume-subagents)
 - A subagent treats messages from the agent that launched it as normal task direction, including mid-task course
-  corrections, and acts on them within its own permission settings. No message from any agent counts as your
-  approval for a pending permission prompt, and no agent message can change a subagent's permission settings,
-  `CLAUDE.md`, or configuration. Only the permission system or your own messages can grant approval.
+  corrections, and acts on them within its own permission settings. A message from an agent doesn't count as your
+  approval for a pending permission prompt.
   [sub-agents › Resume subagents](https://code.claude.com/docs/en/sub-agents#resume-subagents)
+
+- A mod's `agent.spawn` hook also runs before a finished or stopped subagent runs again, and it can refuse the resumed
+  run with `{ deny: reason }`: the subagent stays as it was, and for a `SendMessage` call Claude reads
+  `a plugin declined the resume:` followed by the reason. A change the hook passes on for a resumed run, such as a
+  different `model`, is ignored.
+  [plugins/mods/reference › Resumed subagent runs](https://code.claude.com/docs/en/plugins/mods/reference#resumed-subagent-runs)
 
 ## Names after a restart
 
@@ -168,12 +170,13 @@ What a subagent sees and keeps: startup context, memory, resuming, names, transc
 
 ## Auto-compaction
 
-- Subagents support automatic compaction. Compaction triggers as the subagent's own context window fills.
+- Subagents support automatic compaction. Compaction triggers as the subagent's own context approaches the auto-compact
+  window.
   [sub-agents › Auto-compaction](https://code.claude.com/docs/en/sub-agents#auto-compaction)
 - `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` sets the percentage (1-100) of the auto-compact window at which auto-compaction
-  triggers. Use lower values like `50` to compact earlier; the variable can't raise the threshold, so values above
-  the default percentage are ignored. It applies only in sessions that compact before the model's context limit, and
-  applies to both main conversations and subagents.
+  triggers. Lower values compact earlier in that window, and higher ones stop at its default threshold. It applies only
+  in sessions that compact before the model's context limit, and applies to both main conversations and subagents. On
+  native 1M models outside cloud sessions, it makes the default window 1M.
   [env-vars › Variables](https://code.claude.com/docs/en/env-vars#variables)
 - Compaction events are logged in subagent transcript files, and `preTokens` shows how many tokens were used before
   compaction occurred:
@@ -191,8 +194,8 @@ What a subagent sees and keeps: startup context, memory, resuming, names, transc
   ```
 
 - To make one subagent compact earlier than it otherwise would, set `autoCompactWindow` in its frontmatter to a token
-  count from `100000` to `1000000`. If you set `CLAUDE_CODE_AUTO_COMPACT_WINDOW`, the subagent uses that variable's
-  window instead and the field has no effect, unless Claude Code ignores the variable's value.
+  count of `100000` or more. If you also set `CLAUDE_CODE_AUTO_COMPACT_WINDOW`, the subagent uses the lowest of the
+  `autoCompactWindow` value, the model's context window, and the window the variable sets.
   [sub-agents › Set the auto-compact window for one subagent](https://code.claude.com/docs/en/sub-agents#subagent-auto-compact-window)
 
   ```yaml
@@ -203,15 +206,12 @@ What a subagent sees and keeps: startup context, memory, resuming, names, transc
   ---
   ```
 
-- Write `autoCompactWindow` as a plain integer such as `200000`, because in frontmatter Claude Code reads `200k` as
-  200, which is outside the allowed range. The subagent still loads and compacts as if the field were absent. To
-  check whether Claude Code ignored your value, run `claude --debug` and search the debug log for
-  `invalid autoCompactWindow`.
+- Write `autoCompactWindow` as a plain integer such as `200000`. To check whether Claude Code ignored your value, run
+  `claude --debug` and search the debug log for `invalid autoCompactWindow`.
   [sub-agents › Set the auto-compact window for one subagent](https://code.claude.com/docs/en/sub-agents#subagent-auto-compact-window)
-- If the `autoCompactWindow` value is in range and you still see no change, check two causes. The value isn't below
-  the auto-compact window the subagent would otherwise inherit: to compact earlier, set a value below that window.
-  Or you run the whole session as this subagent with `--agent` or the `agent` setting: the field has no effect
-  there.
+- If the `autoCompactWindow` value is `100000` or more and you still see no change, check two causes. The value isn't
+  below the auto-compact window the subagent would otherwise inherit: to compact earlier, set a value below that window.
+  Or you run the whole session as this subagent with `--agent` or the `agent` setting: the field has no effect there.
   [sub-agents › Set the auto-compact window for one subagent](https://code.claude.com/docs/en/sub-agents#subagent-auto-compact-window)
 
 ## Not stated by the documentation
@@ -223,5 +223,8 @@ What a subagent sees and keeps: startup context, memory, resuming, names, transc
   `memory: user`, stays writable while `permissions.blockWritesOutsideWorkingDirectories` is on. The documentation
   lists some of Claude Code's own files that stay writable, with "such as", and doesn't name it.
   [settings-reference › What the write block refuses and what stays writable](https://code.claude.com/docs/en/settings-reference#what-the-write-block-refuses-and-what-stays-writable)
+- Whether the main conversation's auto memory reaches a non-fork subagent. The list of what loads at startup doesn't
+  name it.
+  [sub-agents › What loads at startup](https://code.claude.com/docs/en/sub-agents#what-loads-at-startup)
 - Whether a fork has persistent memory of its own.
   [sub-agents › Enable persistent memory](https://code.claude.com/docs/en/sub-agents#enable-persistent-memory)

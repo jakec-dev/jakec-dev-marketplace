@@ -1,27 +1,26 @@
 page	heading	decision	file	reason
 permission-modes	Eliminate permission prompts with auto mode	included	auto-mode.md	all but the parts the excluded row for this section names
-permission-modes	Eliminate permission prompts with auto mode	excluded		the sentences on the built-in starting mode (repeats permission-modes › Which mode a session starts in); `defaultMode: "auto"` not taking effect from project files (repeats permission-modes › Which mode a session starts in); the critical-path removal default (repeats permission-modes › Critical-path removals in each permission mode); the "cannot determine the safety" message (repeats errors › Auto mode cannot determine the safety of an action); auto mode nudging Claude to keep working (owned by skills); the Proactive output style (another feature, output styles); version history
+permission-modes	Eliminate permission prompts with auto mode	excluded		the sentence on the built-in starting mode (repeats permission-modes › Which mode a session starts in); the "cannot determine the safety" message (repeats errors › Auto mode cannot determine the safety of an action); auto mode nudging Claude to keep working (owned by skills); the Proactive output style (another feature, output styles); the Model bullet's sentence on minimum Claude Code versions and the version in the February 16, 2027 note (version history)
 permission-modes	Auto mode on Bedrock, Agent Platform, or Foundry	included	auto-mode.md	all but the parts the excluded row for this section names
-permission-modes	Auto mode on Bedrock, Agent Platform, or Foundry	excluded		the starting-mode sentences and bullets (repeat permission-modes › Which mode a session starts in and › Tool calls denied in `claude -p` and Agent SDK runs); the supported-models sentence (repeats permission-modes › Eliminate permission prompts with auto mode); minimum-version and version-history sentences
+permission-modes	Auto mode on Bedrock, Agent Platform, or Foundry	excluded		the starting-mode sentences and bullets (repeat permission-modes › Which mode a session starts in and › Tool calls denied in `claude -p` and Agent SDK runs); the supported-models sentence (repeats permission-modes › Eliminate permission prompts with auto mode); the pointer for Claude Desktop (desktop app); minimum-version and version-history sentences
 permission-modes	Server-side classifier review	included	auto-mode.md	all but the parts the excluded row for this section names
 permission-modes	Server-side classifier review	excluded		minimum Claude Code versions (version history); the pointer to the error entry only links; the denial text of the hook-or-mod paragraph repeats hooks › PreToolUse `updatedInput` in auto mode (hooks); the paragraph is kept as a mention
 permission-modes	Default classifier model	included	auto-mode.md	
 permission-modes	Choose the classifier model	included	auto-mode.md	all but the parts the excluded row for this section names
 permission-modes	Choose the classifier model	excluded		the minimum Claude Code version (version history)
-permission-modes	When your model doesn't review	included	auto-mode.md	
 permission-modes	Check which model the classifier used	included	auto-mode.md	
 permission-modes	What the classifier blocks by default	included	auto-mode.md	all but the parts the excluded row for this section names
-permission-modes	What the classifier blocks by default	excluded		the sentence on per-command allowed domains for sandboxed commands (repeats sandboxing › Per-command allowed domains in auto mode); the bullet on pushing to any branch and the sentence that a push's content is still checked (repeat auto-mode-config › Common boundaries); the final paragraph on `permissions.ask` rules for pushes (repeats auto-mode-config › Add a human checkpoint); version labels (version history)
+permission-modes	What the classifier blocks by default	excluded		the sentences on per-command allowed domains for sandboxed commands (repeat sandbox-reference › Per-command allowed domains in auto mode); the final paragraph on pushes, pull requests and `permissions.ask` rules (repeats auto-mode-config › Common boundaries and › Add a human checkpoint); the sentence on `claude auto-mode defaults` (repeats auto-mode-config › Inspect the defaults and your effective config); version labels (version history)
 permission-modes	Boundaries you state in conversation	included	auto-mode.md	
 permission-modes	Approvals you state in conversation	included	auto-mode.md	
 permission-modes	When auto mode falls back	included	auto-mode.md	all but the parts the excluded row for this section names
 permission-modes	When auto mode falls back	excluded		the pointer to the error messages in the no-verdict-from-the-classifier bullet (repeats errors › Auto mode cannot determine the safety of an action); the bullet on no verdict from the server (repeats errors › The server returned no safety verdict)
 permission-modes	Repeated-block thresholds	included	auto-mode.md	
 permission-modes	How auto mode evaluates actions	included	auto-mode.md	all but the parts the excluded row for this section names
-permission-modes	How auto mode evaluates actions	excluded		the sentences on a mod that handles `tool.check` (another tool type, mods); the How auto mode handles subagents accordion apart from its ignored-`permissionMode` sentence (subagents); the classifier reading CLAUDE.md beyond a mention (instructions); the PostToolUse hook's `classifierContext` sentence (hooks); version history
+permission-modes	How auto mode evaluates actions	excluded		the sentences on a mod approving an action (another tool type, mods); the pointer to Claude in Chrome prompts in VS Code (only links); the How auto mode handles subagents accordion apart from its ignored-`permissionMode` sentence (subagents); the classifier reading CLAUDE.md beyond a mention (instructions); the PostToolUse hook's `classifierContext` sentence (hooks); version history
 auto-mode-config	Common boundaries	included	auto-mode.md	
 auto-mode-config	Add a human checkpoint	included	auto-mode.md	all but the parts the excluded row for this section names
-auto-mode-config	Add a human checkpoint	excluded		the table row on a one-off boundary, apart from its clause that an ask or deny rule gives a durable guarantee (repeats permission-modes › Boundaries you state in conversation); the sentence recommending a PreToolUse hook (compares or recommends tool types, guidance)
+auto-mode-config	Add a human checkpoint	excluded		the table row on a one-off boundary, apart from its clause that an ask or deny rule keeps the boundary from being lost (repeats permission-modes › Boundaries you state in conversation); the sentence recommending a PreToolUse hook (compares or recommends tool types, guidance)
 auto-mode-config	Where the classifier reads configuration	included	auto-mode.md	all but the parts the excluded row for this section names
 auto-mode-config	Where the classifier reads configuration	excluded		the sentence on the classifier reading CLAUDE.md (instructions)
 auto-mode-config	Define trusted infrastructure	included	auto-mode.md	all but the parts the excluded row for this section names
@@ -35,11 +34,9 @@ auto-mode-config	Turn off `/auto-mode-setup`	excluded		the sentences that the `s
 auto-mode-config	`/auto-mode-setup` returns "Unknown command"	included	auto-mode.md	all but the parts the excluded row for this section names
 auto-mode-config	`/auto-mode-setup` returns "Unknown command"	excluded		the minimum-version history and the pointer to later sessions that start without the command (a link only)
 auto-mode-config	Override the block and allow rules	included	auto-mode.md	all but the parts the excluded row for this section names
-auto-mode-config	Override the block and allow rules	excluded		the clause on where `"$defaults"` splices in (repeats settings-reference › `autoMode`); the pointer to `permissions.deny` (only links)
+auto-mode-config	Override the block and allow rules	excluded		the pointer to `permissions.deny` (only links)
 auto-mode-config	Edit rules from `/permissions`	included	auto-mode.md	all but the parts the excluded row for this section names
-auto-mode-config	Edit rules from `/permissions`	excluded		the minimum Claude Code version (version history)
-auto-mode-config	Route all shell commands through the classifier	included	auto-mode.md	all but the parts the excluded row for this section names
-auto-mode-config	Route all shell commands through the classifier	excluded		the narrow-rules-stay paragraph, the sentence that `true` suspends every shell allow rule and the example (repeat settings-reference › `autoMode.classifyAllShell`)
+auto-mode-config	Edit rules from `/permissions`	excluded		the NOTE's sentence on editing the `autoMode` block in a local, WSL, or SSH session of the desktop app (desktop app)
 auto-mode-config	Inspect the defaults and your effective config	included	auto-mode.md	
 auto-mode-config	Review denials	included	auto-mode.md	
 auto-mode-config	Fix a denial with an allow rule, an environment entry, or a retry	included	auto-mode.md	all but the parts the excluded row for this section names
@@ -53,27 +50,39 @@ settings-reference	`disableAutoMode`	excluded		the sentence that a session start
 settings-reference	`useAutoModeDuringPlan`	included	auto-mode.md	all but the parts the excluded row for this section names
 settings-reference	`useAutoModeDuringPlan`	excluded		the `true` and `false` value bullets' clauses that repeat the intro; the sentences on what the default `true` and `false` do repeat permission-modes › Analyze before you edit with plan mode
 settings-reference	`skipAutoPermissionPrompt`	included	auto-mode.md	all but the parts the excluded row for this section names
-settings-reference	`skipAutoPermissionPrompt`	excluded		the `true` value bullet and the clauses of the `false` bullet that repeat the intro
+settings-reference	`skipAutoPermissionPrompt`	excluded		the paragraph on v2.1.352 or earlier (version history); the Scope, Type and Default bullets and the example, which nothing acts on for a key that does nothing
 headless	Auto-approve tools	included	auto-mode.md	the sentence that a bare `Bash` entry in `--allowedTools` is dropped as a broad allow rule in a run that starts in auto mode
 headless	Auto-approve tools	included	modes.md	the `acceptEdits` bullet's sentence on other shell commands and network requests
 headless	Auto-approve tools	excluded		the rest belongs to another tool type (non-interactive runs)
 model-config	Restrict model selection	included	auto-mode.md	the sentence that when the allowlist excludes the default classifier model, classifier requests run on the session model, or an Opus model in Fable sessions, and on providers other than the Anthropic API that Opus fallback runs on `ANTHROPIC_DEFAULT_OPUS_MODEL` or otherwise Opus 5 without consulting the allowlist
 model-config	Restrict model selection	excluded		the rest belongs to another tool type (models)
-llm-gateway-protocol	Disable pre-release capabilities	included	auto-mode.md	the paragraph that when a host sets `CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST`, `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS` doesn't stop auto mode sessions from asking the server for classifier review, and that `CLAUDE_CODE_AUTO_MODE_SERVER=0` stops it
 llm-gateway-protocol	Disable pre-release capabilities	excluded		the rest belongs to another tool type (the gateway protocol)
+llm-gateway-protocol	Disable pre-release capabilities	included	auto-mode.md	the paragraph that when a host sets `CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST`, `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS` doesn't stop auto mode sessions from asking the server for classifier review
+llm-gateway-protocol	Debug auto mode checks	included	auto-mode.md	the paragraph on a gateway that needs `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`: set `CLAUDE_CODE_AUTO_MODE_SERVER=1`, in managed settings too if they set the former
+llm-gateway-protocol	Debug auto mode checks	excluded		the rest belongs to another tool type (testing a gateway)
+llm-gateway-protocol	Beta header and body field pairs	excluded		belongs to another tool type (the gateway protocol)
+llm-gateway-protocol	Keep auto mode's server-side review when you forward to Amazon Bedrock	excluded		belongs to another tool type (the gateway protocol)
+llm-gateway-protocol	`fallback_check` in `metadata.user_id`	excluded		belongs to another tool type (the gateway protocol)
 permissions	Manage permissions	included	auto-mode.md	the sentence on the auto mode classifier rules and the Auto mode tab in the dialog
 permissions	Read-only commands	included	auto-mode.md	the sentence that in auto mode these commands can wait for the classifier's review
 permission-modes	Which mode a session starts in	included	auto-mode.md	the sentence on the first-time auto mode notice
 permission-modes	Start in a different permission mode	included	auto-mode.md	the clause on `permissions.disableAutoMode` in the managed row
 permission-modes	Permission modes with the HIPAA configuration	included	auto-mode.md	the bullet on `permissions.disableAutoMode`
 auto-mode-classifier-billing	Auto mode classifier request charges	included	auto-mode.md	all but the parts the excluded row for this section names
-auto-mode-classifier-billing	Auto mode classifier request charges	excluded		the introductory sentences and the link to Make the session eligible (only introduce or link), and the sentences that repeat permission-modes › Server-side classifier review, apart from the sentence that server-side checks run at no charge
+auto-mode-classifier-billing	Auto mode classifier request charges	excluded		the introductory sentence and the link to Make the session eligible (only introduce or link); the Press Enter sentence (repeats auto-mode-classifier-billing › Respond to the notice)
 auto-mode-classifier-billing	Respond to the notice	included	auto-mode.md	
 auto-mode-classifier-billing	Make the session eligible	included	auto-mode.md	all but the parts the excluded row for this section names
-auto-mode-classifier-billing	Make the session eligible	excluded		the link to the gateway compatibility guide (only links), the minimum Claude Code version (version history), and the sentence on `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` (repeats permission-modes › Server-side classifier review)
+auto-mode-classifier-billing	Make the session eligible	excluded		the links to the gateway compatibility guide (only link), and the sentence on `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` before February 16, 2027 (repeats permission-modes › Server-side classifier review)
 auto-mode-classifier-billing	Why the notice appears	included	auto-mode.md	all but the parts the excluded row for this section names
 auto-mode-classifier-billing	Why the notice appears	excluded		the sentence pointing to Server-side classifier review and the closing sentence on denials with no verdict (repeat permission-modes › Server-side classifier review and errors › The server returned no safety verdict)
 auto-mode-classifier-billing	Related resources	excluded		only links to other sections
+auto-mode-classifier-billing	Stop approval prompts behind a gateway	included	auto-mode.md	all but the parts the excluded row for this section names
+auto-mode-classifier-billing	Stop approval prompts behind a gateway	excluded		the minimum Claude Code versions (version history)
+auto-mode-classifier-billing	When Claude Code's own classifier requests end	included	auto-mode.md	all but the parts the excluded row for this section names
+auto-mode-classifier-billing	When Claude Code's own classifier requests end	excluded		the minimum Claude Code version (version history)
+auto-mode-classifier-billing	Sessions without the server's checks	included	auto-mode.md	
+auto-mode-classifier-billing	Keep auto mode's checks	excluded		version history (update steps), and the remaining steps point to Stop approval prompts behind a gateway and llm-gateway-protocol › Debug auto mode checks
+auto-mode-classifier-billing	Find classifier requests in your usage data	excluded		belongs to usage reporting and telemetry; that the classifier requests count toward token usage repeats Auto mode classifier request charges
 settings	Change a setting	included	configuring.md	all but the parts the excluded row for this section names
 settings	Change a setting	excluded		the sentence that the system prompt isn't published and `CLAUDE.md` or `--append-system-prompt` give standing instructions: recommends a tool type (guidance), and its CLAUDE.md clause is owned by instructions
 settings	Use the /config menu	included	configuring.md	all but the parts the excluded row for this section names
@@ -88,7 +97,7 @@ settings-example	Example settings files	included	configuring.md
 settings-example	Your own settings	included	configuring.md	all but the parts the excluded row for this section names
 settings-example	Your own settings	excluded		the "What each key does" tab: repeats the copyable tab with comments on keys of other features
 settings-example	A team's shared settings	included	configuring.md	all but the parts the excluded row for this section names
-settings-example	A team's shared settings	excluded		the "What each key does" tab; the cloud-sessions bullet (web); the bullets on telemetry, allow rules and trust, and rules matching as written (repeat settings-reference and permissions sections); the `sandbox` `Read` deny clause (repeats sandboxing › Permission rules); the hook bullet beyond a clause (hooks)
+settings-example	A team's shared settings	excluded		the "What each key does" tab; the cloud-sessions bullet (web); the bullets on telemetry, allow rules and trust, and rules matching as written (repeat settings-reference and permissions sections); the `sandbox` `Read` deny clause (repeats sandbox-reference › Permission rules that change sandbox access); the hook bullet beyond a clause (hooks)
 settings-example	An organization's managed settings	included	configuring.md	all but the parts the excluded row for this section names
 settings-example	An organization's managed settings	excluded		the paragraph on deploying the file (repeats managed-settings › Choose a delivery mechanism and server-managed-settings › Give groups different settings); the "What each key does" tab: it repeats the copyable tab, and its comments repeat settings-reference entries or belong to other tool types (MCP, models)
 settings-reference	`env`	included	configuring.md	
@@ -103,40 +112,16 @@ env-vars	Set variables in settings files	excluded		the table of which file appli
 env-vars	Precedence	included	configuring.md	all but the parts the excluded row for this section names
 env-vars	Precedence	excluded		the sentence that `env` values between files follow settings precedence repeats settings › Settings precedence; the sentence that Claude Code writes each `env` entry over the shell value and the closing reapply sentence repeat settings-reference › `env` sections; the project and local ignored-variables sentence repeats settings-reference › Variables Claude Code ignores in `env`; the sentence that the settings file value applies in most sessions repeats settings-reference › How `env` values interact with your shell; the sentence that a few variables are special-cased (repeats settings-reference › How `env` values interact with your shell); the `ANTHROPIC_MODEL` clause of the read-first sentence repeats settings › Settings precedence
 commands	All commands	included	configuring.md	the `/config` row apart from its clauses on the Claude mobile app via Remote Control and on adjusting model and output style, which belong to other tool types (Remote Control, models, output styles)
-sessions	What a resumed session restores	included	configuring.md	the sentences that `--settings`, `--mcp-config`, `--plugin-dir`, `--fallback-model` and `--add-dir` directories aren't restored on resume and must be passed again, and that the standard settings files are re-read at launch
-sessions	What a resumed session restores	excluded		the rest belongs to another tool type (sessions)
 settings	Settings precedence	included	configuring.md	the paragraph that environment variables aren't a level
 debug-your-config	Check hooks	included	configuring.md	the clause that an edit applies after a brief file-stability delay
 debug-your-config	Check hooks	excluded		the rest belongs to another tool type (hooks)
 managed-settings	Where and when a policy applies	included	configuring.md	the clause that a server-managed change to an `env` variable that needs approval waits for the approval dialog, as a mention beside when `env` values apply
-sandboxing	Protect credentials	included	credentials.md	all but the parts the excluded row for this section names
-sandboxing	Protect credentials	excluded		the sentence that `deny` file paths are denied for reads and variables unset (repeats settings-reference › `sandbox.credentials.files` and `envVars`); the sentence that the file protection doesn't apply when filesystem isolation is disabled (repeats sandboxing › What changes when filesystem isolation is off); the sentence that env var and file entries also accept `mask` (a pointer, stated under masking); the minimum-version sentence (version history)
-sandboxing	Mask credentials	included	credentials.md	all but the parts the excluded row for this section names
-sandboxing	Mask credentials	excluded		the sentence that server-managed delivery of `mask` entries, `network.tlsTerminate` or `allowPlaintextInject` counts as settings that need approval (repeats server-managed-settings › Security approval dialogs)
-sandboxing	Mask environment variables	included	credentials.md	all but the parts the excluded row for this section names
-sandboxing	Mask environment variables	excluded		the bracketed IPv6 form for `allowedDomains` (repeats sandboxing › IPv6 addresses in domain lists); the minimum-version sentence (version history)
-sandboxing	Re-sign AWS requests	included	credentials.md	all but the parts the excluded row for this section names
-sandboxing	Re-sign AWS requests	excluded		the minimum-version requirements (version history)
-sandboxing	Mask credential files	included	credentials.md	all but the parts the excluded row for this section names
-sandboxing	Mask credential files	excluded		the minimum-version sentence (version history)
 settings-reference	`sandbox.credentials`	included	credentials.md	all but the parts the excluded row for this section names
-settings-reference	`sandbox.credentials`	excluded		the last paragraph on the `deny` file protection not applying when filesystem isolation is disabled (repeats sandboxing › What changes when filesystem isolation is off)
+settings-reference	`sandbox.credentials`	excluded		the paragraph on the `deny` file protection not applying when filesystem isolation is disabled: repeats settings-reference › `sandbox.filesystem.disabled`
 settings-reference	Invalid credential entries in managed settings	included	credentials.md	all but the parts the excluded row for this section names
-settings-reference	Invalid credential entries in managed settings	excluded		the history sentence on v2.1.191 and v2.1.221 (version history); the pointer to managed-settings invalid entries
-settings-reference	`sandbox.credentials.files`	included	credentials.md	all but the parts the excluded row for this section names
-settings-reference	`sandbox.credentials.files`	excluded		the minimum-version sentences (version history)
-settings-reference	Mask fields for files	included	credentials.md	all but the parts the excluded row for this section names
-settings-reference	Mask fields for files	excluded		the minimum-version phrases in the table (version history)
+settings-reference	Invalid credential entries in managed settings	excluded		the pointer to managed-settings › Invalid entries in managed settings: only links
 settings-reference	`sandbox.credentials.envVars`	included	credentials.md	
-settings-reference	Mask fields for environment variables	included	credentials.md	all but the parts the excluded row for this section names
-settings-reference	Mask fields for environment variables	excluded		the minimum-version phrases in the table (version history)
 settings-reference	`sandbox.credentials.allowPlaintextInject`	included	credentials.md	
-settings-reference	`sandbox.credentials.awsPairs`	included	credentials.md	all but the parts the excluded row for this section names
-settings-reference	`sandbox.credentials.awsPairs`	excluded		the minimum-version sentence (version history)
-settings-reference	`sandbox.credentials.sigv4`	included	credentials.md	all but the parts the excluded row for this section names
-settings-reference	`sandbox.credentials.sigv4`	excluded		the minimum-version sentence (version history)
-sandboxing	Which settings can disable it	included	credentials.md	the closing paragraph on a valid `mask` entry not locking the key and on listing an uncovered path as an explicit `deny` entry
-settings-reference	`sandbox.network.tlsTerminate`	included	credentials.md	its User-or-managed scope, beside the other masking keys
 settings-reference	Settings index	included	keys.md	
 settings-reference	`availableModelsMatch`	included	keys.md	all but the parts the excluded row for this section names
 settings-reference	`availableModelsMatch`	excluded		everything except the Scope line: owned by another type (models)
@@ -180,7 +165,7 @@ settings-reference	`allowClaudeInChromeWithManagedMcp`	excluded		everything exce
 settings-reference	`allowedMcpServers`	included	keys.md	all but the parts the excluded row for this section names
 settings-reference	`allowedMcpServers`	excluded		everything except the Scope line: owned by another type (MCP); the sentence advising to deploy it in managed settings to enforce it: repeats managed-settings › Keys read from every admin source
 settings-reference	`deniedMcpServers`	included	keys.md	all but the parts the excluded row for this section names
-settings-reference	`deniedMcpServers`	excluded		everything except the Scope line: owned by another type (MCP)
+settings-reference	`deniedMcpServers`	excluded		everything except the Scope line and the sentences on which entries block `managed-mcp.json`, `managedMcpServers` and fetched connector servers: owned by another type (MCP)
 settings-reference	`enableAllProjectMcpServers`	included	keys.md	all but the parts the excluded row for this section names
 settings-reference	`enableAllProjectMcpServers`	excluded		everything except the Scope line and the `false` bullet's trusted and untrusted folder sentence: owned by another type (MCP)
 settings-reference	`enabledMcpjsonServers`	included	keys.md	all but the parts the excluded row for this section names
@@ -200,6 +185,7 @@ settings-reference	`remoteControlAtStartup`	included	keys.md	all but the parts t
 settings-reference	`remoteControlAtStartup`	excluded		everything except the Scope line: owned by another type (remote control)
 settings-reference	`allowedProviders`	included	keys.md	all but the parts the excluded row for this section names
 settings-reference	`allowedProviders`	excluded		everything except the Scope line: owned by another type (authentication)
+settings-reference	`allowedProviders`	included	managed.md	the Scope line's sentence that a machine's own list keeps applying alongside a server-managed one
 settings-reference	`forceLoginMethod`	included	keys.md	all but the parts the excluded row for this section names
 settings-reference	`forceLoginMethod`	excluded		everything except the Scope line: owned by another type (authentication)
 settings-reference	`forceLoginGatewayUrl`	included	keys.md	all but the parts the excluded row for this section names
@@ -213,7 +199,8 @@ settings-reference	`minimumVersion`	excluded		everything except the Scope line: 
 settings-reference	`requiredMaximumVersion`	included	keys.md	all but the parts the excluded row for this section names
 settings-reference	`requiredMaximumVersion`	excluded		everything except the Scope line: owned by another type (updates); its invalid-value clause repeats managed-settings › Keys that fail closed
 settings-reference	`requiredMinimumVersion`	included	keys.md	all but the parts the excluded row for this section names
-settings-reference	`requiredMinimumVersion`	excluded		everything except the Scope line: owned by another type (updates)
+settings-reference	`requiredMinimumVersion`	included	managed.md	the sentence that the check runs at startup only, so a running session continues
+settings-reference	`requiredMinimumVersion`	excluded		all but the Scope line (keys.md) and the sentence that the check runs at startup only (managed.md): owned by another type (updates)
 settings-reference	`modelPicker`	included	keys.md	the Scope line apart from its sentence that the highest source supplies the whole lineup (placing.md)
 settings-reference	`modelPicker`	excluded		the rest belongs to another tool type (models)
 settings	Check what your organization enforces	included	managed.md	all but the parts the excluded row for this section names
@@ -256,8 +243,6 @@ server-managed-settings	Access control	included	managed.md	all but the parts the
 server-managed-settings	Access control	excluded		the list of roles (repeats server-managed-settings › Requirements)
 server-managed-settings	Current limitations	included	managed.md	all but the parts the excluded row for this section names
 server-managed-settings	Current limitations	excluded		the `managedMcpServers` sentences (MCP feature); the bullet that `policyHelper` runs only when its source is selected (repeats settings-reference › `policyHelper`); version history; the `policyHelper` example in the OS-level bullet (stated under Compute the policy with a helper program); the sentence that group configurations require an Enterprise plan repeats Give groups different settings
-server-managed-settings	Settings precedence	included	managed.md	all but the parts the excluded row for this section names
-server-managed-settings	Settings precedence	excluded		the first sentence (repeats settings › Settings precedence); the paragraph on the default first source (repeats managed-settings › How Claude Code combines managed sources); the two `policyHelper` paragraphs (repeat settings-reference › `policyHelper`); the clause that some keys stay in effect until relaunch (repeats server-managed-settings › Fetch and caching behavior); the sentence on running /status (repeats managed-settings › Read the source in /status)
 server-managed-settings	Per-key exceptions across managed sources	included	managed.md	all but the parts the excluded row for this section names
 server-managed-settings	Per-key exceptions across managed sources	excluded		the bullets on cross-source lock keys, first-party sign-in keys and gateway sign-in keys (repeat managed-settings › Keys read from every admin source and settings-reference › `managedSourcesBehavior`); the `allowedProviders` bullet (pointer); version history; the statement that `env` merges per variable (stated under Keys read from every admin source)
 server-managed-settings	Fetch and caching behavior	included	managed.md	all but the parts the excluded row for this section names
@@ -309,12 +294,12 @@ permission-modes	Available modes	included	modes.md	all but the parts the exclude
 permission-modes	Actions no mode auto-approves	included	modes.md	all but the parts the excluded row for this section names
 permission-modes	Actions no mode auto-approves	excluded		the clause that no `PreToolUse` hook "allow" approves a critical-path removal repeats Critical paths (hooks takes it there); the clause that no allow rule approves a critical-path removal repeats Critical paths; the clause that you can turn off the dangerous `rm` prompt in `bypassPermissions` is kept as a mention, its detail stated from Turn off the critical-path removal prompt in bypassPermissions mode; the version requirement: history; the write-block item's detail repeats settings-reference › `permissions.blockWritesOutsideWorkingDirectories`
 permission-modes	Which mode a session starts in	included	modes.md	all but the parts the excluded row for this section names
-permission-modes	Which mode a session starts in	excluded		the version requirements for the built-in auto default and the VS Code note on earlier versions: version history; the sentence on the permission mode of a resumed session points to sessions
+permission-modes	Which mode a session starts in	excluded		the version requirements for the built-in auto default, the HIPAA row, which applies only to earlier versions, and the VS Code note on earlier versions: version history; the sentence on the permission mode of a resumed session points to sessions
 permission-modes	Tool calls denied in `claude -p` and Agent SDK runs	included	modes.md	all but the parts the excluded row for this section names
 permission-modes	Tool calls denied in `claude -p` and Agent SDK runs	excluded		the sentence that a run with no permission mode set starts in Manual mode repeats Which mode a session starts in; the TypeScript and Python tabs and SDK option names: Agent SDK; the before-v2.1.302 sentence: version history
 permission-modes	Start in a different permission mode	included	modes.md	all but the `permissions.disableAutoMode` clause in the managed row (handed to auto-mode.md)
 permission-modes	Permission modes with the HIPAA configuration	included	modes.md	all but the parts the excluded row for this section names
-permission-modes	Permission modes with the HIPAA configuration	excluded		the switching and starting-in-auto bullets and the `disableBypassPermissionsMode` bullet repeat other sections; the version requirement: history
+permission-modes	Permission modes with the HIPAA configuration	excluded		the `disableBypassPermissionsMode` bullet repeats settings-reference › `permissions.disableBypassPermissionsMode`; the sentence on earlier versions: history
 permission-modes	Switch permission modes	included	modes.md	all but the parts the excluded row for this section names
 permission-modes	Switch permission modes	excluded		the Desktop tab and the Web and mobile tab: web or desktop app, including the cloud-session `defaultMode` sentence, which repeats settings-reference › `permissions.defaultMode`; the sentence that the option is not added to prompts forced by an `ask` rule or a hook: hooks; the startup flag and `defaultMode` default sentences repeat Start in a different permission mode; the video (no text); the version sentences: history
 permission-modes	Auto-approve file edits with acceptEdits mode	included	modes.md	all but the parts the excluded row for this section names
@@ -322,10 +307,8 @@ permission-modes	Auto-approve file edits with acceptEdits mode	excluded		the sym
 permission-modes	Analyze before you edit with plan mode	included	modes.md	
 permission-modes	Review and approve a plan	included	modes.md	all but the parts the excluded row for this section names
 permission-modes	Review and approve a plan	excluded		the `showClearContextOnPlanAccept` clause: belongs to another tool type (interface); the Ctrl+G sentence: another tool type (interface); the generated-title sentence: another tool type (sessions)
-permission-modes	Allow only pre-approved tools with dontAsk mode	included	modes.md	all but the parts the excluded row for this section names
-permission-modes	Allow only pre-approved tools with dontAsk mode	excluded		the `PreToolUse` clauses: hooks; the clause that a mod you installed can still approve some calls repeats the Available modes table; the clause that an allow rule can't approve critical-path removals repeats Critical paths; the startup flag sentence repeats Switch permission modes; the sentence that cloud sessions ignore `defaultMode: "dontAsk"` repeats Skip all checks with bypassPermissions mode
 permission-modes	Skip all checks with bypassPermissions mode	included	modes.md	all but the parts the excluded row for this section names
-permission-modes	Skip all checks with bypassPermissions mode	excluded		the sentence on `permissions.disableBypassPermissionsMode` repeats settings-reference; the sentence that cloud sessions don't honor `defaultMode: "bypassPermissions"` or `"dontAsk"`: web or desktop app (cloud sessions); the two cross-session messaging bullets: another feature (only the fact that they still apply is stated)
+permission-modes	Skip all checks with bypassPermissions mode	excluded		the sentence on `permissions.disableBypassPermissionsMode` repeats settings-reference; the sentence that cloud sessions don't honor `defaultMode: "bypassPermissions"` or `"dontAsk"`: web or desktop app (cloud sessions); the Desktop Browser pane sentence: desktop app; the two cross-session messaging bullets: another feature (only the fact that they still apply is stated)
 permission-modes	Bypass permissions ignored in a background session	included	modes.md	
 permission-modes	`claude agents` shows the bypass permissions warning that interactive sessions skip	included	modes.md	
 permission-modes	Protected paths	included	modes.md	all but the parts the excluded row for this section names
@@ -343,7 +326,7 @@ permission-modes	Paths that get the mounted drive prompt	included	modes.md
 permission-modes	Turn off the mounted drive prompt	included	modes.md	
 permission-modes	Removals that still prompt with the mounted drive prompt off	included	modes.md	
 permission-modes	Critical-path removals in each permission mode	included	modes.md	all but the parts the excluded row for this section names
-permission-modes	Critical-path removals in each permission mode	excluded		the sentence that a `PermissionRequest` hook can answer the prompt: hooks
+permission-modes	Critical-path removals in each permission mode	excluded		the sentences that a `PermissionRequest` hook can answer the prompt and that Claude Code can ignore its `"allow"` in `auto` mode: hooks; the minimum versions in the list of sessions: history
 permission-modes	Time limits and denials in auto and bypassPermissions modes	included	modes.md	all but the parts the excluded row for this section names
 permission-modes	Time limits and denials in auto and bypassPermissions modes	excluded		the `claudeCode.environmentVariables` JSON example: VS Code extension, its instruction kept as a clause; the version sentence: history
 permission-modes	Turn off the critical-path removal prompt in bypassPermissions mode	included	modes.md	all but the parts the excluded row for this section names
@@ -363,18 +346,17 @@ settings-reference	`skipDangerousModePermissionPrompt`	included	modes.md	all but
 settings-reference	`skipDangerousModePermissionPrompt`	excluded		the sentence that Claude Code writes `true` to user settings repeats Skip all checks with bypassPermissions mode; the clause that background sessions count only user and managed settings repeats permission-modes › Skip all checks with bypassPermissions mode
 sessions	Permission mode on resume	included	modes.md	all but the parts the excluded row for this section names
 sessions	Permission mode on resume	excluded		the minimum version for restoring plan mode: history
-headless	Turn off permission prompts in unattended runs	included	modes.md	the `--permission-prompts none` behaviour
-headless	Turn off permission prompts in unattended runs	included	modes.md	the sentence on `permission_denied` messages and `permission_denials`
+headless	Turn off permission prompts in unattended runs	included	modes.md	the `--permission-prompts none` behaviour; the sentence on `permission_denied` messages and `permission_denials`
 headless	Turn off permission prompts in unattended runs	excluded		the `PermissionRequest` and `Elicitation` hook sentences: hooks; the minimum version: history
 sessions	Resume in plan mode with `-p`	included	modes.md	
-cli-reference	CLI flags	included	modes.md	the row `--permission-prompt-tool`
+cli-reference	CLI flags	included	modes.md	the row `--permission-prompt-tool`; the row `--allow-dangerously-skip-permissions`, the sentence on plan mode
 permissions	Managed settings	included	modes.md	the sentence that `disableBypassPermissionsMode` works from any scope, so a user can set it to lock themselves out of bypass mode
 errors	Working directory is a network path	included	permissions.md	all but the parts the excluded row for this section names
 errors	Working directory is a network path	excluded		the sentence "Before v2.1.257, Claude Code accepted a reachable network path" is history
 permissions	Managed settings	included	permissions.md	all but the parts the excluded row for this section names
-permissions	Managed settings	excluded		the pointer sentence to Deploy managed settings; the sentence that `allowManagedPermissionRulesOnly` makes managed settings the only source repeats settings-reference › `allowManagedPermissionRulesOnly`
+permissions	Managed settings	excluded		the pointer sentence to Deploy managed settings; the sentence on `allowManagedPermissionRulesOnly` repeats settings-reference › `allowManagedPermissionRulesOnly`
 permissions	Settings precedence	included	permissions.md	all but the parts the excluded row for this section names
-permissions	Settings precedence	excluded		the first sentence that permission rules follow the settings precedence repeats settings › Settings precedence; the sentence on mods only links to hooks; the paragraph on embedding hosts supplying policy repeats managed-settings › Let an embedding host add policy
+permissions	Settings precedence	excluded		the first paragraph repeats settings › Lists merge instead of overriding and permissions › Project allow rules and workspace trust; the paragraph on mods belongs to mods; the paragraph on embedding hosts repeats managed-settings › Let an embedding host add policy
 permissions	Configure permissions	included	permissions.md	all but the parts the excluded row for this section names
 permissions	Configure permissions	excluded		the sentence on checking permission settings into version control repeats settings › Share settings with your team; the opening sentence is marketing
 permissions	Permission system	included	permissions.md	all but the parts the excluded row for this section names
@@ -393,8 +375,7 @@ permissions	Wildcard patterns	included	permissions.md	all but the parts the excl
 permissions	Wildcard patterns	excluded		the sentence that Claude Code warns at startup about an allow rule with a `*` before the subcommand (repeats errors › Has a wildcard before the rest of the command)
 permissions	Tool name wildcards	included	permissions.md	all but the parts the excluded row for this section names
 permissions	Tool name wildcards	excluded		the sentence on the startup warning for a deny or ask rule matching no known tool (repeats errors › Matches no tool · check for typos)
-permissions	Bash	included	permissions.md	all but the parts the excluded row for this section names
-permissions	Bash	excluded		the pointer sentences that list what the rest of the section covers
+permissions	Bash	excluded		only links (one pointer to permissions › Wildcard patterns)
 permissions	Compound commands	included	permissions.md	
 permissions	Wrappers	included	permissions.md	
 permissions	Exec wrappers and `find` actions	included	permissions.md	
@@ -424,7 +405,7 @@ permissions	Network paths	excluded		the PreToolUse hook bullet repeats permissio
 permissions	WebFetch	included	permissions.md	all but the parts the excluded row for this section names
 permissions	WebFetch	excluded		the sentence on v2.1.172 is history
 permissions	Allow or deny every fetch	included	permissions.md	all but the parts the excluded row for this section names
-permissions	Allow or deny every fetch	excluded		the pointer sentence on the sandbox wildcard forms; the paragraph on per-command allowed domains in auto mode repeats sandboxing › Per-command allowed domains in auto mode; the sentence "Before v2.1.268, a bare WebFetch deny rule blocked every artifact read" is history
+permissions	Allow or deny every fetch	excluded		the pointer sentence on the sandbox wildcard forms; the paragraph on per-command allowed domains in auto mode repeats sandbox-reference › New hosts and unsandboxed commands by permission mode; the sentence "Before v2.1.268, a bare WebFetch deny rule blocked every artifact read" is history
 permissions	MCP	included	permissions.md	
 permissions	Cd	included	permissions.md	
 permissions	Working directories	included	permissions.md	all but the parts the excluded row for this section names
@@ -436,7 +417,7 @@ permissions	When your local settings file needs trust	included	permissions.md	al
 permissions	What runs before you trust a folder	included	permissions.md	all but the parts the excluded row for this section names
 permissions	What runs before you trust a folder	excluded		the hooks rows, the skill clauses and the `--bare`, `disableAllHooks` and `--setting-sources user` bullets: owned by hooks and skills; the `@skills-dir` plugin, inline `mcpServers`, `.mcp.json`, `headersHelper` and `disabledMcpjsonServers` content: owned by subagents, or another tool type (MCP); the debug-log clause on a skipped subagent hook: owned by hooks
 permissions	How permissions interact with sandboxing	included	permissions.md	all but the parts the excluded row for this section names
-permissions	How permissions interact with sandboxing	excluded		the sentence on merged paths and domains and the bullets under "These checks still apply" repeat sandboxing › Permission rules and › Auto-allow mode
+permissions	How permissions interact with sandboxing	excluded		the sentence on merged paths and domains and the bullets under "These checks still apply" repeat sandbox-reference › Permission rules that change sandbox access and sandbox-setup › Choose a sandbox mode
 settings-reference	`allowManagedPermissionRulesOnly`	included	permissions.md	all but the parts the excluded row for this section names
 settings-reference	`allowManagedPermissionRulesOnly`	excluded		the paragraphs on `allowed-tools` and their source list: owned by skills; the sentence linking to Read and Edit rules for `!` patterns; the sentence "Before v2.1.257, Claude Code dropped those command-line and session rules" is history
 settings-reference	`permissions`	included	permissions.md	all but the parts the excluded row for this section names
@@ -448,35 +429,26 @@ settings-reference	`permissions.ask`	excluded		the sentence that in `dontAsk` mo
 settings-reference	`permissions.deny`	included	permissions.md	all but the parts the excluded row for this section names
 settings-reference	`permissions.deny`	excluded		the paragraph on Read and Edit deny rules repeats permissions › Read and Edit; the sentence on glob tool names and `EndConversation` repeats permissions › Tool name wildcards; the sentence on `Bash(curl *)` repeats permissions › What a Bash rule doesn't match
 settings-reference	`permissions.additionalDirectories`	included	permissions.md	all but the parts the excluded row for this section names
-settings-reference	`permissions.additionalDirectories`	excluded		the Scope clause on sandbox write limits repeats sandboxing › Repository settings under an admin-required sandbox; the sentences on the workspace trust dialog and on undiscovered `.claude/` configuration repeat permissions sections
+settings-reference	`permissions.additionalDirectories`	excluded		the Scope clause on sandbox write limits repeats sandbox-admin-config › Limit how a repository can loosen Bash sandboxing; the sentences on the workspace trust dialog and on undiscovered `.claude/` configuration repeat permissions sections
 settings-reference	`permissions.blockReadsOutsideWorkingDirectories`	included	permissions.md	all but the parts the excluded row for this section names
 settings-reference	`permissions.blockReadsOutsideWorkingDirectories`	included	keys.md	the sentence on `autoMemoryDirectory` from project or repository-supplied local settings
-settings-reference	`permissions.blockReadsOutsideWorkingDirectories`	excluded		the sentence that Claude Code writes `true` on auto mode's first-read prompt repeats permission-modes › The first read outside the working directories; the rest of the `autoMemoryDirectory` paragraph belongs to auto memory; the clause "Requires Claude Code v2.1.257 or later" is history; the two pointer bullets on sandboxed commands and no-mode actions; the clause naming rules and the `CLAUDE.md` memory file is owned by instructions
+settings-reference	`permissions.blockReadsOutsideWorkingDirectories`	excluded		the version requirement is history; the two pointer bullets on sandboxed commands and no-mode actions only link; the clause naming rules and the CLAUDE.md memory file is owned by instructions
 tools-reference	Configure tools with permission rules and hooks	included	permissions.md	all but the parts the excluded row for this section names
 tools-reference	Configure tools with permission rules and hooks	excluded		the list items on a skill's `allowed-tools`, a hook's `if` condition and the Agent SDK options, and the paragraph on hook `matcher` fields, belong to skills, hooks and the Agent SDK; the sentence that a Read deny rule blocks Edit and Write repeats permissions › What `Read` and `Edit` rules cover and the v2.1.228 clause is history
 tools-reference	Bash deny rules also turn off the PowerShell tool	included	permissions.md	
-tools-reference	WebFetch tool behavior	included	permissions.md	all but the parts the excluded row for this section names
-tools-reference	WebFetch tool behavior	excluded		the sentences on Markdown conversion, localhost, HTTP upgrade, 100,000 characters, cache, deadline, redirects, retries, headers and the artifact link are tool behaviour with no settings fact; the `CLAUDE_CODE_WEBFETCH_*` sentences are environment variables; the version clauses are history
-permission-modes	The first read outside the working directories	included	permissions.md	
-large-codebases	Block reads of generated and vendored code	included	permissions.md	the sentence that directory patterns ending `/**/*` rather than `/**` cover everything inside the directory but not the directory itself, and the sentences that Claude Code applies deny rules to Grep and Glob on a best-effort basis and that a Bash search such as `grep -r` or `find` over a directory with denied files still includes them
-large-codebases	Block reads of generated and vendored code	included	permissions.md	the sentences on committing rules per package and on `//` paths in the local file
+tools-reference	WebFetch tool behavior	excluded		only says how Claude uses WebFetch and that a separate model call reads the page: no settings or permission fact
+large-codebases	Block reads of generated and vendored code	included	permissions.md	the sentence that directory patterns ending `/**/*` rather than `/**` cover everything inside the directory but not the directory itself, and the sentences that Claude Code applies deny rules to Grep and Glob on a best-effort basis and that a Bash search such as `grep -r` or `find` over a directory with denied files still includes them; the sentences on committing rules per package and on `//` paths in the local file
 large-codebases	Block reads of generated and vendored code	excluded		the rest belongs to another tool type (working in large codebases)
-workflows	Approve the plan before it runs	included	permissions.md	the bullet that a `Workflow` allow rule approves every workflow and `Workflow(<name>)` approves one saved workflow by name
-workflows	Approve the plan before it runs	included	permissions.md	the sentences on deny rules, ask rules and `dontAsk` applying to the launch, and adding agent tools to allow rules
+workflows	Approve the plan before it runs	included	permissions.md	the bullet that a `Workflow` allow rule approves every workflow and `Workflow(<name>)` approves one saved workflow by name; the sentences on deny rules, ask rules and `dontAsk` applying to the launch, and adding agent tools to allow rules
 workflows	Approve the plan before it runs	excluded		the rest belongs to another tool type (workflows)
-cli-reference	CLI flags	included	permissions.md	row `--allowedTools` only
-cli-reference	CLI flags	included	permissions.md	row `--disallowedTools`, only the sentence that its entries are deny rules
-cli-reference	CLI flags	included	permissions.md	row `--add-dir`, only the clause that Claude Code validates that each path exists as a directory
-cli-reference	CLI flags	included	permissions.md	row `--restricted`, only the clause that it confines the built-in file tools to the working directories
+cli-reference	CLI flags	included	permissions.md	row `--allowedTools` only; row `--disallowedTools`, only the sentence that its entries are deny rules; row `--add-dir`, only the clause that Claude Code validates that each path exists as a directory; row `--restricted`, only the clause that it confines the built-in file tools to the working directories
 tools-reference	EndConversation tool behavior	included	permissions.md	the sentences that neither `--disallowedTools` nor a `--tools` list can remove `EndConversation` while another tool remains, and that deny rules matching it, as `"*"` does, remove it once they remove every other tool unless an allow rule names it explicitly
 tools-reference	EndConversation tool behavior	excluded		the rest belongs to another tool type (the EndConversation tool)
-security	Additional safeguards	included	permissions.md	the sentence that there is no setting to persist trust accepted in the home directory, and the Command injection detection bullet's clause that an allow rule for part of a command, such as `Bash(git *)`, doesn't skip the prompt for a command Claude Code can't fully analyse, the clause that sandboxed commands can run without it, and the Windows WebDAV warning that enabling WebDAV or allowing access to paths such as `\\*` may let Claude Code trigger network requests to remote hosts, bypassing the permission system
-security	Additional safeguards	included	permissions.md	the sentence that trust acceptance is saved per directory when you start from a project subdirectory
+security	Additional safeguards	included	permissions.md	the sentence that trust acceptance is saved per directory when you start from a project subdirectory; the sentence that there is no setting to persist trust accepted in the home directory, and the bullet on prompts for commands Claude Code can't analyze: its clause that an allow rule for part of a command, such as `Bash(git *)`, doesn't skip the prompt, the clause that sandboxed commands in auto-allow mode can run without it, and the Windows WebDAV warning that enabling WebDAV or allowing access to paths such as `\\*` may let Claude Code trigger network requests to remote hosts, bypassing the permission system
 security	Additional safeguards	excluded		recommends security practices (guidance); its default-permission bullets repeat permission-modes › Available modes and permissions › Project allow rules and workspace trust
-commands	All commands	included	permissions.md	the `/permissions` row, only that the dialog also manages working directories and has the alias `/allowed-tools`
-commands	All commands	included	permissions.md	the `/add-dir` row, only the sentence that run while Claude is responding it asks you to confirm and the next tool call in the same turn can access the directory
-commands	All commands	included	permissions.md	the row on `/fewer-permission-prompts`
+commands	All commands	included	permissions.md	the `/permissions` row, only that the dialog also manages working directories and has the alias `/allowed-tools`; the row on `/fewer-permission-prompts`; the `/add-dir` row, only the sentence that run while Claude is responding, Claude's next tool call can access the directory once you confirm the add
 commands	All commands	excluded		the rest belongs to another tool type (the features those commands control)
+commands	All commands	included	modes.md	the `/plan [open|description]` row
 tools-reference	WebSocket source	included	permissions.md	the sentence that without a `Monitor` allow rule you are prompted before Claude opens a WebSocket, that the classifier decides in auto mode unless an ask rule applies, and that the prompt offers no option to skip future prompts for the host
 settings	Settings files and precedence	included	placing.md	all but the parts the excluded row for this section names
 settings	Settings files and precedence	excluded		everything except the note's sentence that the terminal, VS Code and JetBrains extensions and the desktop app read the same settings files: introduces or links to other pages; the sentence that the file read decides who a setting applies to repeats settings › Settings files and who they affect; the cloud-session sentence is web
@@ -510,9 +482,8 @@ permissions	Additional directories grant file access, not configuration	included
 permissions	Additional directories grant file access, not configuration	excluded		the sentence limiting the exceptions to --add-dir and /add-dir, the clause on skills and commands loading through the project setting source, the Skills and Command files rows and the /add-dir subdirectory paragraph (skills); the clause on subagents loading through the project source and the Subagents row (subagents); the Agent SDK additionalDirectories and add_dirs paragraph (Agent SDK); the v2.1.257 requirement (history); the Skills, Command files and Subagents table rows are owned by skills and subagents (their types)
 permissions	Where output styles, hooks, and local settings load from	included	placing.md	all but the parts the excluded row for this section names
 permissions	Where output styles, hooks, and local settings load from	excluded		the hooks clause of the first-paragraph sentence (hooks); the sentence on output style discovery (output styles); the sentence that settings.local.json loads from the git repository root repeats settings › Where Claude Code keeps the local file in a git repository
-env-vars	Variables	included	placing.md	the row CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST, only the clause that Claude Code then ignores provider-selection, endpoint and authentication variables in settings files
-cli-reference	CLI flags	included	placing.md	the row --setting-sources
-cli-reference	CLI flags	included	placing.md	the row --restricted, only its settings facts
+env-vars	Variables	included	placing.md	the row CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST, only the clause that Claude Code then ignores provider-selection, endpoint and authentication variables in settings files; the row `CLAUDE_CODE_PROXY_RESOLVES_HOSTS`, only what `1` does and the clause that with `CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST` set it goes in the environment of the process that starts Claude Code
+cli-reference	CLI flags	included	placing.md	the row --setting-sources; the row --restricted, only its settings facts
 large-codebases	Check out only the directories you need	included	placing.md	the NOTE's sentences that project settings inside a worktree load from the worktree root's .claude/settings.json and that other settings needed inside worktrees go in the repository root's .claude/settings.json, and a mention that with worktree.sparsePaths the root .claude must be listed (hooks owns that sentence)
 settings-reference	`extraKnownMarketplaces`	included	placing.md	only the sentence that the highest-precedence file's same-name entry replaces the lower one whole
 settings-reference	`extraKnownMarketplaces`	included	keys.md	the Scope line, with its trust condition as a mention
@@ -520,126 +491,51 @@ settings-reference	`extraKnownMarketplaces`	excluded		the rest belongs to anothe
 permissions	When your local settings file needs trust	included	placing.md	the note that ~/.claude/settings.local.json is local scope, read only in sessions started in the home directory, and that user settings apply across projects
 large-codebases	Check out only the directories you need	excluded		the NOTE's sentence that `sparsePaths` and `symlinkDirectories` are read from the starting directory, and the rest of the section, are owned by instructions, hooks and subagents
 settings-reference	Sandboxed commands under the block	included	sandbox.md	
-sandboxing	Configure the sandboxed Bash tool	included	sandbox.md	all but the parts the excluded row for this section names
-sandboxing	Configure the sandboxed Bash tool	excluded		the NOTE block of links to other pages: only links
-sandboxing	What the sandbox restricts	included	sandbox.md	all but the parts the excluded row for this section names
-sandboxing	What the sandbox restricts	excluded		the sentence that the sandbox is off by default and `/sandbox` or `sandbox.enabled` turns it on: repeats settings-reference › `sandbox.enabled`; the sentence that while the sandbox is on, commands start inside its boundary with the processes they start: repeats sandboxing › Configure the sandboxed Bash tool
-sandboxing	What runs outside the sandbox	included	sandbox.md	all but the parts the excluded row for this section names
-sandboxing	What runs outside the sandbox	excluded		the clause on command hooks: owned by hooks
-sandboxing	Get started	included	sandbox.md	all but the parts the excluded row for this section names
-sandboxing	Get started	excluded		the sentence that Claude Code adds `.claude/settings.local.json` to your global gitignore: repeats settings › Keep personal settings out of a repository; the pointers to Configure sandboxing, managed settings and the bubblewrap container fix: only links; the sentences in step 2 on what auto-allow and regular permissions do: repeat sandboxing › Sandbox modes; the auto mode sentence in step 3: repeats sandboxing › Per-command allowed domains in auto mode; the Dependencies-tab sentences repeat sandboxing › Set up Linux and WSL2
-sandboxing	Confirm commands run inside the sandbox	included	sandbox.md	
-sandboxing	Set up Linux and WSL2	included	sandbox.md	all but the parts the excluded row for this section names
-sandboxing	Set up Linux and WSL2	excluded		the sentence that `allowAllUnixSockets` allows Windows binary launches on WSL2: repeats settings-reference › `sandbox.network.allowAllUnixSockets`
-sandboxing	Sandbox modes	included	sandbox.md	
-sandboxing	Regular permissions mode	included	sandbox.md	
-sandboxing	Auto-allow mode	included	sandbox.md	all but the parts the excluded row for this section names
-sandboxing	Auto-allow mode	excluded		the bullet on a bare `Bash` ask rule being skipped for sandboxed commands and its plan mode clause: repeats permissions › How permissions interact with sandboxing; the sentence that an allow rule also approves an unsandboxed retry: repeats sandboxing › The unsandboxed retry escape hatch
-sandboxing	The unsandboxed retry escape hatch	included	sandbox.md	all but the parts the excluded row for this section names
-sandboxing	The unsandboxed retry escape hatch	excluded		the final sentence on `Sandbox is required`: repeats sandboxing › Commands are refused with `Sandbox is required`
-sandboxing	Turn off the retry with strict sandbox mode	included	sandbox.md	all but the parts the excluded row for this section names
-sandboxing	Turn off the retry with strict sandbox mode	excluded		the history sentences (before v2.1.285, before v2.1.260): version history
-sandboxing	Temporary directories	included	sandbox.md	all but the parts the excluded row for this section names
-sandboxing	Temporary directories	excluded		the sentence that a per-user temp directory is writable by default alongside the working directory: repeats sandboxing › What the sandbox restricts
-sandboxing	Configure sandboxing	included	sandbox.md	all but the parts the excluded row for this section names
-sandboxing	Configure sandboxing	excluded		the sentence on merging across scopes: repeats settings-reference › `sandbox.filesystem` and Keep developers from widening the policy; the `Requires Claude Code v2.1.246` sentence: minimum version; the sentence that `allowWrite` is recommended over `excludedCommands` for a tool that needs write access: recommends (guidance)
-sandboxing	Run commands outside the sandbox with `excludedCommands`	included	sandbox.md	
-sandboxing	Disable filesystem isolation	included	sandbox.md	
-sandboxing	Which settings can disable it	included	sandbox.md	all but the closing paragraph on a valid `mask` entry not locking the key and on listing an uncovered path as an explicit `deny` (handed to credentials.md)
-sandboxing	What changes when filesystem isolation is off	included	sandbox.md	
-sandboxing	Filesystem isolation	included	sandbox.md	all but the parts the excluded row for this section names
-sandboxing	Filesystem isolation	excluded		the Default write behavior and Default read behavior bullets: repeat settings-reference › `sandbox.filesystem`; the closing sentence on `sandbox.filesystem.disabled`: repeats sandboxing › Disable filesystem isolation; the Read block bullet is stated once with Sandboxed commands under the block
-sandboxing	Protected paths	included	sandbox.md	
-sandboxing	When the sandbox deletes `HEAD`, `objects`, or `refs`	included	sandbox.md	
-sandboxing	Denied paths that pass through a symlink	included	sandbox.md	
-sandboxing	Network isolation	included	sandbox.md	all but the parts the excluded row for this section names
-sandboxing	Network isolation	excluded		the Strict allowlist bullet: repeats settings-reference › `sandbox.network.strictAllowlist`; the Managed lockdown bullet: repeats settings-reference › `sandbox.network.allowManagedDomainsOnly`; the minimum-version sentences: version history
-sandboxing	Hosts outside your allowed domains	included	sandbox.md	
-sandboxing	Hostnames that resolve to local addresses	included	sandbox.md	
-sandboxing	Per-command allowed domains in auto mode	included	sandbox.md	all but the parts the excluded row for this section names
-sandboxing	Per-command allowed domains in auto mode	excluded		the minimum-version sentence: version history
-sandboxing	IPv6 addresses in domain lists	included	sandbox.md	all but the parts the excluded row for this section names
-sandboxing	IPv6 addresses in domain lists	excluded		the minimum-version sentence: version history
-sandboxing	OS-level enforcement	included	sandbox.md	
-sandboxing	How sandboxing relates to permissions and permission modes	included	sandbox.md	the sentence that sandboxing, permission rules, and permission modes are complementary layers
-sandboxing	How sandboxing relates to permissions and permission modes	excluded		the rest only introduces the subsections
-sandboxing	Permission rules	included	sandbox.md	all but the parts the excluded row for this section names
-sandboxing	Permission rules	excluded		the two bullets contrasting permission rules with sandboxing: repeat permissions › How permissions interact with sandboxing; the sentence linking the claude-code examples directory: only links
-sandboxing	Permission modes	included	sandbox.md	
-sandboxing	Enforce sandboxing with managed settings	included	sandbox.md	all but the parts the excluded row for this section names
-sandboxing	Enforce sandboxing with managed settings	excluded		the two bullets on `failIfUnavailable` and `allowUnsandboxedCommands: false`: repeat settings-reference › `sandbox.failIfUnavailable` and `sandbox.allowUnsandboxedCommands`
-sandboxing	Keep developers from widening the policy	included	sandbox.md	all but the parts the excluded row for this section names
-sandboxing	Keep developers from widening the policy	excluded		the paragraph on `allowManagedReadPathsOnly`: repeats settings-reference › `sandbox.filesystem.allowManagedReadPathsOnly`; the closing paragraph: repeats sandboxing › Which settings can disable it
-sandboxing	Repository settings under an admin-required sandbox	included	sandbox.md	all but the parts the excluded row for this section names
-sandboxing	Repository settings under an admin-required sandbox	excluded		the closing history sentence (v2.1.282 to v2.1.284) and the minimum-version sentence: version history
-sandboxing	Locks that apply without an admin-required sandbox	included	sandbox.md	all but the parts the excluded row for this section names
-sandboxing	Locks that apply without an admin-required sandbox	excluded		the minimum-version sentence: version history
-sandboxing	Custom proxy configuration	included	sandbox.md	all but the parts the excluded row for this section names
-sandboxing	Custom proxy configuration	excluded		the history sentence (before v2.1.285): version history
-sandboxing	Limitations	included	sandbox.md	the sentence that sandboxing reduces risk but is not a complete isolation boundary
-sandboxing	Limitations	excluded		the rest only introduces the subsections
-sandboxing	Security limitations	included	sandbox.md	all but the parts the excluded row for this section names
-sandboxing	Security limitations	excluded		the Network filtering bullet except its last sentence and its sentence that `network.tlsTerminate` terminates TLS at the proxy for `mask` substitution but does not add content filtering: repeats sandboxing › Network isolation; the Linux sandbox strength bullet (except its clause that this considerably weakens security), Apple Events (except its sentence on which settings can enable it), User namespaces and Unix sockets (except its clause that it effectively grants access to the host system, so consider carefully the sockets you allow) bullets: repeat settings-reference `sandbox.enableWeakerNestedSandbox`, `sandbox.allowAppleEvents`, `sandbox.allowNestedUserNamespaces` and `sandbox.network.allowUnixSockets`
-sandboxing	Scope	included	sandbox.md	all but the parts the excluded row for this section names
-sandboxing	Scope	excluded		the Subagents bullet: owned by subagents; the Mods bullet repeats sandboxing › What runs outside the sandbox
 settings-reference	`sandbox`	included	sandbox.md	all but the parts the excluded row for this section names
-settings-reference	`sandbox`	excluded		the sentence on the platforms: repeats sandboxing › Configure the sandboxed Bash tool; the paragraph on Boolean and array merging: repeats sandboxing › Keep developers from widening the policy
+settings-reference	`sandbox`	excluded		the sentence on the platforms: repeats sandboxing › Bash sandboxing overview; the pointers to sandbox-admin-config: only links
 settings-reference	`sandbox.enabled`	included	sandbox.md	all but the parts the excluded row for this section names
-settings-reference	`sandbox.enabled`	excluded		the sentence that Linux and WSL2 need `bubblewrap` and `socat`: repeats sandboxing › Set up Linux and WSL2; the clause that Claude Code runs commands unsandboxed unless `failIfUnavailable` is set: repeats `sandbox.failIfUnavailable`
+settings-reference	`sandbox.enabled`	excluded		the sentence that Linux and WSL2 need `bubblewrap` and `socat`: repeats sandbox-setup › Prerequisites; the clause that Claude Code runs commands unsandboxed unless `failIfUnavailable` is set: repeats `sandbox.failIfUnavailable`
 settings-reference	`sandbox.failIfUnavailable`	included	sandbox.md	all but the parts the excluded row for this section names
-settings-reference	`sandbox.failIfUnavailable`	excluded		the example: repeats sandboxing › Enforce sandboxing with managed settings; the clause on later failures refusing each command: repeats sandboxing › Commands are refused with `Sandbox is required`
+settings-reference	`sandbox.failIfUnavailable`	excluded		the example: repeats sandbox-admin-config › Deploy a Bash sandboxing policy; the clause on later failures refusing each command: repeats sandbox-troubleshooting › Commands refused with `Sandbox is required`
 settings-reference	`sandbox.autoAllowBashIfSandboxed`	included	sandbox.md	all but the parts the excluded row for this section names
-settings-reference	`sandbox.autoAllowBashIfSandboxed`	excluded		the clause that a bare `Bash` ask rule is skipped for sandboxed commands: repeats permissions › How permissions interact with sandboxing
+settings-reference	`sandbox.autoAllowBashIfSandboxed`	excluded		the clause that sandboxed commands can skip a bare `Bash` ask rule outside plan mode and auto mode: repeats permissions › How permissions interact with sandboxing; the version clauses: version history
 settings-reference	`sandbox.excludedCommands`	included	sandbox.md	
 settings-reference	`sandbox.allowUnsandboxedCommands`	included	sandbox.md	all but the parts the excluded row for this section names
-settings-reference	`sandbox.allowUnsandboxedCommands`	excluded		the last two sentences: only links; the minimum-version sentence: version history
+settings-reference	`sandbox.allowUnsandboxedCommands`	excluded		the paragraph on Claude's iOS Simulator tools on Claude Desktop: desktop app; the minimum-version sentence: version history
 settings-reference	`sandbox.filesystem`	included	sandbox.md	all but the parts the excluded row for this section names
-settings-reference	`sandbox.filesystem`	excluded		the merge-and-locks paragraph: repeats sandboxing › Keep developers from widening the policy and the `allowManagedReadPathsOnly` key; the sentence on the default write and read boundaries: repeats sandboxing › What the sandbox restricts
-settings-reference	Sandbox path prefixes	included	sandbox.md	all but the parts the excluded row for this section names
-settings-reference	Sandbox path prefixes	excluded		the history sentence (before v2.1.224): version history
+settings-reference	`sandbox.filesystem`	excluded		the clause that sandboxed commands can read most of the filesystem, including credential files that aren't hidden by default: repeats sandbox-reference › Default access for sandboxed commands
 settings-reference	Where wildcards work in sandbox paths	included	sandbox.md	
-settings-reference	Directory names with brackets, braces, or parentheses	included	sandbox.md	all but the parts the excluded row for this section names
-settings-reference	Directory names with brackets, braces, or parentheses	excluded		the history sentence (before v2.1.304): version history
 settings-reference	`sandbox.filesystem.allowWrite`	included	sandbox.md	
 settings-reference	`sandbox.filesystem.denyWrite`	included	sandbox.md	
 settings-reference	`sandbox.filesystem.denyRead`	included	sandbox.md	all but the parts the excluded row for this section names
-settings-reference	`sandbox.filesystem.denyRead`	excluded		the last sentence: repeats sandboxing › What changes when filesystem isolation is off
-settings-reference	`sandbox.filesystem.allowRead`	included	sandbox.md	all but the parts the excluded row for this section names
-settings-reference	`sandbox.filesystem.allowRead`	excluded		the history sentence (before v2.1.236): version history
+settings-reference	`sandbox.filesystem.denyRead`	excluded		the sentence that Claude Code doesn't enforce these entries when `filesystem.disabled` is `true`: repeats settings-reference › `sandbox.filesystem.disabled`
 settings-reference	`sandbox.filesystem.allowManagedReadPathsOnly`	included	sandbox.md	
-settings-reference	`sandbox.filesystem.disabled`	included	sandbox.md	all but the parts the excluded row for this section names
-settings-reference	`sandbox.filesystem.disabled`	excluded		the paragraph on what stays enforced: repeats sandboxing › What changes when filesystem isolation is off
+settings-reference	`sandbox.filesystem.disabled`	included	credentials.md	the clause that valid `mask` entries and `envVars` entries don't lock the key
+settings-reference	`sandbox.filesystem.disabled`	included	sandbox.md	all but the clause that valid `mask` entries and `envVars` entries don't lock the key (handed to credentials.md)
 settings-reference	`sandbox.ignoreViolations`	included	sandbox.md	
 settings-reference	`sandbox.enableWeakerNestedSandbox`	included	sandbox.md	
 settings-reference	`sandbox.enableWeakerNetworkIsolation`	included	sandbox.md	
 settings-reference	`sandbox.allowAppleEvents`	included	sandbox.md	
+settings-reference	`sandbox.allowAppleEvents`	included	troubleshooting.md	the `-600` error, that Apple Events let commands launch other applications unsandboxed, and the `excludedCommands` alternative
 settings-reference	`sandbox.allowNestedUserNamespaces`	included	sandbox.md	all but the parts the excluded row for this section names
 settings-reference	`sandbox.allowNestedUserNamespaces`	excluded		the minimum-version sentence: version history
 settings-reference	`sandbox.ripgrep`	included	sandbox.md	
 settings-reference	`sandbox.bwrapPath`	included	sandbox.md	
 settings-reference	`sandbox.socatPath`	included	sandbox.md	
-settings-reference	`sandbox.network`	included	sandbox.md	all but the parts the excluded row for this section names
-settings-reference	`sandbox.network`	excluded		the sentence on merging array sub-keys: repeats sandboxing › Keep developers from widening the policy
 settings-reference	`sandbox.network.allowUnixSockets`	included	sandbox.md	
 settings-reference	`sandbox.network.allowAllUnixSockets`	included	sandbox.md	
 settings-reference	`sandbox.network.allowLocalBinding`	included	sandbox.md	
 settings-reference	`sandbox.network.allowMachLookup`	included	sandbox.md	
-settings-reference	`sandbox.network.allowedDomains`	included	sandbox.md	all but the parts the excluded row for this section names
-settings-reference	`sandbox.network.allowedDomains`	excluded		the IPv6 sentence: repeats sandboxing › IPv6 addresses in domain lists; the minimum-version sentence: version history
-settings-reference	`sandbox.network.deniedDomains`	included	sandbox.md	all but the parts the excluded row for this section names
-settings-reference	`sandbox.network.deniedDomains`	excluded		the IPv6 sentence: repeats sandboxing › IPv6 addresses in domain lists
-settings-reference	`sandbox.network.strictAllowlist`	included	sandbox.md	all but the parts the excluded row for this section names
-settings-reference	`sandbox.network.strictAllowlist`	excluded		the minimum-version sentences: version history
 settings-reference	`sandbox.network.allowManagedDomainsOnly`	included	sandbox.md	all but the parts the excluded row for this section names
-settings-reference	`sandbox.network.allowManagedDomainsOnly`	excluded		the clause that only managed settings can set a proxy port: repeats sandboxing › Custom proxy configuration; the sentence that denied domains still merge from every source: repeats settings-reference › `sandbox.network.deniedDomains`
+settings-reference	`sandbox.network.allowManagedDomainsOnly`	excluded		the sentence that denied domains still merge from every source: repeats settings-reference › `sandbox.network.deniedDomains`
 settings-reference	`sandbox.network.httpProxyPort`	included	sandbox.md	
 settings-reference	`sandbox.network.socksProxyPort`	included	sandbox.md	
 settings-reference	`sandbox.network.tlsTerminate`	included	sandbox.md	
 env-vars	Variables	included	sandbox.md	the row `CLAUDE_CODE_TMPDIR`, only the clause that on macOS and Linux sandboxed Bash subprocesses get a short fallback `$TMPDIR` under the system default when the override is a long path
 env-vars	Variables	included	configuring.md	the rows `CLAUDE_CODE_PROCESS_WRAPPER`, `OTEL_LOG_MANAGED_SETTINGS` and `CLAUDE_CODE_DISABLE_BG_STABLE_PATH`, only the clauses on where to set them
 env-vars	Variables	excluded		the rest belongs to other tool types (the features those variables configure)
-tools-reference	WebFetch tool behavior	included	sandbox.md	the paragraph on sandboxed commands not inheriting the preapproved domains, `allowedDomains` and the sandbox allowlist
-plugins/mods/overview	What a mod can reach	excluded		belongs to another tool type (mods); its sandbox sentence repeats sandboxing › What runs outside the sandbox
+plugins/mods/overview	What a mod can reach	excluded		belongs to another tool type (mods); its sandbox sentence repeats sandbox-reference › What runs outside the sandbox
+plugins/mods/overview	Mods built into Claude Code	excluded		the `cc-plugin-plan` row repeats permission-modes › Plan in a sidebar; the rest belongs to another tool type (mods)
 claude-apps-gateway	Lock behavior across sources	included	sandbox.md	the sentence that locking `sandbox.network.allowManagedDomainsOnly` with an empty managed domain list blocks all sandboxed outbound traffic
 tools-reference	WebSocket source	excluded		the rest belongs to another tool type (the Monitor tool)
 settings	Confirm what loaded	included	troubleshooting.md	
@@ -667,6 +563,8 @@ debug-your-config	Check resolved settings	included	troubleshooting.md	all but th
 debug-your-config	Check resolved settings	excluded		the sentence on the order of scopes and flags and variables as another override layer (repeats settings > Settings precedence); the sentence on `/status` and its Setting sources line (repeats settings > Confirm what loaded)
 debug-your-config	Check common causes	included	troubleshooting.md	all but the parts the excluded row for this section names
 debug-your-config	Check common causes	excluded		the hook rows (owned by hooks); the skill rows (owned by skills); the two CLAUDE.md rows and the subagent row (owned by instructions); the MCP rows apart from the clause that `settings.json` does not read an `mcpServers` key (another tool type, MCP)
+debug-your-config	Test against a clean configuration	included	troubleshooting.md	the clause that the policy in managed settings stays on in safe mode, and the command that starts a session with none of your own configuration
+debug-your-config	Test against a clean configuration	excluded		the rest is owned by instructions, hooks and subagents
 managed-settings	Find entries Claude Code dropped	included	troubleshooting.md	
 managed-settings	Keys that fail closed	included	troubleshooting.md	all but the parts the excluded row for this section names
 managed-settings	Keys that fail closed	excluded		the `disableAllHooks` bullet, the `allowedHttpHookUrls` and `httpHookAllowedEnvVars` rows and the sentence that those two keys merge across settings files (owned by hooks); the `strictPluginOnlyCustomization` row (owned by skills); the `sandbox.credentials` row (repeats settings-reference > Invalid credential entries in managed settings); the `sandbox` row (repeats managed-settings > Invalid values inside `sandbox`); the version-requirement sentences (history)
@@ -698,31 +596,6 @@ errors	Denying Bash also turns off the PowerShell tool	included	troubleshooting.
 errors	Denying Bash also turns off the PowerShell tool	excluded		the Before v2.1.287 and Before v2.1.305 sentences (history)
 errors	Auto mode cannot determine the safety of an action	included	troubleshooting.md	all but the parts the excluded row for this section names
 errors	Auto mode cannot determine the safety of an action	excluded		the two bullets on a background subagent in a `-p` run (owned by subagents); the Before v2.1.216, v2.1.225, v2.1.229 and v2.1.296 sentences (history)
-sandboxing	Troubleshooting	included	troubleshooting.md	
-sandboxing	Commands fail with a host-not-allowed error	included	troubleshooting.md	
-sandboxing	`jest` hangs or fails	included	troubleshooting.md	
-sandboxing	Go-based CLIs fail TLS verification on macOS	included	troubleshooting.md	
-sandboxing	`open`, `osascript`, or browser-based auth flows fail with error `-600` on macOS	included	troubleshooting.md	all but the parts the excluded row for this section names
-sandboxing	`open`, `osascript`, or browser-based auth flows fail with error `-600` on macOS	excluded		the sentence that Claude Code ignores `allowAppleEvents` in project settings and the sentence on lost code-execution isolation (repeat settings-reference > `sandbox.allowAppleEvents` and sandboxing > Security limitations)
-sandboxing	`docker` commands fail	included	troubleshooting.md	
-sandboxing	Chromium or rootless Podman fails inside the sandbox on Linux	included	troubleshooting.md	all but the parts the excluded row for this section names
-sandboxing	Chromium or rootless Podman fails inside the sandbox on Linux	excluded		the WARNING (repeats settings-reference > `sandbox.allowNestedUserNamespaces` and sandboxing > Security limitations); the minimum-version sentence (history)
-sandboxing	`pbcopy`, `xclip`, or `wl-copy` doesn't update the clipboard	included	troubleshooting.md	
-sandboxing	A git command fails with `unable to unlink old`	included	troubleshooting.md	
-sandboxing	A folder named `objects` or `refs` disappears after a command	included	troubleshooting.md	all but the parts the excluded row for this section names
-sandboxing	A folder named `objects` or `refs` disappears after a command	excluded		the pointer to When the sandbox deletes `HEAD`, `objects`, or `refs` (repeats that section); the Before v2.1.307 sentence (history); the first sentence is kept only as the condition clause that a top-level `objects` or `refs` folder that appeared during the session can be deleted after a sandboxed command ends
-sandboxing	Bubblewrap fails to start inside a container	included	troubleshooting.md	all but the parts the excluded row for this section names
-sandboxing	Bubblewrap fails to start inside a container	excluded		the sentence that the setting exposes process information to sandboxed commands (repeats settings-reference > `sandbox.enableWeakerNestedSandbox`)
-sandboxing	`git` over SSH fails with the sandbox on	included	troubleshooting.md	
-sandboxing	A database client or other non-HTTP tool fails to reach an allowed host	included	troubleshooting.md	
-sandboxing	A command fails to reach a server on localhost	included	troubleshooting.md	all but the parts the excluded row for this section names
-sandboxing	A command fails to reach a server on localhost	included	sandbox.md	the macOS bullet's sentences on reaching every localhost service and an unauthenticated service acting outside the sandbox
-sandboxing	A command fails to reach a server on localhost	excluded		the JSON example; the pointer to Hostnames that resolve to local addresses
-sandboxing	An allowed hostname is refused with `resolved to a loopback address`	included	troubleshooting.md	all but the parts the excluded row for this section names
-sandboxing	An allowed hostname is refused with `resolved to a loopback address`	excluded		the JSON example, whose values the prose gives; the Before v2.1.284 sentence (history)
-sandboxing	Commands are refused with `Sandbox is required`	included	troubleshooting.md	
-sandboxing	`/sandbox` fails with `Sandbox settings are overridden by a higher-priority configuration`	included	troubleshooting.md	
-sandboxing	`/sandbox` prints `Sandbox settings not changed`	included	troubleshooting.md	
 errors	Sandbox allow entries are ignored under a managed lock	included	troubleshooting.md	
 errors	Sandbox mask files left behind at write-deny paths	included	troubleshooting.md	all but the parts the excluded row for this section names
 errors	Sandbox mask files left behind at write-deny paths	excluded		the two history sentences (before v2.1.309, before v2.1.257)
@@ -735,8 +608,8 @@ agent-view	Settings, plugins, and MCP servers	excluded		the rest belongs to anot
 cli-reference	CLI commands	included	troubleshooting.md	the `claude doctor` row
 cli-reference	CLI commands	included	placing.md	the clause in the `claude agents` row that it accepts `--settings`
 cli-reference	CLI commands	excluded		the rest belongs to another tool type (the features those commands control)
-cli-reference	CLI flags	included	troubleshooting.md	the row `--safe-mode`, only the clauses that it disables customizations, that permissions work normally, and that managed settings policy still applies but managed plugins, managed skills, managed CLAUDE.md and policy-configured MCP servers do not
 cli-reference	CLI flags	excluded		the rest belongs to another tool type (the features those flags control)
+cli-reference	CLI flags	included	troubleshooting.md	the row `--safe-mode`, only the clauses that it starts with your customizations disabled, that permissions work normally, and that some managed configuration stays on
 settings-reference	Variables Claude Code ignores in `env`	included	troubleshooting.md	the sentence that a local interactive session shows a notice, that `/status` or `claude doctor` list ignored names, and the sentence that a `-p` or Agent SDK run shows no notice
 errors	Managed settings block the default model	included	troubleshooting.md	
 errors	Couldn't save it as your default	included	troubleshooting.md	all but the parts the excluded row for this section names
@@ -744,10 +617,10 @@ errors	Couldn't save it as your default	excluded		the Before v2.1.265 sentence (
 permissions	Tool name wildcards	included	troubleshooting.md	the sentence that tool names containing `_` or `*`, and the names of removed tools such as `TaskOutput`, are exempt from the startup warning
 settings	Settings in cloud sessions	excluded		web or desktop app
 settings	What's next	excluded		only introduces or links
+settings	Broken settings in a `-p` run	included	troubleshooting.md	
 settings-reference	All settings	excluded		only introduces or links
 settings-reference	See also	excluded		only introduces or links
 env-vars	Set variables in your shell	excluded		tutorial steps for shell exports, which any capable model knows
-debug-your-config	Test against a clean configuration	excluded		owned by instructions, apart from the hooks clauses, which hooks takes, and the custom-agents clause, which subagents takes
 claude-directory	Troubleshoot configuration	excluded		only introduces or links
 admin-setup	Decide how settings reach devices	included	managed.md	the sentences that Bedrock, Agent Platform and Foundry deployments can use the file-based or OS-level mechanisms, and that the plist and HKLM locations work with any provider and need admin privileges to write
 admin-setup	Decide how settings reach devices	excluded		the rest repeats managed-settings › Choose a delivery mechanism, managed-settings › How Claude Code combines managed sources, server-managed-settings › Fetch and caching behavior and settings-reference › `wslInheritsWindowsSettings`; its mixed-provider sentence and the advice to treat HKCU as a convenience default recommend (guidance)
@@ -758,9 +631,9 @@ glossary	Managed settings	excluded		only repeats settings › Settings precedenc
 glossary	Permission mode	excluded		only repeats permission-modes › Available modes
 glossary	Permission rule	excluded		only repeats permissions › Manage permissions
 glossary	Plan mode	excluded		only repeats permission-modes › Analyze before you edit with plan mode
-glossary	Project trust	excluded		only repeats permissions › Project allow rules and workspace trust
-glossary	Sandboxing	excluded		only repeats sandboxing › Configure the sandboxed Bash tool (and permissions › How permissions interact with sandboxing)
+glossary	Sandboxing	excluded		only repeats sandboxing › Bash sandboxing overview (and permissions › How permissions interact with sandboxing)
 glossary	Settings layers	excluded		only repeats settings › Settings precedence (and settings › Lists merge instead of overriding)
+glossary	Workspace trust	excluded		repeats permissions › Project allow rules and workspace trust and What runs before you trust a folder
 managed-settings	Compute the policy with a helper program	excluded		only repeats settings-reference › `policyHelper` (its Write the helper output subsection holds the same "only managed settings" and cross-source-key rules, and the `forceRemoteSettingsRefresh` exception)
 managed-settings	Keep Cowork folder access when only managed rules apply	included	permissions.md	the sentence that allow rules must live in the managed source Claude Code selects
 managed-settings	Keep Cowork folder access when only managed rules apply	excluded		the rest: web or desktop app (Cowork in the Claude Desktop app); its `allowManagedPermissionRulesOnly` sentence repeats settings-reference › `allowManagedPermissionRulesOnly`
@@ -777,7 +650,7 @@ errors	Managed settings contain invalid entries, including PreToolUse/Permission
 permissions	Tool-specific permission rules	excluded		only introduces or links
 permissions	Agent (subagents)	excluded		only repeats sub-agents › Disable specific subagents (owned by subagents)
 permissions	Extend permissions with hooks	excluded		owned by hooks (tool-events.md)
-permissions	Precedence among rules, hooks, and mods	excluded		owned by hooks (tool-events.md)
+permissions	Precedence among rules, hooks, and mods	excluded		the rest is owned by hooks (tool-events.md)
 permissions	Hook approvals in plan mode	excluded		owned by hooks (tool-events.md)
 permissions	Example configurations	excluded		only introduces or links
 permissions	See also	excluded		only introduces or links
@@ -791,19 +664,24 @@ permission-modes	See also	excluded		only introduces or links
 auto-mode-config	Configure auto mode	excluded		only repeats permission-modes › What the classifier blocks by default and permission-modes › Auto mode on Bedrock, Agent Platform, or Foundry, or only introduces or links
 auto-mode-config	Fix repeated denials	excluded		only repeats auto-mode-config › Fix a denial with an allow rule, an environment entry, or a retry and auto-mode-config › Generate environment entries with `/auto-mode-setup`
 auto-mode-config	See also	excluded		only introduces or links
+auto-mode-config	Claude can read your deny rules	included	auto-mode.md	
+auto-mode-config	Suspend shell allow rules	included	auto-mode.md	the sentences on plan mode, on a Code Mode session, and on commands taking longer because each waits for a classifier decision
+auto-mode-config	Suspend shell allow rules	excluded		the rest repeats settings-reference › `autoMode.classifyAllShell` and permission-modes › How auto mode evaluates actions
+auto-mode-config	Fix `Destructive or Unwanted Actions` and other policy denials	included	auto-mode.md	
 permissions	Permission modes	excluded		only repeats permission-modes › Available modes, permission-modes › Allow only pre-approved tools with dontAsk mode, settings-reference › `permissions.disableBypassPermissionsMode` and settings-reference › `disableAutoMode`
 devcontainer	Run without permission prompts	excluded		only repeats permission-modes › Skip all checks with bypassPermissions mode and settings-reference › `permissions.disableBypassPermissionsMode`; its advice to pair the flag with egress restrictions and to consider auto mode instead is guidance (write-settings.md)
-sandboxing	How sandboxing works	excluded		only introduces (no text of its own, its subsections are listed below)
-sandboxing	Configure the sandbox for your organization	excluded		only introduces (one sentence naming the subsections below)
-sandboxing	0-byte read-only files appear at `.claude` settings paths, and "Yes, and don't ask again" doesn't save	excluded		only repeats errors › Sandbox mask files left behind at write-deny paths
-sandboxing	See also	excluded		only introduces or links
 settings-reference	Sandbox settings	excluded		only introduces or links
 errors	`--sandbox` or `--no-sandbox` is not supported by claude remote-control	excluded		belongs to another tool type (remote control), the sentence on setting `sandbox.enabled` to `true` in a settings file repeats settings-reference › `sandbox.enabled`, the history sentence (removed in v2.1.300) is left out
 claude-apps-gateway	Deliver policy to Claude Desktop sessions	excluded		web or desktop app; its parent-settings sentence repeats managed-settings › Let an embedding host add policy
 network-config	Set network variables in settings, not the shell	included	configuring.md	the sentences on the supervisor inheriting the first shell's environment and on settings being the only configuration that reaches every background session
 network-config	Set network variables in settings, not the shell	excluded		the list of network variables belongs to another tool type (network configuration)
 network-config	Proxy configuration	excluded		belongs to another tool type (network configuration)
-env-vars	What the subprocess environment scrub removes	excluded		belongs to another tool type (environment variables); hooks takes part; its `sandbox.credentials` sentence repeats sandboxing › Protect credentials (credentials.md)
+network-config	Network access requirements	included	auto-mode.md	the `api.github.com` row, its clauses on auto mode's repository visibility check and on blocking the host
+network-config	Network access requirements	excluded		the rest belongs to another tool type (network configuration)
+network-config	Enterprise network configuration	excluded		belongs to another tool type (network configuration, MCP)
+network-config	Verify your configuration	excluded		belongs to another tool type (network configuration)
+network-config	Set a proxy or `NO_PROXY` for Claude Desktop local sessions	excluded		desktop app
+network-config	Network variables in cloud and Claude Desktop sessions	excluded		cloud sessions and the desktop app
 errors	crossSessionInbound must be one of accept, hold, refuse	excluded		belongs to another tool type (cross-session messaging)
 errors	MCP server name is reserved	excluded		belongs to another tool type (MCP)
 errors	Cloud gateway session expired	excluded		belongs to another tool type (authentication)
@@ -822,7 +700,7 @@ memory	Deploy organization-wide CLAUDE.md	excluded		owned by instructions (placi
 monitoring-usage	How managed settings lock the OTLP destination	excluded		belongs to another tool type (telemetry); it states how a managed `OTEL_EXPORTER_OTLP_*` value removes developer-set variables, which is telemetry routing, and its cross-source sentence repeats server-managed-settings › Per-key exceptions across managed sources (the telemetry unit)
 plugins/mods/admin	Install your organization's mods and set the order	excluded		belongs to another tool type (mods); the `prependPlugins` and `appendPlugins` scope bullet repeats settings-reference › `prependPlugins` and `appendPlugins` (Scope lines, taken in keys.md)
 agent-view	Version history	excluded		release notes or history only
-best-practices	Limit access with permission rules and the sandbox	excluded		compares or recommends tool types (guidance); its facts repeat permissions › Manage permissions, › Read and Edit and sandboxing › Permission rules
+best-practices	Limit access with permission rules and the sandbox	excluded		compares or recommends tool types (guidance); its facts repeat permissions › Manage permissions, › Read and Edit and sandbox-reference › Permission rules that change sandbox access
 self-hosted-environments-configuration	Stop sessions that fail to fetch server-managed settings	included	managed.md	the sentence that a reply with no server-managed settings counts as a successful fetch
 self-hosted-environments-configuration	Stop sessions that fail to fetch server-managed settings	included	troubleshooting.md	the sentence on the fail-closed message
 self-hosted-environments-configuration	Stop sessions that fail to fetch server-managed settings	excluded		the rest: web or desktop app (self-hosted runners for cloud sessions)
@@ -843,11 +721,13 @@ agent-view	Dispatch defaults	excluded		the `--model`, `--effort` and `--agent` d
 artifacts	Disable artifacts	excluded		belongs to another tool type (artifacts); its precedence sentences repeat settings › Exceptions to managed settings precedence (the `enableArtifact` row) and its `WebFetch(domain:claude.ai)` sentence repeats permissions › Allow or deny every fetch
 errors	Cloud sessions cannot be created from a `--restricted` session	excluded		web or desktop app (cloud sessions); the refusal repeats the cli-reference › CLI flags row `--restricted`
 errors	Cannot switch renderers in this session	excluded		belongs to another tool type (renderers); its list of launch flags and session-only permission rules that a restart can't carry is the `/tui` restart check, not settings behaviour
-vs-code	Use the prompt box	excluded		belongs to another tool type (VS Code extension)
 authentication	Restrict which API providers a machine may use	excluded		belongs to another tool type (authentication and providers); its managed-only list and server-managed reach repeat settings-reference › `allowedProviders` (Scope line, taken in keys.md) and server-managed-settings › Platform availability
+authentication	Restrict login to your organization	excluded		belongs to another tool type (authentication); the keys need only their index rows
+authentication	Authentication precedence	excluded		belongs to another tool type (authentication)
 hooks	ConfigChange	excluded		owned by hooks (events.md) and skills (loading.md: the skill-file clause and `skills` matcher row)
 monitoring-usage	Safety event	excluded		belongs to another tool type (telemetry)
 plugins/mods/admin	Know what happens by default	excluded		belongs to another tool type (mods); its sentences that deny and ask rules beat a mod's approval and that a mod-approved call skips the classifier in auto mode repeat permissions › Precedence among rules, hooks, and mods (owned by hooks), and its managed `CLAUDE.md` sentence is owned by instructions
+plugins/mods/admin	Know what happens by default	included	permissions.md	the bullets on what a mod's own `$.fs`, `$.process`, `$.tool.call` and `$.mcp.call` calls can skip, with the `Read(.env)` example
 plugins/org	Choose a delivery mechanism	excluded		only repeats managed-settings › Choose a delivery mechanism (it lists three of the four mechanisms and points to Where each mechanism stores the policy)
 self-hosted-environments-configuration	How each session's config is assembled	excluded		web or desktop app (the self-hosted runner for cloud sessions); its precedence pointer only links to settings › Settings precedence
 agent-teams	Permissions	included	permissions.md	the paragraph on in-process and split-pane teammates and `--allowedTools`
@@ -860,12 +740,13 @@ errors	Teammate's agent definition was not restored	excluded		belongs to another
 headless	Start faster with bare mode	excluded		owned in parts by instructions (excluding.md), skills (excluding.md, loading.md), hooks (excluding.md) and subagents (excluding.md); its sentences that a `-p` session shows no workspace trust dialog and runs project hooks and `.mcp.json` servers in an untrusted folder repeat permissions › What runs before you trust a folder and permissions › Project allow rules and workspace trust; the rest is the bare-mode feature (authentication, tools, system reminders)
 hooks-guide	Configure hook location	excluded		belongs to another tool type (hooks); the location table repeats settings › Settings files and who they affect and the `disableAllHooks` sentences repeat settings-reference › `disableAllHooks` (owned by hooks)
 mcp	Trust a folder before its headersHelper runs	excluded		belongs to another tool type (MCP); its trust facts (parent folder trust and the `-p` automatic trust don't count, `hasTrustDialogAccepted` in `~/.claude.json`) repeat permissions › What runs before you trust a folder
-plugins/security	Understand what a plugin can do	excluded		belongs to another tool type (plugins); its statement that hooks, monitors and servers run outside the sandbox and that permission rules cover only Claude's tool calls repeats sandboxing › What runs outside the sandbox
+plugins/security	Understand what a plugin can do	excluded		belongs to another tool type (plugins); its statement that hooks, monitors and servers run outside the sandbox and that permission rules cover only Claude's tool calls repeats sandbox-reference › What runs outside the sandbox
 remote-control	Start a Remote Control session	included	modes.md	the row on `--permission-mode <mode>`
 remote-control	Start a Remote Control session	excluded		the rest belongs to another tool type (Remote Control); its sentence that sandboxing for the sessions the server starts is turned on in a settings file repeats settings-reference › `sandbox.enabled`
 sub-agents	Choose the subagent scope	excluded		owned by subagents (placing.md) and hooks (placing.md); its managed-settings-directory sentence for managed subagents is subagents' (placing.md)
 sub-agents	Trust required for inline MCP servers	excluded		owned by subagents (tools.md)
 admin-setup	Set up Claude Code for your organization	excluded		only introduces or links (the page intro and decision table; its sentence that managed settings take precedence over local configuration and arrive from the admin console, MDM or a file repeats managed-settings › Choose a delivery mechanism)
+admin-setup	Verify and onboard	excluded		repeats managed-settings › Verify enforcement (managed.md)
 claude-apps-gateway-config	`managed`	excluded		belongs to another tool type (Claude apps gateway policy configuration)
 hipaa-setup	Deploy managed settings	excluded		a recommended sample of managed keys (guidance) belonging to HIPAA setup
 monitoring-usage	Administrator configuration	included	configuring.md	the sentence that Claude Code does not pass `OTEL_*` variables to the subprocesses it spawns, apart from its hooks clause (owned by hooks)
@@ -876,18 +757,18 @@ sandbox-environments	How isolation relates to permission modes	excluded		belongs
 self-hosted-environments-configuration	Permissions and tool approval	excluded		web or desktop app (self-hosted runners for cloud sessions)
 self-hosted-environments-configuration	Repository-committed permission rules	excluded		web or desktop app (the self-hosted runner for cloud sessions); its sentences that a `defaultMode` of `auto` is honoured only from the image-wide or user-level file and that a single leading slash is relative to the project root repeat permission-modes › Which mode a session starts in and permissions › Where a pattern anchors
 tools-reference	Glob tool behavior	excluded		belongs to another tool type (tools); hooks takes the sentence that searches reach hooks as `Bash` calls and subagents takes its `Glob` or `Grep` subagent bullet; its sentences that naming `Glob` or `Grep` in `--tools` or `--allowedTools` restores them while an allow rule in a settings file doesn't, and that a bare Bash deny rule removes `Bash`, are tool availability
+tools-reference	Glob tool behavior	included	permissions.md	the Code Mode bullet, its clause on `Bash` rules
 tools-reference	Task-tracking tools in subagents and agent teams	included	configuring.md	the `CLAUDE_CODE_ENABLE_TODO_TOOLS` item's sentences on the fixed environment and `--settings` `env`
 tools-reference	Task-tracking tools in subagents and agent teams	included	placing.md	the sentence that a split-pane teammate also gets your `--settings` value
 tools-reference	Task-tracking tools in subagents and agent teams	excluded		the rest belongs to another tool type (task tools); its sentence on what a split-pane teammate inherits repeats agent-teams › Permissions (permissions.md)
 errors	Prompt is too long	excluded		belongs to another tool type (compaction), including its sentence on when the Auto-compact hint appears
-errors	Not carried over to the sessions Remote Control starts	included	modes.md	the sentence on a `--permission-mode` before the verb and the `claude remote-control --permission-mode <mode>` bullet
 errors	Not carried over to the sessions Remote Control starts	excluded		the other refused flags and harmless-flag sentences belong to another tool type (Remote Control); the `unknown option` sentence is history
 headless	Create a commit	excluded		only repeats permissions › Wildcard patterns (the trailing ` *` and the space before it); the user-invoked skills bullet is owned by skills and the `/config key=value` bullet repeats commands › All commands (the `/config` row, taken in configuring.md)
 mcp	Project scope	included	modes.md	the sentence on `skipDangerousModePermissionPrompt` and the project MCP approval prompt
 mcp	Project scope	excluded		the rest belongs to another tool type (MCP)
 sub-agents	Built-in subagents	excluded		owned by subagents (invoking.md and excluding.md; its `permissions.deny` and `Agent` deny bullets are in excluding.md)
 sub-agents	Disable specific subagents	excluded		owned by subagents (excluding.md)
-worktrees	What worktrees share with the main checkout	excluded		belongs to another tool type (worktrees); its Permission approvals bullet repeats permissions › Permission system and settings › Where Claude Code keeps the local file in a git repository, its sandbox sentence repeats sandboxing › Filesystem isolation (the Git worktrees bullet) and sandboxing › A git command fails with `Unable to create '…/index.lock'`, and skills, hooks and subagents take their clauses
+worktrees	What worktrees share with the main checkout	excluded		belongs to another tool type (worktrees); its Permission approvals bullet repeats permissions › Permission system and settings › Where Claude Code keeps the local file in a git repository, and skills, hooks and subagents take their clauses
 claude-apps-gateway	Allow a gateway on public address space you own	excluded		belongs to another tool type (Claude apps gateway sign-in); its scope sentence (added to the managed source that holds the login keys; ignored in user, project and server-managed settings) repeats settings-reference › `gatewayInternalNetworks` (Scope line, taken in keys.md)
 claude-apps-gateway	Set the opt-in	excluded		only repeats managed-settings › How Claude Code combines managed sources and settings-reference › `managedSourcesBehavior` (the `parentSettingsBehavior` row of its table: read from the highest-priority source only, so a source that outranks the file must carry it, and remote settings outrank plist, HKLM and file); its Agent SDK `resolveSettings()` step is Agent SDK
 claude-apps-gateway-config	Settings the gateway derives for Claude Desktop	excluded		web or desktop app
@@ -895,8 +776,6 @@ costs	Report spend at your contracted rates	excluded		belongs to another tool ty
 fullscreen	Enable fullscreen rendering	excluded		belongs to another tool type (renderers); the restart carries `--allowed-tools`, `--disallowed-tools` and the permission mode, and declines for `--setting-sources` or session-only rules, as the `/tui` restart check
 hooks	Defer a tool call for later	excluded		owned by hooks (tool-events.md)
 managed-mcp	Provide servers through managed settings	excluded		the rest belongs to another tool type (MCP); its list of managed sources repeats settings-reference › `managedMcpServers` (Scope line, taken in keys.md)
-model-config	Override model IDs per version	included	keys.md	the paragraph on `modelOverrides` when `availableModels` is set in managed settings
-model-config	Override model IDs per version	excluded		the rest belongs to another tool type (models); its `CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST` paragraph repeats settings › Exceptions to managed settings precedence
 monitoring-usage	Retention sweep event	excluded		belongs to another tool type (telemetry and session-data retention); its `cleanupPeriodDays` managed-pin and unreadable-settings sentences state retention behaviour only
 plugins/mods/admin	Allow only your organization's mods	excluded		belongs to another tool type (mods); its `disableSideloadFlags` mention repeats settings-reference › `disableSideloadFlags`
 plugins/org	Require plugins per repository	included	permissions.md	the sentences that `extraKnownMarketplaces` entries apply only in a trusted folder, interactively and in `-p` runs
@@ -904,7 +783,7 @@ plugins/org	Require plugins per repository	excluded		the rest belongs to another
 plugins/org	Troubleshoot policy	excluded		only repeats managed-settings › Read the source in /status (the `Setting sources` line and `Enterprise managed settings`) and errors › Managed settings document could not be parsed; its last bullet repeats settings › Settings precedence
 plugins/troubleshooting	`Disabled in ~/.claude/settings.json but still loads`	excluded		belongs to another tool type (plugins); its precedence fact (project and local settings override a user `false`) repeats settings › Settings precedence
 sandbox-environments	Compare sandboxing approaches	excluded		compares or recommends tool types (guidance)
-sandbox-environments	Sandboxed Bash tool	excluded		only repeats sandboxing › What runs outside the sandbox
+sandbox-environments	Sandboxed Bash tool	excluded		only repeats sandbox-reference › What runs outside the sandbox
 sandbox-environments	Set up and launch the runtime	excluded		belongs to another tool type (sandbox runtime `srt`); its settings file `~/.srt-settings.json` and the allowed write paths and domains are the runtime's own configuration, not `sandbox` settings
 security	Built-in protections	included	permissions.md	the bullet on the working directory boundary in Manual mode
 security	Built-in protections	excluded		only introduces or links the other bullets (its Accept Edits bullet repeats permission-modes › Auto-approve file edits with acceptEdits mode)
@@ -919,6 +798,7 @@ github-actions	Run a skill	excluded		owned by skills (invoking.md)
 github-actions	Run on a schedule	excluded		belongs to another tool type (GitHub Actions), its `--allowedTools` in `claude_args` and `permissions.allow` rule in the action's `settings` input are inputs of the action
 github-actions	Pass CLI arguments	excluded		belongs to another tool type (GitHub Actions)
 github-enterprise-server	Allowlist GHES marketplaces in managed settings	excluded		belongs to another tool type (plugin marketplaces), its `strictKnownMarketplaces` `hostPattern` entry is a marketplace key (settings-reference › Allowed source types) and its pointer to the managed file locations repeats managed-settings › Where each mechanism stores the policy
+github-enterprise-server	Pre-register GHES marketplaces with managed settings	excluded		belongs to another tool type (plugins): `extraKnownMarketplaces`, index row only
 gitlab-ci-cd	Quick setup	excluded		belongs to another tool type (GitLab CI/CD), `--permission-mode acceptEdits` and `--allowedTools` are example job arguments
 gitlab-ci-cd	Amazon Bedrock job example (OIDC)	excluded		belongs to another tool type (GitLab CI/CD)
 gitlab-ci-cd	Agent Platform job example (Workload Identity Federation)	excluded		belongs to another tool type (GitLab CI/CD)
@@ -933,22 +813,31 @@ skills	When only managed permission rules apply	excluded		owned by skills (permi
 sub-agents	Subagent output scanning	excluded		owned by subagents (running.md)
 claude-apps-gateway-config	Precedence with other managed sources	excluded		belongs to another tool type (Claude apps gateway); its ranking repeats managed-settings › How Claude Code combines managed sources
 claude-apps-gateway-deploy	Push the gateway URL to developer machines	excluded		belongs to another tool type (gateway sign-in and authentication), its `forceLoginMethod`, `forceLoginGatewayUrl` and `parentSettingsBehavior` push through MDM or `managed-settings.json` repeats managed-settings › Deploy a managed settings file and settings-reference › `parentSettingsBehavior`
+claude-apps-gateway-deploy	Login and startup errors	excluded		belongs to another tool type (Claude apps gateway sign-in); its managed sign-in errors repeat errors › Administrator policy requires a Cloud gateway sign-in
 devcontainer	Next steps	excluded		only introduces or links
 feature-availability	Features available on every provider	included	sandbox.md	the clause that sandboxing works on every provider
 feature-availability	Features available on every provider	excluded		belongs to another tool type (provider availability)
+feature-availability	Admin and analytics	excluded		repeats permission-modes › Enable auto mode on Bedrock, Agent Platform, or Foundry
+feature-availability	Summary by provider	excluded		repeats permission-modes › Enable auto mode on Bedrock, Agent Platform, or Foundry
 hooks	Disable or remove hooks	excluded		owned by hooks (excluding.md, placing.md)
 hooks	PermissionRequest	excluded		owned by hooks (tool-events.md)
 hooks	PermissionRequest input	excluded		owned by hooks (tool-events.md)
 hooks	PermissionRequest decision control	excluded		owned by hooks (tool-events.md)
-interactive-mode	Shell mode with `!` prefix	excluded		belongs to another tool type (shell mode), the sentence that commands typed in shell mode run outside the sandbox unless the session is listed under strict sandbox mode repeats sandboxing › What runs outside the sandbox and sandboxing › Turn off the retry with strict sandbox mode, the `respondToBashCommands` sentence is the interface type's (settings-reference › `respondToBashCommands`, excluded as interface)
+interactive-mode	Shell mode with `!` prefix	excluded		belongs to another tool type (shell mode); the sentence that `!` commands run outside the sandbox in most sessions repeats settings-reference › `sandbox.allowUnsandboxedCommands`; the `respondToBashCommands` sentence is the interface type's
 managed-mcp	Allow claude.ai connectors alongside the managed set	included	keys.md	the sentence on the sources `allowAllClaudeAiMcps` is read from
 managed-mcp	Allow claude.ai connectors alongside the managed set	excluded		the rest belongs to another tool type (MCP)
 model-config	Setting your model	excluded		belongs to another tool type (models), the paragraph on `CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST` repeats settings › Exceptions to managed settings precedence, the sentences that `/model` saves the `model` field to your user settings and that project and managed settings reapply on the next launch are the models type's (settings › A change you made in Claude Code is lost in new sessions states the file write), the PreModelSwitch paragraphs are owned by hooks (events.md)
 model-config	Set a default model for new sessions	excluded		belongs to another tool type (models)
 model-config	A new session starts on a different model than you picked	excluded		belongs to another tool type (models), the bullet that `/model` writes `model` to `~/.claude/settings.json` and a generated or read-only file loses the choice repeats settings › A change you made in Claude Code is lost in new sessions
 monitoring-usage	Calls without a safety event	excluded		belongs to another tool type (telemetry); its sentence that a `-p` run with neither `--permission-prompt-tool` nor `--permission-prompts none` refuses prompts repeats permission-modes › Tool calls denied in `claude -p` and Agent SDK runs
+monitoring-usage	Identify the machine a session ran on	excluded		belongs to telemetry; the project and local settings restriction repeats settings-reference › Variables Claude Code ignores in `env`
+monitoring-usage	Troubleshoot missing host attributes	excluded		belongs to telemetry; its precedence bullet repeats settings-reference › How `env` values interact with your shell
+monitoring-usage	Set custom attributes in Desktop local sessions	excluded		desktop app
+monitoring-usage	Name each remote machine in a custom attribute	excluded		desktop app and telemetry; that `env` values aren't expanded repeats env-vars › Set variables in settings files
+monitoring-usage	Add user identity to API key and cloud provider sessions	excluded		belongs to telemetry
 plugins/loading	Disabled in user settings but still loads	excluded		belongs to another tool type (plugins), the sentences that a higher-precedence source overrides `~/.claude/settings.json` and that `.claude/settings.local.json` outranks the project file repeat settings › Settings precedence
 plugins/org	Manage Claude Code plugins for your organization	excluded		belongs to another tool type (plugins), its sentences that users can't override managed plugin keys and that the controls take effect only from managed settings are the plugins type's (managed delivery itself is in managed-settings › Choose a delivery mechanism)
+plugins/org	Assign release channels to user groups	excluded		its group-configuration sentence repeats server-managed-settings › Give groups different settings; the rest belongs to another tool type (plugins)
 sandbox-environments	Choose an approach	excluded		compares or recommends (guidance)
 sandbox-environments	See also	excluded		only introduces or links
 security	Working with sensitive code	excluded		compares or recommends (guidance)
@@ -975,18 +864,25 @@ headless	Stop a run with SIGTERM	excluded		belongs to another tool type (non-int
 headless	If the working directory is deleted	excluded		belongs to another tool type (non-interactive runs)
 large-codebases	Settings on this page	excluded		only introduces or links
 memory	Set up rules	excluded		owned by instructions (placing.md, loading.md, excluding.md), the sentence on excluding `project` from `--setting-sources` is owned by instructions (excluding.md)
+memory	Enable or disable auto memory	excluded		belongs to another tool type (auto memory): `autoMemoryEnabled`, index row only
 plugin-evals	Grant tools	excluded		belongs to another tool type (plugin evals), its `--allow-tools` grant and the sandbox it puts around a granted `Bash` apply to eval runs only
 plugin-evals	See also	excluded		only introduces or links
+plugin-evals	Pre-approve reads from another path	excluded		belongs to another tool type (plugin evals); the `//` path syntax repeats permissions › Read and Edit
+plugin-evals	Shell grants need a sandbox	excluded		belongs to another tool type (plugin evals): the sandbox around an eval run
+plugin-evals	Shell grants refused on a managed machine	excluded		belongs to another tool type (plugin evals): a managed `sandbox` key that refuses shell-granting eval runs
 plugins/components	Executables	excluded		belongs to another tool type (plugins), the sentence that a sandboxed PowerShell command doesn't find a plugin's `bin/` on its `PATH` is the plugin `bin/` feature's
-plugins/components	Monitors	excluded		belongs to another tool type (plugins), the sentence that a monitor runs with your full user permissions outside the sandbox repeats sandboxing › What runs outside the sandbox
+plugins/components	Monitors	excluded		belongs to another tool type (plugins), the sentence that a monitor runs with your full user permissions outside the sandbox repeats sandbox-reference › What runs outside the sandbox
 sessions	Resume a running background session	excluded		belongs to another tool type (sessions and agent view), its list of flags that stop `--resume` opening the session (`--permission-mode`, `--settings`) is session behaviour
+sessions	What a resumed session restores	excluded		belongs to another tool type (sessions)
+sessions	Flags to pass again when you resume	included	configuring.md	
 skills	How Claude Code handles the frontmatter of a synced skill	excluded		owned by skills (sharing.md)
 sub-agents	Restrict which tools a subagent can use	excluded		owned by subagents (tools.md), its sentence that a Bash deny rule in `permissions.deny` applies to the main conversation and to subagents is owned by subagents too
 sub-agents	MCP server names that contain a double underscore	excluded		owned by subagents (tools.md)
 sub-agents	Restrict which subagents can be spawned	excluded		owned by subagents (tools.md)
 sub-agents	Turn fork mode off	excluded		owned by subagents (forking.md), the `Agent(fork)` deny rule bullet is in the owned part
 troubleshooting	Troubleshooting	excluded		only introduces or links
-troubleshooting	Clipboard commands such as `pbcopy` fail inside the sandbox	excluded		only repeats sandboxing › `pbcopy`, `xclip`, or `wl-copy` doesn't update the clipboard (the `/copy` detail is the commands type's)
+troubleshooting	Clipboard commands such as `pbcopy` fail inside the sandbox	included	troubleshooting.md	the symptom, the `/copy` workaround and the `excludedCommands` sentence
+troubleshooting	Clipboard commands such as `pbcopy` fail inside the sandbox	excluded		the `/copy` code block and file detail (the commands type's)
 workflows	Ask for a workflow in your prompt	included	permissions.md	the sentence that the agents' tool calls get the same permission checks and sandboxing
 workflows	Ask for a workflow in your prompt	excluded		the rest belongs to another tool type (workflows)
 workflows	Dismiss or turn off the keyword	excluded		belongs to another tool type (workflows)
@@ -1000,7 +896,13 @@ hooks	Persisted variables in PowerShell commands	excluded		owned by hooks (event
 hooks	PreToolUse `ask` decisions in auto mode	excluded		owned by hooks (tool-events.md)
 hooks	Notification	excluded		owned by hooks (events.md)
 hooks	Notification input	excluded		owned by hooks (events.md)
+hooks	Limit HTTP hooks	excluded		owned by hooks (excluding.md); the keys have their index rows in keys.md
+hooks	Write permission rules as objects	excluded		owned by hooks (tool-events.md)
+hooks	When a `setMode` entry is ignored	excluded		owned by hooks (tool-events.md)
+hooks	Choose where a permission update is saved	excluded		owned by hooks (tool-events.md)
 keybindings	Tabs actions	excluded		belongs to another tool type (keybindings)
+keybindings	Contexts	excluded		belongs to another feature (keybindings); reviewing denials is owned from auto-mode-config › Review denials
+keybindings	Permission actions	excluded		belongs to another feature (keybindings); reviewing denials is owned from auto-mode-config › Review denials
 managed-mcp	Allow Claude in Chrome alongside the managed set	excluded		belongs to another tool type (MCP), the sentence that `allowClaudeInChromeWithManagedMcp` is read only from the device's MDM plist, HKLM key or system `managed-settings.json`, even when server-managed settings deliver the rest, repeats the Scope line of settings-reference › `allowClaudeInChromeWithManagedMcp` (taken by keys.md)
 plugins/loading	Sign-in requirements for terminal sync	excluded		belongs to another tool type (plugins), the clause that a `--setting-sources` list leaving out `user` stops the sync is plugin behaviour
 sandbox-environments	Choose a sandbox environment	excluded		only introduces or links
@@ -1008,12 +910,12 @@ sandbox-environments	Sandbox runtime	excluded		belongs to another tool type (the
 sandbox-environments	What the runtime blocks on its own	excluded		belongs to another tool type (the `@anthropic-ai/sandbox-runtime` package)
 sandbox-environments	After unattended runs	excluded		belongs to another tool type (the `@anthropic-ai/sandbox-runtime` package)
 sandbox-environments	Dev containers	excluded		compares or recommends (guidance)
-sandbox-environments	Custom container	excluded		compares or recommends (guidance), the sentence that unprivileged containers need `enableWeakerNestedSandbox` repeats sandboxing › Bubblewrap fails to start inside a container and settings-reference › `sandbox.enableWeakerNestedSandbox`
+sandbox-environments	Custom container	excluded		compares or recommends (guidance), the sentence that unprivileged containers need `enableWeakerNestedSandbox` repeats sandbox-troubleshooting › `Can't mount proc on /newroot/proc` and settings-reference › `sandbox.enableWeakerNestedSandbox`
 sandbox-environments	Virtual machine	excluded		compares or recommends (guidance)
 sandbox-environments	Enforce isolation across an organization	included	sandbox.md	the sentences that the built-in Bash sandbox is the only approach Claude Code enforces and that a dev container is a convention, not an enforcement boundary
-sandbox-environments	Enforce isolation across an organization	excluded		the managed sandboxing sentence repeats sandboxing › Enforce sandboxing with managed settings; the dev container and VM bullets recommend (guidance)
-security	Core protections	included	permissions.md	the sentences that curl and wget aren't auto-approved and prompt in Manual mode
+sandbox-environments	Enforce isolation across an organization	excluded		the managed settings delivery sentence: repeats sandbox-admin-config › Deploy a Bash sandboxing policy; the custom containers and VMs bullet: recommends (guidance)
 security	Core protections	excluded		the deny-rule and sandbox sentences repeat permissions › What a Bash rule doesn't match; the rest repeats permissions › Read-only commands
+security	Core protections	included	permissions.md	the sentence that in Manual mode commands such as `curl` and `wget` prompt by default, so you can approve once or add an allow rule
 self-hosted-environments-configuration	Replace an earlier copy of the Stop hook script	excluded		web or desktop app (self-hosted environments)
 self-hosted-environments-deploy	Troubleshooting	excluded		web or desktop app (self-hosted environments)
 self-hosted-environments-deploy	When the runner exits	excluded		web or desktop app (self-hosted environments)
@@ -1023,9 +925,16 @@ self-hosted-environments-deploy	Check why the runner keeps exiting	excluded		web
 self-hosted-environments-deploy	A session is picked up, but Claude never answers its first message	excluded		web or desktop app (self-hosted environments)
 self-hosted-environments-deploy	Confirm the cause in the runner's log	excluded		web or desktop app (self-hosted environments)
 self-hosted-environments-deploy	Stop the session from trying again	excluded		web or desktop app (self-hosted environments)
-setup	Set up on Windows	excluded		belongs to another tool type (installation), the Sandboxing column (native Windows not supported, WSL 2 supported, WSL 1 not supported) repeats sandboxing › Configure the sandboxed Bash tool and sandboxing › Set up Linux and WSL2
+self-hosted-environments-deploy	Prepare your runners for a Claude Code update	excluded		web or desktop app (self-hosted environments)
+self-hosted-environments-deploy	Update runners for auto mode	excluded		web or desktop app (self-hosted environments)
+self-hosted-environments-deploy	Check whether auto mode's server-side review reaches your sessions	excluded		web or desktop app (self-hosted environments)
+self-hosted-environments-deploy	If the `auto mode server check` line says `off`	excluded		web or desktop app (self-hosted environments)
+self-hosted-environments-deploy	If the runner's log has no `auto mode server check` line	excluded		web or desktop app (self-hosted environments)
+setup	Set up on Windows	excluded		belongs to another tool type (installation), the Sandboxing column (native Windows not supported, WSL 2 supported, WSL 1 not supported) repeats sandboxing › Bash sandboxing overview and sandbox-troubleshooting › `Sandboxing needs WSL2`
 setup	Install on native Windows	excluded		belongs to another tool type (installation), its `env` example for `CLAUDE_CODE_GIT_BASH_PATH` only shows the `env` key that settings-reference › `env` states
 setup	Install in WSL	excluded		belongs to another tool type (installation)
+setup	Pin a minimum version	excluded		minimumVersion belongs to another feature (updates); its index row is in keys.md
+setup	Set version limits for your organization	excluded		version keys belong to another feature (updates); repeats settings-reference › `minimumVersion` (keys.md)
 tools-reference	Task tool availability	excluded		belongs to another tool type (task tools), its `--allowedTools` and `--tools` flags only make the task tools available
 tools-reference	Monitor tool	excluded		belongs to another tool type (Monitor tool); its Bash-rule sentence repeats permissions › Tool-specific permission rules and its auto-mode allow-rule clause repeats permission-modes › How auto mode evaluates actions
 claude-apps-gateway	CI pipelines and remote machines	excluded		belongs to another tool type (Claude apps gateway)
@@ -1033,7 +942,11 @@ devcontainer	Persist authentication and settings across rebuilds	included	placin
 devcontainer	Persist authentication and settings across rebuilds	excluded		the rest belongs to another tool type (dev containers)
 security	Permission-based architecture	excluded		only repeats permission-modes › Available modes, permission-modes › Which mode a session starts in and permission-modes › How auto mode evaluates actions
 claude-apps-gateway	How hook and skill keys in parent settings take effect	excluded		Agent SDK (the `managedSettings` option)
-tools-reference	WebFetch availability	excluded		belongs to another tool type (WebFetch tool)
+claude-apps-gateway	Send a short-lived token in an extra header	excluded		belongs to another tool type (Claude apps gateway sign-in); the `customHeadersHelper` key needs only its index row
+claude-apps-gateway	Why Claude apps gateway	excluded		its sentence that the CLI applies the gateway policy at the managed settings tier repeats managed-settings › How Claude Code combines managed sources
+claude-apps-gateway	Connect developers	excluded		the approval dialog after a certificate change repeats server-managed-settings › Approval memory; the rest is gateway sign-in
+claude-apps-gateway	What's enforced on developers	excluded		repeats server-managed-settings › Fetch and caching behavior and › Enforce fail-closed startup; the rest is gateway sign-in
+claude-apps-gateway	Availability and limitations	excluded		its auto mode rows repeat permission-modes › Server-side classifier review and › Enable auto mode on Bedrock, Agent Platform, or Foundry; the rest belongs to the gateway
 cli-reference	System prompt flags	excluded		belongs to another tool type (system prompt)
 cli-reference	System prompt flags in resumed conversations	excluded		belongs to another tool type (system prompt)
 errors	Claude Code exited after an unrecoverable interface error	excluded		belongs to another tool type (interface)
@@ -1203,7 +1116,6 @@ settings-reference	`awaySummaryEnabled`	excluded		belongs to another tool type (
 settings-reference	`disableArtifact`	excluded		belongs to another tool type (artifacts)
 settings-reference	`disableDeepLinkRegistration`	excluded		belongs to another tool type (deep links)
 settings-reference	`disableDesktopLocalSessions`	excluded		web or desktop app
-settings-reference	`disableRemoteControl`	excluded		belongs to another tool type (remote control)
 settings-reference	`enableArtifact`	excluded		belongs to another tool type (artifacts)
 settings-reference	`sshConfigs`	excluded		web or desktop app
 settings-reference	`sshHostAllowlist`	excluded		web or desktop app
@@ -1248,11 +1160,21 @@ settings-reference	`teammateDefaultModel`	excluded		the rest is history
 errors	Can't switch to the default model	included	troubleshooting.md	
 errors	Model is restricted by your organization's settings	included	troubleshooting.md	the main-session clauses: the startup notice, the `/model` rejections, the family-alias paragraph and the fixes
 errors	Model is restricted by your organization's settings	excluded		the agent, skill and command prefix clause: owned by skills and subagents; the version sentences are history
-claude-directory	Explore the .claude directory	included	placing.md	the sentence on where `.claude.json` sits with `CLAUDE_CONFIG_DIR` set
 claude-directory	Explore the .claude directory	excluded		the rest belongs to another tool type (the `.claude` directory) or is owned by instructions
 model-config	Organization default model	included	placing.md	the sentences that an organization default set to override user selection outranks `model` and what still outranks it
 model-config	Organization default model	included	troubleshooting.md	the sentence that the first interactive launch after the admin changes the default clears the `model` key once
 model-config	Organization default model	excluded		the rest belongs to another tool type (models)
+model-config	Override model IDs per version	excluded		belongs to another tool type (models)
+model-config	Use `modelOverrides` with `--model` and `availableModels`	included	keys.md	the paragraph on `modelOverrides` when `availableModels` is set in managed settings
+model-config	Use `modelOverrides` with `--model` and `availableModels`	excluded		the rest belongs to another tool type (models)
+model-config	Sonnet 4.6 on Pro, Max, and Ultra plans	excluded		belongs to another tool type (models)
+model-config	Which model a resumed session uses	excluded		belongs to another tool type (models)
+model-config	When the allowlist limits Cowork	excluded		belongs to another tool type (models)
+model-config	Add provider model IDs to an `availableModels` allowlist	excluded		belongs to another tool type (models)
+model-config	Hide older versions of a pinned model	excluded		belongs to another tool type (models)
+model-config	Compaction near 400K on a 1M model	excluded		belongs to another tool type (models)
+model-config	Save an auto-compact window for cloud sessions	excluded		web: about cloud sessions
+model-config	Adjust effort level	excluded		its `effortLevel` paragraph repeats settings-reference › `effortLevel`; the rest belongs to another tool type (models)
 remote-control	Enable Remote Control for all sessions	excluded		the managed and project or local rules repeat settings › Exceptions to managed settings precedence and the general precedence rule; the rest belongs to another tool type (Remote Control)
 errors	Refusing to read, write, or search a path	included	troubleshooting.md	all but the parts the excluded row for this section names
 errors	Refusing to read, write, or search a path	excluded		the `it is a symbolic link` and `Refusing to write into symlinked directory` bullets: owned by instructions; the Windows and macOS upgrade bullets and version paragraphs are history
@@ -1260,21 +1182,38 @@ errors	Administrator policy requires a Cloud gateway sign-in	included	troublesho
 errors	Administrator policy requires a Cloud gateway sign-in	excluded		the version paragraphs are history
 managed-mcp	Where `managedMcpServers` applies	included	keys.md	the sentences on which sources `managedMcpServers` is and isn't read from
 managed-mcp	Where `managedMcpServers` applies	excluded		the Claude Desktop Code-tab and Cowork paragraph: web or desktop app
+managed-mcp	How allowlists and denylists apply to the managed set	excluded		belongs to another tool type (MCP): which settings sources an MCP list is read from
+managed-mcp	How provided servers load	excluded		belongs to another tool type (MCP): which settings sources an MCP list is read from
+managed-mcp	How a server is evaluated	excluded		belongs to another tool type (MCP): which settings sources an MCP list is read from
+managed-mcp	Restrict the allowlist to managed settings only	excluded		belongs to another tool type (MCP): which settings sources an MCP list is read from
+managed-mcp	How managed lists apply to servers users add to Claude Desktop	excluded		desktop app and another tool type (MCP)
 remote-control	Start a Remote Control session	included	configuring.md	the `--settings <file>` row and the sentence that a settings file is passed with `--settings` after `remote-control`
+remote-control	Remote Control availability	excluded		belongs to another tool type (Remote Control)
 errors	Not carried over to the sessions Remote Control starts	included	configuring.md	the clause that `--settings` or `--setting-sources` before the verb makes Claude Code refuse to start, the error message, and its `claude remote-control --settings <file>` sentence
+errors	Not carried over to the sessions Remote Control starts	included	modes.md	the sentence on a `--permission-mode` before the verb
 chrome	Project settings can't turn on Chrome	included	configuring.md	the sentences that a project or local settings file setting `CLAUDE_CODE_ENABLE_CFC` to `1` in `env` is not applied, with the warning
 chrome	Project settings can't turn on Chrome	excluded		the ways to get browser tools or stop the warning belong to another tool type (Chrome)
 plugins/create	Load plugins from an environment variable	included	configuring.md	the sentence that project and local settings can't set `CLAUDE_CODE_PLUGIN_DIRS`
 plugins/create	Load plugins from an environment variable	excluded		the rest belongs to another tool type (plugins); the version requirement is history
 cross-session-messaging	Control inbound messages	included	configuring.md	the sentences on the `/config` row: it writes to user settings, is hidden while managed settings or `--settings` set the key, and rejects the `key=value` shorthand
 cross-session-messaging	Control inbound messages	excluded		the rest belongs to another tool type (cross-session messaging); the version requirement is history
-env-vars	Variables	included	placing.md	the row `CLAUDE_CODE_PROXY_RESOLVES_HOSTS`, only what `1` does and the clause that with `CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST` set it goes in the environment of the process that starts Claude Code
+env-vars	Variables	included	auto-mode.md	the `CLAUDE_CODE_AUTO_MODE_SERVER` row's sentences that `0` stops asking the server and on February 16, 2027; the `CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR` row
+env-vars	Variables	included	modes.md	the `CLAUDE_CODE_STRICT_INLINE_SHELL_RM_PROMPT` row
+env-vars	Variables	included	troubleshooting.md	the `CLAUDE_CODE_RESTORE_CONFIG_FROM_BACKUP` row
+env-vars	What the subprocess environment scrub removes	included	credentials.md	the warning that on Linux and WSL2 the scrub turns off the sandbox's list of credentials hidden by default
+env-vars	What the subprocess environment scrub removes	excluded		the rest belongs to another tool type (environment variables); hooks takes part; its `sandbox.credentials` sentence repeats sandbox-setup › Deny access to your credentials
 plugins/loading	Enabled in an `--add-dir` directory but not loaded	included	placing.md	
 agent-view	Settings and provider	included	placing.md	the first paragraph, on the settings a background session reads
 interactive-mode	Turn spell checking on or off	included	keys.md	the sentences on the three places Claude Code reads `spellcheck` from, its order, and that it is ignored in project files
 interactive-mode	Turn spell checking on or off	excluded		the rest belongs to another tool type (interface)
 permissions	Block file-tool reads and writes outside the working directories	included	permissions.md	all but the parts the excluded row for this section names
 permissions	Block file-tool reads and writes outside the working directories	excluded		the clause on the programs hooks run repeats settings-reference › `permissions.blockWritesOutsideWorkingDirectories` (hooks); the version requirement is history
+permissions	Allow a file tool outside the working directories	included	permissions.md	all but the parts the excluded row for this section names
+permissions	Allow a file tool outside the working directories	excluded		the clause on versions before v2.1.317 is history
+permissions	Match a parameter on an MCP tool	included	permissions.md	all but the parts the excluded row for this section names
+permissions	Match a parameter on an MCP tool	excluded		the sentence on v2.1.352 is history
+permissions	Check the parameters Claude sends	included	permissions.md	
+permissions	Limit file access through MCP servers	included	permissions.md	
 settings-reference	`permissions.blockWritesOutsideWorkingDirectories`	included	permissions.md	all but the parts the excluded row for this section names
 settings-reference	`permissions.blockWritesOutsideWorkingDirectories`	excluded		the clause that the key doesn't limit the programs hooks run (hooks); the version requirement is history; the pointer to Claude has no `EnterWorktree` tool only links
 settings-reference	What the write block refuses and what stays writable	included	permissions.md	all but the parts the excluded row for this section names
@@ -1282,28 +1221,28 @@ settings-reference	What the write block refuses and what stays writable	excluded
 settings-reference	Let one directory through the read or write block	included	permissions.md	
 tools-reference	Bash rules that deny or prompt for WebSocket watches	included	permissions.md	all but the parts the excluded row for this section names
 tools-reference	Bash rules that deny or prompt for WebSocket watches	excluded		the Ask rule bullet's `PreToolUse` and `PermissionRequest` hook clauses (hooks); the version sentence is history
-tools-reference	Tools reference	included	permissions.md	the clause that tool names are the strings permission rules use, the NOTE, and which tools the `Permission required` column marks Yes and No
 tools-reference	Tools reference	excluded		the description column and the other clauses belong to other tool types (hooks, skills and subagents take theirs); the MCP and skill pointer sentence only links
+tools-reference	Tools reference	included	permissions.md	the clause that tool names are the strings permission rules use, and the permission sentences of the `Read`, `ExitWorktree` and `RemoteTrigger` rows
 chrome	Upload files to web pages	included	permissions.md	the sentence that permission rules denying `Read` access to a file also block uploading it
 chrome	Upload files to web pages	excluded		the rest belongs to another tool type (Chrome)
+chrome	Permission prompts in VS Code sessions	excluded		belongs to another tool type (Chrome and the VS Code extension): how Chrome actions prompt in each mode
+chrome	Browser tools are missing	excluded		repeats the deny rules on MCP servers that permissions.md states; the rest belongs to another tool type (Chrome)
 cross-session-messaging	Turn off cross-session messaging	included	permissions.md	the sentences that deny rules naming `SendMessage` and `ListAgents` take the bare tool name, and that denying `SendMessage` also removes teammate messaging
 cross-session-messaging	Turn off cross-session messaging	excluded		the subagents clause (subagents); the `refuse` bullet repeats settings-reference › `crossSessionInbound` and settings › Exceptions to managed settings precedence; the rest belongs to another tool type (cross-session messaging)
-vs-code	The built-in IDE MCP server	included	permissions.md	the permission-rule clauses: rules see the chat panel's tool as `mcp__claude-vscode__getDiagnostics`, name both tools, and a `Read` deny rule covers neither
-vs-code	The built-in IDE MCP server	excluded		the hook clauses and tool table are owned by hooks; the `Read` deny sentence for sensitive files repeats permissions › What `Read` and `Edit` rules cover; the rest belongs to another tool type (IDE integrations)
 large-codebases	Grant access across packages or repositories	included	permissions.md	the sentence that relative `additionalDirectories` paths resolve against the directory you start Claude from
 large-codebases	Grant access across packages or repositories	excluded		the rest is owned by instructions (sharing.md)
 agent-teams	Have teammates plan before implementing	included	modes.md	the sentences that a teammate spawned while the lead is in plan mode works in plan mode until its plan is ready, and that once approved it gets the lead's current mode, or Manual if that is plan mode
 agent-teams	Have teammates plan before implementing	excluded		plan approval by Claude Code or the lead and the example belong to another tool type (agent teams)
 settings-reference	`permissions.denyInsteadOfPrompting`	included	modes.md	all but the parts the excluded row for this section names
-settings-reference	`permissions.denyInsteadOfPrompting`	excluded		the sentence that a `PermissionRequest` hook can allow most calls (hooks); the subagents clause (subagents); the version requirement is history
+settings-reference	`permissions.denyInsteadOfPrompting`	excluded		the sentence that a `PermissionRequest` hook can allow most calls (hooks); the version requirement is history
 settings-reference	What else `denyInsteadOfPrompting` stops	included	modes.md	all but the parts the excluded row for this section names
 settings-reference	What else `denyInsteadOfPrompting` stops	excluded		the MCP elicitation bullet and the Permission hosts bullet's `PermissionRequest` hook sentences (hooks)
 settings-reference	Messages from `denyInsteadOfPrompting`	included	modes.md	
 cross-session-messaging	Require approval for cross-machine messages	included	modes.md	the sentence that with `isolatePeerMachines` set Claude Code asks before a message leaves the machine, even in `bypassPermissions` mode
 cross-session-messaging	Require approval for cross-machine messages	excluded		the any-scope `true` rule repeats settings › Exceptions to managed settings precedence; the rest belongs to another tool type (cross-session messaging)
+cross-session-messaging	Non-interactive sessions	excluded		the inbox-socket sentences belong to another tool type (cross-session messaging); the NOTE is about the Agent SDK
 tools-reference	Addresses and hosts denied to WebSocket watches	included	sandbox.md	the sentence that Claude Code denies hosts in `sandbox.network.deniedDomains` and, when `allowManagedDomainsOnly` is set in managed settings, any host outside the managed allowlist
 tools-reference	Addresses and hosts denied to WebSocket watches	excluded		the rest belongs to another tool type (the Monitor tool)
-sandboxing	Add an AppArmor profile for bubblewrap	included	sandbox.md	
 managed-settings	Choose a delivery mechanism	included	managed.md	all but the parts the excluded row for this section names
 server-managed-settings	Give groups different settings	included	managed.md	
 hipaa-setup	Confirm the settings loaded	included	managed.md	
@@ -1320,14 +1259,68 @@ errors	Claude configuration file was empty and no backup holds anything	excluded
 errors	Permission prompt tool returned an invalid result	included	troubleshooting.md	all but the parts the excluded row for this section names
 errors	Permission prompt tool returned an invalid result	excluded		the version sentence is history
 worktrees	Claude has no `EnterWorktree` tool	included	troubleshooting.md	
-sandboxing	Ubuntu's AppArmor restriction stops bubblewrap	included	troubleshooting.md	
-sandboxing	Sandboxed commands fail with `bwrap: setting up uid map: Permission denied`	included	troubleshooting.md	all but the parts the excluded row for this section names
-sandboxing	Sandboxed commands fail with `bwrap: setting up uid map: Permission denied`	excluded		the version sentence is history
-sandboxing	A git command fails with `Unable to create '…/index.lock'`	included	troubleshooting.md	
+worktrees	Worktree sessions from the desktop app	excluded		about the desktop app; belongs to another tool type (worktrees)
+worktrees	Start Claude in a worktree	excluded		belongs to another tool type (worktrees); its trust and `--restricted` clauses are about `--worktree`
+worktrees	Reuse a worktree name	excluded		belongs to another tool type (worktrees); enabling the sandbox only changes when a reused worktree is reset
 plugins/troubleshooting	`does not load (...), so Claude Code ignores the whole file`	included	troubleshooting.md	
 errors	`a hook changed this call's input after auto mode reviewed it`	excluded		owned by hooks (troubleshooting.md); its `/plugin` mods sentence belongs to another tool type (mods)
 settings-reference	`disableRemotePreviewScripts`	excluded		web or desktop app (its index row is in keys.md)
+settings-reference	`sandbox.credentials.files`	included	credentials.md	
+settings-reference	Mask fields for files	included	credentials.md	
+settings-reference	Mask fields for environment variables	included	credentials.md	
+settings-reference	`sandbox.credentials.awsPairs`	included	credentials.md	
+settings-reference	`sandbox.credentials.sigv4`	included	credentials.md	
+settings-reference	`sandbox.credentials.preset`	included	credentials.md	all but the parts the excluded row for this section names
+settings-reference	`sandbox.credentials.preset`	excluded		the minimum-version sentence: version history
+settings-reference	`disableDirectMcpSkills`	included	keys.md	the Scope line and the sentence that `true` in any admin source keeps the skills off
+settings-reference	`disableDirectMcpSkills`	excluded		the rest belongs to another tool type (MCP)
+settings-reference	`disableRemoteControl`	included	keys.md	the Scope line
+settings-reference	`disableRemoteControl`	excluded		the rest belongs to another tool type (remote control)
+settings-reference	`allowedAdminConsoleOrgUUIDs`	included	keys.md	the Scope line
+settings-reference	`allowedAdminConsoleOrgUUIDs`	excluded		the rest belongs to another tool type (authentication)
+settings-reference	`allowNestedModelAccessUnderForceLogin`	included	keys.md	the Scope line
+settings-reference	`allowNestedModelAccessUnderForceLogin`	excluded		the rest belongs to another tool type (authentication)
+settings-reference	`customHeadersHelper`	included	keys.md	the Scope line
+settings-reference	`customHeadersHelper`	excluded		the rest belongs to another tool type (authentication)
+settings-reference	`enforceAnthropicSignIn`	included	keys.md	the Scope line
+settings-reference	`enforceAnthropicSignIn`	excluded		the rest belongs to another tool type (authentication)
+settings-reference	`inferenceIdpOidc`	included	keys.md	the Scope line
+settings-reference	`inferenceIdpOidc`	excluded		the rest belongs to another tool type (authentication)
+settings-reference	`attributionProject`	included	keys.md	the sentences on trusting the folder before the key is read from a repository's settings files
+settings-reference	`attributionProject`	excluded		the rest belongs to another tool type (usage reporting)
+settings-reference	`attributionProjectPolicy`	included	keys.md	the Scope line
+settings-reference	`attributionProjectPolicy`	excluded		the rest belongs to another tool type (usage reporting)
+settings-reference	Sandbox path prefixes	included	sandbox.md	
+settings-reference	Directory names with brackets, braces, or parentheses	included	sandbox.md	
+settings-reference	`sandbox.filesystem.allowRead`	included	sandbox.md	
+settings-reference	`sandbox.network`	included	sandbox.md	
+settings-reference	`sandbox.network.allowedDomains`	included	sandbox.md	
+settings-reference	`sandbox.network.deniedDomains`	included	sandbox.md	
+settings-reference	`sandbox.network.strictAllowlist`	included	sandbox.md	
+settings-reference	`sandbox.filesystem.ask`	included	sandbox.md	all but the parts the excluded row for this section names
+settings-reference	`sandbox.filesystem.ask`	excluded		the minimum-version sentence: version history
+settings-reference	`sandbox.allowNewRepositories`	included	sandbox.md	all but the parts the excluded row for this section names
+settings-reference	`sandbox.allowNewRepositories`	excluded		the minimum-version sentence: version history
+settings-reference	`precomputeCompactionEnabled`	excluded		belongs to another tool type (compaction)
+settings-reference	`desktopMcpServersListScope`	excluded		web or desktop app (its index row is in keys.md)
+settings-reference	`allowMobileSimulatorToolsOutsideSandbox`	excluded		web or desktop app (its index row is in keys.md)
+settings-reference	When the `customHeadersHelper` command reruns	excluded		belongs to another tool type (authentication)
+settings-reference	When the `customHeadersHelper` command fails	excluded		belongs to another tool type (authentication)
+settings-reference	Set the claude.ai Project for a session	excluded		belongs to another tool type (usage reporting)
+settings-reference	Usage through a Claude apps gateway	excluded		belongs to another tool type (usage reporting)
+settings-reference	Which source sets the Project	excluded		belongs to another tool type (usage reporting); its parent-folder lookup applies to `attributionProject` only
+settings-reference	Fix startup line problems in an interactive session	excluded		belongs to another tool type (usage reporting)
+settings-reference	`disableWindowsBashCommandSplit`	excluded		belongs to another tool type (Bash tool)
+settings-reference	Keys that only Claude Desktop uses	excluded		web or desktop app
+settings-reference	`showNotificationPreviews`	excluded		belongs to another tool type (notifications)
 server-managed-settings	When a machine's `apiKeyHelper` isn't in effect	excluded		belongs to another tool type (authentication); its premise that only the selected managed source applies repeats managed-settings › How Claude Code combines managed sources
+server-managed-settings	Managed settings editor shows an error for a valid setting	included	managed.md	
+server-managed-settings	Restore an earlier version of a group configuration	included	managed.md	
+server-managed-settings	Copy a setting into group configurations from a script	included	managed.md	
+server-managed-settings	When you can't answer the approval dialog	included	managed.md	
+server-managed-settings	When endpoint-managed settings take over	included	managed.md	the paragraph on clearing the server-managed configuration to fall back to an endpoint-managed policy
+server-managed-settings	When endpoint-managed settings take over	excluded		the two `policyHelper` paragraphs repeat settings-reference › `policyHelper`; the relaunch clause repeats server-managed-settings › Fetch and caching behavior; the /status sentence repeats managed-settings › Read the source in /status
+server-managed-settings	Settings precedence	excluded		the precedence and allow-rules merge sentences repeat settings › Settings precedence, settings › Exceptions to managed settings precedence and managed-settings › What a developer can change; the paragraph on the default first source repeats managed-settings › How Claude Code combines managed sources
 errors	Claude Code didn't send your claude.ai login	excluded		belongs to another tool type (authentication); its `/status` lines repeat managed-settings › Read the source in /status
 errors	ANTHROPIC_FOUNDRY_RESOURCE must be a Foundry resource name	excluded		belongs to another tool type (providers)
 artifacts	Turn off one-step artifact updates	excluded		belongs to another tool type (artifacts); its `env` example and restart sentence repeat env-vars › Set variables in settings files
@@ -1335,21 +1328,289 @@ self-hosted-environments-configuration	Pin a permission mode from your wrapper	e
 self-hosted-environments-configuration	Pre-approve specific tools	excluded		web or desktop app (self-hosted runners for cloud sessions)
 errors	CLAUDE_CODE_PROCESS_WRAPPER launcher errors	excluded		belongs to another tool type (corporate launcher)
 claude-apps-gateway-config	Apply every matching policy	excluded		belongs to another tool type (Claude apps gateway policy configuration)
+claude-apps-gateway-config	Settings that `policy_mode: layered` refuses	excluded		belongs to another tool type (Claude apps gateway policy configuration): the bullet on a `!` pattern is a gateway startup check
+claude-apps-gateway-config	Reject most programs other than Claude Code	excluded		belongs to another tool type (Claude apps gateway); its sentence on ignored local sources repeats managed-settings › How Claude Code combines managed sources
+claude-apps-gateway-config	Telemetry settings on developer machines	excluded		belongs to another tool type (telemetry)
+claude-apps-gateway-config	Default models for gateway sessions	excluded		belongs to another tool type (model configuration)
+claude-apps-gateway-config	Pin Opus and Sonnet versions for gateway sessions	excluded		belongs to another tool type (model configuration)
+claude-apps-gateway-config	Connect Claude Desktop to a Claude apps gateway	excluded		web or desktop app (which `allowedProviders` entries Claude Desktop sessions need)
+claude-apps-gateway-config	Set gateway sign-in keys in a managed source	excluded		repeats settings-reference › `forceLoginGatewayUrl`, › `gatewayInternalNetworks` and managed-settings › Which managed source supplies login keys; the gateway payload advice belongs to gateway sign-in
 tools-reference	EnterWorktree tool behavior	excluded		its bullet on the tool missing under `permissions.blockWritesOutsideWorkingDirectories` repeats that key's section; the rest belongs to subagents or the tool
+tools-reference	Allow a domain	included	permissions.md	all but the parts the excluded row for this section names
+tools-reference	Allow a domain	excluded		the table of rules repeats permissions › WebFetch and permissions › Allow or deny every fetch; the sentence that sessions start in auto mode repeats permission-modes › Which mode a session starts in; the `/permissions` confirm step repeats permissions › Manage permissions
+tools-reference	Block a site or turn WebFetch off	included	permissions.md	all but the parts the excluded row for this section names
+tools-reference	Block a site or turn WebFetch off	excluded		the sentence that Claude can still reach any URL with `curl` or `wget` through Bash repeats permissions › Read-only commands
+tools-reference	Rules, hooks, and CLAUDE.md with the web-fetch subagent	included	permissions.md	the clause that `WebFetch` permission rules apply to the subagent's fetches
+tools-reference	Rules, hooks, and CLAUDE.md with the web-fetch subagent	excluded		the hook clause and the hook rows (hooks); the CLAUDE.md row (instructions)
+tools-reference	Fix unexpected WebFetch prompts and denials	included	troubleshooting.md	all but the claude.ai artifact row
+tools-reference	Fix unexpected WebFetch prompts and denials	excluded		the claude.ai artifact link row (another feature, artifacts)
+tools-reference	Glob permission checks	excluded		belongs to another tool type (the Glob tool); states no rule to write
+tools-reference	Fix a failed WebFetch request	excluded		belongs to another tool type (WebFetch tool); its allow-rule clause is about cloud sessions
 mcp	Tool counts in a cloud session	excluded		web or desktop app (cloud sessions)
+mcp	Organization controls on connector tools	excluded		the `ask` bullet repeats permissions › MCP; the rest belongs to another tool type (MCP) or to cloud and desktop
+mcp	How connectors reach Claude Code	excluded		belongs to another tool type (MCP)
+mcp	Disable claude.ai connectors	excluded		belongs to another tool type (MCP); the settings index row covers the key
+mcp	Subscribe to events from an MCP server	excluded		belongs to another tool type (MCP); its permission prompt repeats permission-modes › Actions no mode auto-approves
+mcp	Approve files sent to a connector	excluded		repeats permission-modes › Actions no mode auto-approves; the rest belongs to another tool type (MCP)
 errors	Find your error	excluded		only introduces or links
+errors	Auto mode needs a newer version of Claude Code	included	troubleshooting.md	
+errors	This organization has been disabled	excluded		belongs to another tool type (authentication); the `env` block appears only as a place to remove a stale `ANTHROPIC_API_KEY` from
+errors	Approved command was not run after Claude Code restarted	excluded		belongs to another tool type (the Bash tool); states nothing to configure in permission rules
 agent-teams	Limitations	excluded		only repeats agent-teams › Permissions (its permission-mode bullet)
+agent-teams	Choose a display mode	excluded		belongs to another tool type (agent teams); `teammateMode` needs only its index row
+agent-teams	Messages between agents	excluded		the `SendMessage` review repeats permission-modes › How auto mode evaluates actions
 interactive-mode	General controls	excluded		its `Shift+Tab` row only repeats permission-modes › Switch permission modes and › Analyze before you edit with plan mode; the rest belongs to other tool types
-plugins/mods/reference	Settings and environment variables	excluded		its `prependPlugins` and `appendPlugins` scope cell repeats those keys' Scope lines; the rest belongs to another tool type (mods)
+interactive-mode	Turn automatic continue off	included	configuring.md	the sentence that `/config autoContinueAtUsageLimit=false` works and the `key=value` form cannot turn the setting back on
+interactive-mode	Turn automatic continue off	excluded		the rest belongs to another tool type (interface)
 claude-directory	Choose the right file	excluded		a map from tasks to files: its `env` and `settings.local.json` rows repeat settings-reference › `env` and settings › Settings files and who they affect; the rest belongs to other tool types
+claude-directory	Directory locations	included	placing.md	the sentence that `CLAUDE_CONFIG_DIR` moves `.claude.json` with personal settings, session history and plugins
+claude-directory	Directory locations	excluded		the rest belongs to another tool type (the `.claude` directory)
+claude-directory	Explore the directory	excluded		only repeats settings › Settings files and who they affect, › When edits take effect and › Lists merge instead of overriding
+claude-directory	Kept until you delete them	excluded		its `remote-settings-consent.json` row repeats server-managed-settings › Approval memory apart from the file name
+claude-directory	Code tab transcript retention	excluded		web or desktop app
 large-codebases	Exclude irrelevant CLAUDE.md files	excluded		its `.claude/settings.local.json` gitignore sentences repeat settings › Keep personal settings out of a repository; the rest is owned by instructions
 self-hosted-environments-configuration	Turn off built-in session tools	excluded		web or desktop app (self-hosted runners for cloud sessions); its sentence that MCP rule names match exactly, including case, is stated only here
+self-hosted-environments-configuration	Seed from a Kubernetes ConfigMap or Secret	excluded		web or desktop app (self-hosted environments)
 claude-projects	Unblock a thread waiting on approval	excluded		web or desktop app (cloud threads)
 self-hosted-environments	Availability and limitations	excluded		web or desktop app (self-hosted environments)
 plugins/troubleshooting	`--plugin-dir is disabled by your organization's managed settings (disableSideloadFlags)`	excluded		its `--agents` sentence, with the message and the ask-your-administrator remedy, is owned by subagents (troubleshooting.md); the rejection of the other flags repeats settings-reference › `disableSideloadFlags`; its marketplace remedy and Errors-tab line belong to another tool type (plugins)
 hipaa-setup	What each key does	excluded		the keys' enforcement belongs to other tool types (authentication, providers, session data); the managed `cleanupPeriodDays` sentence repeats settings › Settings precedence; the advice is guidance (write-settings.md)
 hipaa-setup	Sessions the managed settings keys don't block	excluded		its `forceLoginOrgUUID` bullet belongs to another tool type (authentication); its server-managed bullet repeats managed-settings › How Claude Code combines managed sources; the versions bullet is history
+hipaa-setup	Restrict what Claude Code can reach from a developer's computer	excluded		repeats sandbox-reference › What runs outside the sandbox and the managed keys' own sections
+hipaa-setup	Update managed settings and restart Claude Code	excluded		belongs to another tool type (HIPAA setup and Remote Control)
 permission-modes	Available modes	excluded		the sentence that each mode has its own rule for writes to protected paths repeats permission-modes › Protected paths
+permission-modes	Troubleshoot your classifier model	included	auto-mode.md	
+permission-modes	Reads outside the working directories	included	auto-mode.md	
+permission-modes	Have Claude ask before using a connector tool	included	auto-mode.md	the first sentence, that in auto mode Claude can use a connector tool without asking even if you set it to Needs approval
+permission-modes	Have Claude ask before using a connector tool	excluded		the sentence on setting the tool to Always ask for cloud sessions: web or desktop app (cloud sessions)
+permission-modes	Countdown after three blocks in a row	included	auto-mode.md	
+permission-modes	Deny tool calls that need approval with dontAsk mode	included	modes.md	all but the `PreToolUse` clauses (hooks) and the parts the excluded row for this section names
+permission-modes	Deny tool calls that need approval with dontAsk mode	excluded		the clause that a mod you installed can still approve some calls repeats the Available modes table; the clause that an allow rule can't approve critical-path removals repeats Critical paths; the startup flag sentence repeats Switch permission modes; the sentence that cloud sessions ignore `defaultMode: "dontAsk"`: web or desktop app (cloud sessions)
+permission-modes	Permission prompts in plan mode from February 16, 2027	included	modes.md	all but the parts the excluded row for this section names
+permission-modes	Permission prompts in plan mode from February 16, 2027	excluded		the minimum Claude Code version: history
+permission-modes	Plan in a sidebar	included	modes.md	all but the parts the excluded row for this section names
+permission-modes	Plan in a sidebar	excluded		the minimum Claude Code version: history
+permission-modes	Restricted mode refuses bypassPermissions	included	modes.md	all but the parts the excluded row for this section names
+permission-modes	Restricted mode refuses bypassPermissions	excluded		the minimum Claude Code version for `--restricted`: history
 agent-view	Settings and provider	included	configuring.md	the second paragraph, on what a background session keeps from the dispatching shell
 prompt-caching	Denying an entire tool	excluded		belongs to another tool type (prompt caching); its sentence that a bare deny rule removes the tool repeats permissions › Manage permissions
+prompt-caching	Set caching policy for an organization	excluded		belongs to another tool type (prompt caching)
 headless	Start faster with bare mode	included	configuring.md	the Settings row of the table of flags that pass context in bare mode
+headless	Start faster with bare mode	included	placing.md	the sentence that bare mode still reads settings files and their permission rules
+headless	If a sandboxed command can't find your credentials	included	troubleshooting.md	
+headless	Change when a session compacts	excluded		the auto-compact window is a settings key of another feature, index row only
+code-mode	Permission checks	included	auto-mode.md	the Auto mode bullet
+code-mode	Permission checks	included	permissions.md	the sentences that `deny` and `ask` rules apply to calls in code under the tool's usual name and that other permission modes prompt for each tool call
+code-mode	Permission checks	excluded		the `PreToolUse` hook sentences (hooks); the first paragraph repeats permission-modes › Actions no mode auto-approves; the Warning repeats permissions › What a Bash rule doesn't match
+code-mode	Permission prompt with a countdown	included	auto-mode.md	all but the parts the excluded row for this section names
+code-mode	Permission prompt with a countdown	excluded		the version sentences (version history)
+code-mode	Check file searches from code	included	permissions.md	the two rule bullets and the sentence that code can search with `Grep` and `Glob`
+code-mode	Check file searches from code	excluded		the Hook bullet (hooks)
+code-mode	Approve each piece of code first	included	permissions.md	all but the parts the excluded row for this section names
+code-mode	Approve each piece of code first	excluded		the JSON example and the step to test the rule only illustrate the `REPL` ask rule
+code-mode	Limit shell commands with the sandbox	included	sandbox.md	
+code-mode	Code Mode limitations	excluded		repeats code-mode › Permission checks; the rest is about Code Mode
+code-mode	Try Code Mode	excluded		repeats settings-reference › Variables Claude Code ignores in `env`, whose owner takes the change; the rest is about turning on Code Mode
+code-mode	Turn off Code Mode	excluded		repeats settings-reference › Variables Claude Code ignores in `env`, whose owner takes the change
+code-mode	Block Code Mode for your organization	excluded		about another feature (Code Mode); its `0` rule repeats settings-reference › Variables Claude Code ignores in `env` and its source-ranking warning repeats managed-settings › How Claude Code combines managed sources
+code-mode	Monitor Code Mode with OpenTelemetry	excluded		belongs to another tool type (monitoring)
+code-mode	Require approval for a command	excluded		repeats permissions › Manage permissions and Compound commands on `ask` rules
+code-mode	Long-running code	excluded		the rest belongs to another feature (Code Mode); the version clauses are history
+code-mode	Code Mode doesn't start	excluded		about another feature (Code Mode), including its rows on `apiKeyHelper` and `REPL` deny rules
+claude-models-on-google-cloud-anthropic-managed	Auto mode checks	included	auto-mode.md	the first sentence, that in auto mode Claude Code asks this provider by default to check actions before they run
+claude-models-on-google-cloud-anthropic-managed	Auto mode checks	excluded		the pointer to Server-side classifier review only links; the tests that confirm the checks run belong to another tool type (the provider's setup)
+claude-models-on-google-cloud-anthropic-managed	Set up Claude Code	excluded		tutorial step that sets provider variables in `env`; belongs to another feature (cloud provider setup)
+claude-models-on-google-cloud-anthropic-managed	Set up Claude Code for a team	excluded		belongs to another feature (cloud provider setup); that managed settings can carry `env` repeats the reference
+claude-models-on-google-cloud-anthropic-managed	Claude Code features that aren't available	excluded		server-managed settings clause repeats server-managed-settings › Platform availability (managed.md): delivery needs a direct connection to `api.anthropic.com`
+sandbox-reference	Credentials hidden by default	included	credentials.md	all but the parts the excluded row for this section names
+sandbox-reference	Credentials hidden by default	excluded		the minimum-version sentence: version history
+sandbox-reference	Default access for sandboxed commands	included	sandbox.md	
+sandbox-reference	Block reads outside your working directories	included	sandbox.md	all but the parts the excluded row for this section names
+sandbox-reference	Block reads outside your working directories	excluded		the minimum-version sentence: version history
+sandbox-reference	Configuration files that sandboxed writes can fail on	included	sandbox.md	
+sandbox-reference	Permission rules that change sandbox access	included	sandbox.md	
+sandbox-reference	Sandbox network proxy	included	sandbox.md	
+sandbox-reference	What runs outside the sandbox	included	sandbox.md	all but the parts the excluded row for this section names
+sandbox-reference	What runs outside the sandbox	excluded		the Command hooks item: owned by hooks
+sandbox-reference	Git data written inside the sandbox	included	sandbox.md	
+sandbox-reference	New hosts and unsandboxed commands by permission mode	included	sandbox.md	
+sandbox-reference	Commands auto-allow can still ask about	included	sandbox.md	all but the parts the excluded row for this section names
+sandbox-reference	Commands auto-allow can still ask about	excluded		the minimum-version clause: version history
+sandbox-reference	Settings files for sandbox settings	included	sandbox.md	
+sandbox-reference	Hidden credentials in Claude Desktop	excluded		about the desktop app
+sandbox-setup	Deny access to your credentials	included	credentials.md	all but the parts the excluded row for this section names
+sandbox-setup	Deny access to your credentials	excluded		the sentence that Claude Code hides common credential locations by default: repeats sandbox-reference › Credentials hidden by default
+sandbox-setup	Prerequisites	included	sandbox.md	
+sandbox-setup	Turn on Bash sandboxing	included	sandbox.md	
+sandbox-setup	Choose a sandbox mode	included	sandbox.md	all but the parts the excluded row for this section names
+sandbox-setup	Choose a sandbox mode	excluded		the version clause and the sentence on earlier versions: version history; the pointer to permissions › How permissions interact with sandboxing: only links
+sandbox-setup	Turn on sandboxing for one project with `/sandbox`	included	sandbox.md	
+sandbox-setup	If `/sandbox` shows only the Dependencies tab	included	sandbox.md	
+sandbox-setup	Turn on sandboxing across projects	included	sandbox.md	
+sandbox-setup	Check that sandboxing works	included	sandbox.md	
+sandbox-setup	Turn off sandboxing	included	sandbox.md	
+sandbox-setup	Allow writes to another folder	included	sandbox.md	all but the parts the excluded row for this section names
+sandbox-setup	Allow writes to another folder	excluded		the WARNING on `$PATH` and shell startup files: repeats settings-reference › `sandbox.filesystem.allowWrite`
+sandbox-setup	Allow a website or server	included	sandbox.md	
+sandbox-setup	Run a program outside the sandbox	included	sandbox.md	
+sandbox-setup	Turn off unsandboxed retries	included	sandbox.md	
+sandbox-setup	Require a working sandbox	included	sandbox.md	all but the parts the excluded row for this section names
+sandbox-setup	Require a working sandbox	excluded		the minimum-version sentence: version history
+sandbox-setup	Block hosts you haven't allowed	excluded		repeats sandbox-reference › New hosts and unsandboxed commands by permission mode and settings-reference › `sandbox.network.strictAllowlist`
+vs-code-troubleshooting	Plan mode is off after you resume	included	modes.md	all but the parts the excluded row for this section names
+vs-code-troubleshooting	Plan mode is off after you resume	excluded		the minimum version and the cases that depend on the extension version in which you switched to plan mode: version history
+vs-code-troubleshooting	Look up an error message	included	troubleshooting.md	the row on the `Settings file is not valid JSON` messages
+ship-command	Permission rules and hooks that apply to /ship and /steward	included	permissions.md	the deny-rule and ask-rule rows, and the sentence that `/ship`'s own commit, push and pull request commands run outside the sandbox
+ship-command	Permission rules and hooks that apply to /ship and /steward	excluded		the row on auto mode's check and tool hooks (hooks); the sentences on the `git -c core.hooksPath` form and the Git hooks row belong to another tool type (`/ship`)
+ship-command	Where your GitLab, Bitbucket, or Azure DevOps token goes	included	sandbox.md	the bullet that `sandbox.network.deniedDomains` also stops the web API calls of `/ship`
+ship-command	Where your GitLab, Bitbucket, or Azure DevOps token goes	excluded		the rest belongs to another tool type (the `/ship` command and its sign-in)
+ship-command	What differs by code host	excluded		the ask-rule, managed-hook and sandbox rows are specific to `/ship`; the permission and hooks section states the general part
+ship-command	Run /ship in VS Code or the Desktop app	excluded		VS Code and desktop app card, including its `Ship` allow rule
+ship-command	Set up /ship and /steward	excluded		which permission modes a `/ship` watch starts in is about the watch feature
+ship-command	What Claude Code blocks during a watch	excluded		limits that apply only during a `/ship` watch
+vs-code-guide	Let Claude read your terminal commands and open tabs	included	permissions.md	the permission-mode bullets and the Warning
+vs-code-guide	Let Claude read your terminal commands and open tabs	excluded		the version requirement is history; the pointer to troubleshooting only links
+vs-code-guide	Have Claude ask first, or turn off terminal and tab access	included	permissions.md	all but the parts the excluded row for this section names
+vs-code-guide	Have Claude ask first, or turn off terminal and tab access	excluded		the JSON example only repeats the two rules the text states
+vs-code-settings	Match the VS Code diagnostics tools in hooks and permission rules	included	permissions.md	the permission-rule clauses and the deny example
+vs-code-settings	Match the VS Code diagnostics tools in hooks and permission rules	excluded		the hook clauses (hooks); the version requirement is history
+vs-code-settings	VS Code extension settings and shortcuts	included	placing.md	the sentences on the settings the extension shares with the CLI
+vs-code-settings	VS Code extension settings and shortcuts	excluded		the rest is the extension's own editor settings and keyboard shortcuts (interface)
+vs-code-settings	Editor context the CLI sends	excluded		repeats permissions › What `Read` and `Edit` rules cover
+vs-code-settings	Keep selections in excluded or gitignored files out of your messages	excluded		repeats permissions › What `Read` and `Edit` rules cover; the rest is the VS Code extension's own interface
+vs-code-settings	Permission and context settings	excluded		repeats permission-modes › Switch permission modes; the other rows are the VS Code extension's own settings
+vs-code-settings	Run your own Claude Code binary	excluded		repeats permission-modes › Switch permission modes
+sandbox-admin-config	Require Bash sandboxing for your organization	included	sandbox.md	
+sandbox-admin-config	Prepare Linux and WSL2 computers	included	sandbox.md	
+sandbox-admin-config	Choose a rollout option for Windows computers	included	sandbox.md	
+sandbox-admin-config	Deploy a Bash sandboxing policy	included	sandbox.md	all but the parts the excluded row for this section names
+sandbox-admin-config	Deploy a Bash sandboxing policy	excluded		the sentence on domain fronting: repeats sandbox-reference › Sandbox network proxy; the clause that Bash sandboxing isn't a security boundary: repeats sandboxing › Bash sandboxing overview
+sandbox-admin-config	Send sandboxed traffic through a corporate proxy	included	sandbox.md	
+sandbox-admin-config	Test your sandboxing policy on one computer per platform	included	sandbox.md	
+sandbox-admin-config	Limit which sandbox settings developers can change	included	sandbox.md	all but the parts the excluded row for this section names
+sandbox-admin-config	Limit which sandbox settings developers can change	excluded		the minimum-version sentence in the `credentials.preset` row: version history
+sandbox-admin-config	Limit how a repository can loosen Bash sandboxing	included	sandbox.md	all but the parts the excluded row for this section names
+sandbox-admin-config	Limit how a repository can loosen Bash sandboxing	excluded		the minimum-version sentence: version history
+sandbox-admin-config	Plan for tools and commands that run unsandboxed	included	sandbox.md	the Excluded commands, Typed commands and Anthropic-hosted sessions bullets
+sandbox-admin-config	Plan for tools and commands that run unsandboxed	excluded		the list of the separate control for each tool: only links; its Command hooks item is owned by hooks
+sandbox-admin-config	Prepare computers for sandboxing	excluded		repeats sandbox-setup › Prerequisites and sandbox-admin-config › Choose a rollout option for Windows computers
+sandbox-admin-config	Keep iOS Simulator tools on in the desktop app	excluded		about the desktop app
+sandbox-troubleshooting	Add an AppArmor profile for bubblewrap	included	troubleshooting.md	
+sandbox-troubleshooting	`Sandboxing needs WSL2`	included	troubleshooting.md	
+sandbox-troubleshooting	Troubleshoot Bash sandboxing	included	troubleshooting.md	the warning that commands matching `sandbox.excludedCommands` can run unsandboxed
+sandbox-troubleshooting	Find your error	included	troubleshooting.md	
+sandbox-troubleshooting	Network errors in sandboxed commands	excluded		only introduces its subsections
+sandbox-troubleshooting	`response 403` or `Connection blocked by network allowlist`	included	troubleshooting.md	
+sandbox-troubleshooting	Sandboxed Git commands fail over SSH	included	troubleshooting.md	
+sandbox-troubleshooting	A database client, `ssh`, or `dig` can't reach an allowed host	included	troubleshooting.md	
+sandbox-troubleshooting	A sandboxed command can't reach a server on localhost	included	troubleshooting.md	
+sandbox-troubleshooting	`resolved to a loopback address`	included	troubleshooting.md	
+sandbox-troubleshooting	Programs that fail in sandboxed commands	excluded		only introduces its subsections
+sandbox-troubleshooting	`gh`, `gcloud`, or `terraform` fails TLS verification on macOS	included	troubleshooting.md	
+sandbox-troubleshooting	A command says you aren't logged in	included	troubleshooting.md	
+sandbox-troubleshooting	A GPG-signed commit fails with `No secret key`	included	troubleshooting.md	
+sandbox-troubleshooting	`docker` commands fail	included	troubleshooting.md	
+sandbox-troubleshooting	Chromium or rootless Podman fails on Linux	included	troubleshooting.md	
+sandbox-troubleshooting	Git and file errors in sandboxed commands	excluded		only introduces its subsections
+sandbox-troubleshooting	`Read-only file system`, `Device or resource busy`, or `Operation not permitted` when writing a file	included	troubleshooting.md	
+sandbox-troubleshooting	Writes to an allowed path fail when your home directory is behind a symlink	included	troubleshooting.md	
+sandbox-troubleshooting	`unable to unlink old`	included	troubleshooting.md	
+sandbox-troubleshooting	`could not lock config file .git/config`	included	troubleshooting.md	
+sandbox-troubleshooting	`Unable to create '…/index.lock'`	included	troubleshooting.md	
+sandbox-troubleshooting	Empty read-only files appear in your project	included	troubleshooting.md	
+sandbox-troubleshooting	`HEAD`, `objects`, or `refs` renamed or deleted after a sandboxed command ends	included	troubleshooting.md	
+sandbox-troubleshooting	Bash sandboxing startup and mid-session errors	excluded		only introduces its subsections
+sandbox-troubleshooting	Commands run unsandboxed with Bash sandboxing on	included	troubleshooting.md	
+sandbox-troubleshooting	`Ubuntu's AppArmor restriction on user namespaces stops bubblewrap here`	included	troubleshooting.md	
+sandbox-troubleshooting	`Can't mount proc on /newroot/proc`	included	troubleshooting.md	
+sandbox-troubleshooting	`sandbox required but unavailable`	included	troubleshooting.md	
+sandbox-troubleshooting	Commands refused with `Sandbox is required`	included	troubleshooting.md	
+sandbox-troubleshooting	`Sandboxing is disabled for the rest of this session`	included	troubleshooting.md	
+sandbox-troubleshooting	`/sandbox` command errors	excluded		only introduces its subsections
+sandbox-troubleshooting	`Sandbox settings can't be changed here`	included	troubleshooting.md	
+sandbox-troubleshooting	`Sandbox settings not changed`	included	troubleshooting.md	
+sandboxing	Bash sandboxing overview	included	sandbox.md	all but the parts the excluded row for this section names
+sandboxing	Bash sandboxing overview	excluded		the list of default access: repeats sandbox-reference › Default access for sandboxed commands; the opening paragraph on what shell commands can do by default: only introduces; the pointer to sandbox-admin-config: only links
+sandboxing	Commands that Bash sandboxing covers	included	sandbox.md	all but the parts the excluded row for this section names
+sandboxing	Commands that Bash sandboxing covers	excluded		the Subagents sentence: owned by subagents
+sandboxing	How permissions and sandboxing work together	included	sandbox.md	all but the parts the excluded row for this section names
+sandboxing	How permissions and sandboxing work together	excluded		the two bullets on running a command outside the sandbox and on hosts you haven't allowed: repeat sandbox-reference › New hosts and unsandboxed commands by permission mode; the closing sentence on auto-allow: repeats sandbox-setup › Choose a sandbox mode
+sandboxing	When to use Bash sandboxing	excluded		repeats sandboxing › How permissions and sandboxing work together
+sandboxing	Tools and programs that run outside the sandbox	excluded		repeats sandbox-reference › What runs outside the sandbox
+self-hosted-agent-proxy-setup	What a finished setup looks like	excluded		its permission mode sentence only repeats permission-modes; the rest is web or desktop app (self-hosted environments)
+self-hosted-agent-proxy-setup	Create the Agent Proxy account and install its Claude Code	excluded		web or desktop app (self-hosted environments); tutorial step that sets `env` for the proxy account
+self-hosted-agent-proxy-troubleshooting	Health checks for the Agent Proxy	excluded		web or desktop app (self-hosted environments); how `claude self-hosted-agent-proxy doctor` reads `env` from settings
+plugins/mods/create	Ask Claude for a mod	excluded		its protected-path sentence repeats permission-modes › Protected paths; the rest belongs to another tool type (mods)
+plugins/mods/create	Change a mod with Claude	excluded		its protected-path sentence repeats permission-modes › Protected paths; the rest belongs to another tool type (mods)
+plugins/host-marketplace	When a marketplace `url` source's command runs	excluded		belongs to another tool type (plugins): when a marketplace command runs under server-managed settings
+claude-apps-gateway-spend-limits	Log spend by group	excluded		belongs to another tool type (gateway spend logging); the `attributionProject` key needs only its index row
+claude-code-on-the-web	Connect a session to your computer	excluded		web and desktop
+claude-code-on-the-web	Turn off plugin suggestions	excluded		web and desktop
+third-party-integrations	Configure security policies	excluded		web or desktop app (Cowork under `allowedProviders`)
+desktop	Choose a permission mode	excluded		desktop app: the mode selector and which modes Desktop offers
+desktop	Turn off scripts in SSH and WSL previews for your organization	excluded		desktop app: a managed key for Desktop previews
+desktop	Browse external sites	excluded		desktop app: how the Browser pane uses safety classifiers and permission cards
+desktop	Keep sessions off your other devices	excluded		desktop app and Remote Control
+desktop	Environment variables Desktop sets itself	excluded		desktop app: variables Desktop sets itself
+desktop	Managed settings	excluded		desktop app: which managed keys reach Desktop sessions
+desktop	Claude Code settings that behave differently in the Code tab	excluded		desktop app
+desktop	Restrict sign-in to your organization	excluded		desktop app sign-in
+desktop	Feature comparison	excluded		desktop app
+desktop	Ask Claude to open another session	excluded		desktop app: a deny rule for a Desktop-only tool
+desktop	Add or remove folders in a session	excluded		desktop app; `permissions.additionalDirectories` is only mentioned
+desktop	Keys that apply from server-managed settings and managed settings on a computer	excluded		desktop app: how Desktop reads its own managed keys
+desktop	Which SSH host allowlists apply	excluded		desktop app: how Desktop reads `sshHostAllowlist`
+desktop	Set the model that new sessions start on	excluded		desktop app and another tool type (models)
+desktop	Stop Claude from using Desktop's own tools	excluded		desktop app: deny rules for the MCP servers Desktop adds
+desktop	Restrict sign-in to Claude Console	excluded		desktop app sign-in
+desktop	Claude Code is "newer than the maximum version allowed by your organization"	excluded		desktop app error
+desktop-ios-simulator	Actions that follow your permission mode	excluded		desktop app: simulator tool actions
+desktop-ios-simulator	Turn off simulator access	excluded		desktop app: what turns off its simulator tools
+desktop-ios-simulator	Test your app with strict sandbox mode on	excluded		desktop app: simulator tools under strict sandbox mode
+desktop-ios-simulator	Keep simulator tools on with a required sandbox	excluded		desktop app: a managed key for its simulator tools; the key needs only its index row
+desktop-ssh	Reduce permission prompts and questions	excluded		desktop app; `permissions.denyInsteadOfPrompting` repeats settings-reference › `permissions.denyInsteadOfPrompting`
+desktop-ssh-admin	Where to put SSH settings	excluded		desktop app: where Desktop reads its SSH keys
+desktop-ssh-admin	Give your team saved SSH connections	excluded		desktop app: the `sshConfigs` key
+desktop-ssh-admin	Restrict hosts, or turn SSH sessions off	excluded		desktop app: the `sshHostAllowlist` key
+desktop-ssh-admin	Turn off local sessions	excluded		desktop app: the `disableDesktopLocalSessions` key
+desktop-ssh-admin	Refuse SSH sessions that don't load server-managed settings	excluded		desktop app; `forceRemoteSettingsRefresh` and `allowedProviders` repeat their settings-reference and server-managed-settings sections
+desktop-ssh-admin	Deploy `sshHostCommands` to your team	excluded		desktop app: the `sshHostCommands` key and what turns it off
+desktop-ssh-troubleshooting	API, proxy, and certificate errors	excluded		desktop app: proxy and CA variables for SSH sessions
+desktop-ssh-troubleshooting	Change a proxy or CA variable set outside `settings.json`	excluded		desktop app; `env` against shell precedence repeats settings-reference › How `env` values interact with your shell
+mobile	Start a session from a link	excluded		mobile app: link parameters that preselect a permission mode
+output-styles	Change your output style	excluded		belongs to another tool type (output styles): the letter case of the `outputStyle` value; keys.md keeps the key's index row
+self-hosted-agent-proxy-reference	Block a host for WebFetch and shell commands	excluded		self-hosted Agent Proxy feature; the sentences that sandbox `deniedDomains` doesn't limit WebFetch repeat sandboxing and tools-reference facts stated in sandbox.md
+ship-command-troubleshooting	A session setting blocks a watch	excluded		watch prerequisites: permission mode and `PATH` entries
+corporate-launcher	Processes that start outside the launcher	excluded		VS Code extension; `claudeProcessWrapper` and the starting mode are already in settings/modes.md
+vs-code	Start your first conversation	excluded		repeats permission-modes › Which mode a session starts in
+claude-security	Scan from your shell	excluded		the rest belongs to another feature (the claude-security plugin)
+llm-gateway	Roll out a gateway	excluded		desktop app: how `allowedProviders` counts a Cowork session; the key has its index row in keys.md
+llm-gateway	Keep dynamic workflows off in gateway sessions	excluded		belongs to another feature (gateway, workflows); that managed sources need the same key repeats the reference (managed.md)
+llm-gateway-connect	Set in a settings file	excluded		belongs to another feature (gateway); that `env` in a settings file reaches background agents repeats the reference (configuring.md)
+llm-gateway-connect	Send additional headers	excluded		belongs to another feature (gateway): `customHeadersHelper` and `apiKeyHelper` need only their index rows
+llm-gateway-rollout	What to distribute	excluded		belongs to another feature (gateway): `inferenceIdpOidc` needs only its index row
+llm-gateway-rollout	Distribute through managed settings	excluded		belongs to another feature (gateway); server-managed precedence over the file repeats server-managed-settings › Settings precedence and Per-key exceptions (managed.md)
+llm-gateway-rollout	Set up sign-in with company accounts	excluded		belongs to another feature (gateway sign-in): `inferenceIdpOidc` needs only its index row
+pr-steward-security	PR Steward's session environment	excluded		web: PR Steward is a managed service that runs in a cloud session
+pr-steward-security	Requests left to GitHub's branch rules	excluded		web: PR Steward is a managed service that runs in a cloud session
+cloud-environments	Link output back to the session	excluded		a settings key of another feature (`attribution.sessionUrl`), index row only; cloud sessions (web)
+routines	Permission prompts during a run	excluded		web (cloud scheduled task runs)
+amazon-bedrock	Auto mode checks	excluded		repeats permission-modes › Server-side classifier review and the `Auto mode server` row of `/status` in auto-mode.md
+amazon-bedrock	Refresh credentials with `awsAuthRefresh`	excluded		belongs to another tool type (Amazon Bedrock authentication); the key needs only its index row
+amazon-bedrock	Export credentials with `awsCredentialExport`	excluded		belongs to another tool type (Amazon Bedrock authentication); the key needs only its index row
+amazon-bedrock	Data retention on Amazon Bedrock	excluded		belongs to another tool type (models)
+fast-mode	Toggle fast mode	excluded		belongs to another tool type (fast mode); `fastMode` needs only its index row
+fast-mode	Use fast mode on Claude Models on Google Cloud (Anthropic managed)	excluded		belongs to another tool type (fast mode); `fastMode` needs only its index row
+advisor	Use the `/advisor` command	excluded		belongs to another feature (advisor); names availableModels only in passing
+google-vertex-ai	Startup model checks	excluded		belongs to another feature (model configuration on a cloud provider)
+google-vertex-ai	When your organization enforces a model allowlist	excluded		belongs to another feature (model configuration on a cloud provider)
+how-claude-code-works	Control what Claude can do	excluded		repeats permission-modes (modes.md)
+web-quickstart	Start a task	excluded		about the web
+cross-session-messaging	Non-interactive sessions	included	configuring.md	the sentences on a `-p` session holding a message until the `dialogExpiry` deadline, and on `crossSessionInbound` for a `-p` worker
+agent-teams	Messages between agents	included	auto-mode.md	the sentences that a message from a teammate or another session can't answer a permission prompt, and that a relayed approval claim is untrusted input
+code-mode	Answer a permission prompt while code runs	included	permissions.md	
+code-mode	Long-running code	included	modes.md	the sentences on the ten-minute limit, on time at a permission prompt, and on the mode for background code
+mcp	Organization controls on connector tools	included	permissions.md	the `blocked` bullet, the `/mcp` check, and the sentence that `ask` doesn't reach Claude Code in desktop local and SSH sessions
+claude-security	Scan from your shell	included	managed.md	the Warning's sentences on the repository's `.claude/` settings and server-managed settings
+tools-reference	Find out why WebFetch is unavailable	included	troubleshooting.md	
+permissions	Precedence among rules, hooks, and mods	included	permissions.md	the sentence not to rely on a permission rule to stop a tool call a mod makes itself

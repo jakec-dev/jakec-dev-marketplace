@@ -48,7 +48,7 @@ and how the run appears in the output stream.
   agent's own system prompt, and none of your CLAUDE.md files.
   [skills › Run skills in a subagent](https://code.claude.com/docs/en/skills#run-skills-in-a-subagent)
 - The documentation's example runs research in a forked Explore agent: the skill content becomes the task, and
-  the agent provides read-only tools optimised for codebase exploration.
+  the agent provides tools optimised for codebase exploration.
   [skills › Example: Research skill using Explore agent](https://code.claude.com/docs/en/skills#example-research-skill-using-explore-agent)
 
   ```yaml
@@ -74,9 +74,9 @@ and how the run appears in the output stream.
   the frontmatter to instead wait for the result in the turn that invoked the skill.
   [skills › Run skills in a subagent](https://code.claude.com/docs/en/skills#run-skills-in-a-subagent)
 - Claude Code also waits for the result, even when the skill doesn't set `background: false`, in cases like these:
-  in non-interactive mode, with the `-p` flag or the Agent SDK; when `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS` is set to
-  `1`, which also turns off other background task features; when you invoke a forked skill while an earlier
-  invocation of the same skill is still running; and when a
+  in the VS Code extension's chat panel, with the `-p` flag, or with the Agent SDK; when
+  `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS` is set to `1`, which also turns off other background task features; when you
+  invoke a forked skill while an earlier invocation of the same skill is still running; and when a
   [session-scoped scheduled task](https://code.claude.com/docs/en/scheduled-tasks) fires with the skill as its prompt.
   [skills › Run skills in a subagent](https://code.claude.com/docs/en/skills#run-skills-in-a-subagent)
 - When an agent in a [dynamic workflow](https://code.claude.com/docs/en/workflows) invokes a forked skill, that agent

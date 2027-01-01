@@ -23,10 +23,9 @@
   `useAutoModeDuringPlan`, fallback, reviewing and fixing denials)
 - `sandbox.md`: configuring the sandbox (what it restricts and what runs outside it, enabling and platform setup,
   sandbox modes and the unsandboxed retry, filesystem and network settings and path prefixes, excluded commands,
-  protected paths, how the sandbox meets permission rules and modes, organisation enforcement and locks, proxies,
-  limitations)
-- `credentials.md`: protecting credentials from sandboxed commands (`sandbox.credentials`, masking environment
-  variables and files, AWS re-signing, plaintext injection)
+  protected paths, how the sandbox meets permission rules and modes, organisation enforcement and locks, proxies)
+- `credentials.md`: protecting credentials from sandboxed commands (the locations hidden by default and `preset`,
+  `sandbox.credentials`, masking environment variables and files, AWS re-signing, plaintext injection)
 - `managed.md`: delivering organisation-managed settings (managed files and delivery mechanisms, server-managed
   settings and group configurations, how managed sources combine, keys only a managed source can set, `policyHelper`,
   `managedSourcesBehavior`, `parentSettingsBehavior`, approval dialogs, fail-closed startup, checking a policy is in

@@ -42,9 +42,8 @@ Where a subagent definition lives and how it is identified.
   as `agents/review/`. The subdirectory path doesn't affect how a subagent is identified or invoked, because identity
   comes only from the `name` frontmatter field.
   [sub-agents › Choose the subagent scope](https://code.claude.com/docs/en/sub-agents#choose-the-subagent-scope)
-- Keep `name` values unique across the whole tree. If two files under the same `.claude/agents/` directory,
-  including its subfolders, declare the same name, Claude Code loads only one of them, chosen by filesystem read
-  order rather than a documented precedence. The
+- Keep `name` values unique across subfolders. If two files under the same `.claude/agents/` directory declare the
+  same name, Claude Code loads only one of them. The
   [`/doctor`](https://code.claude.com/docs/en/commands#all-commands) setup checkup reports files in the same
   directory that share a name and proposes renaming or removing all but one.
   [sub-agents › Choose the subagent scope](https://code.claude.com/docs/en/sub-agents#choose-the-subagent-scope)
@@ -140,8 +139,15 @@ Where a subagent definition lives and how it is identified.
 ## Directories added with `--add-dir`
 
 - When you add a directory with `--add-dir` or `/add-dir`, Claude Code also loads its `.claude/agents/` folder,
-  alongside your project subagents; a directory listed only in `permissions.additionalDirectories` doesn't.
+  alongside your project subagents.
   [sub-agents › Choose the subagent scope](https://code.claude.com/docs/en/sub-agents#choose-the-subagent-scope)
+- Subagents also load from a directory you list under `permissions.additionalDirectories` in your project's
+  `.claude/settings.local.json`, when the directory is outside your other working directories. List it, or save it in
+  this project with **Yes, and remember this directory** in `/add-dir`. Then start Claude Code in the listed directory
+  and accept the trust dialog if it appears, and start it in your project, accepting the dialog and restarting if it
+  appears. If your project isn't in a Git repository, or Git has ever tracked `.claude/settings.local.json`, pass the
+  directory with `--add-dir` instead.
+  [permissions › Load skills from a directory listed in `settings.local.json`](https://code.claude.com/docs/en/permissions#load-skills-from-a-listed-directory)
 - Subagents from any flag-added directory load through the `project`
   [setting source](https://code.claude.com/docs/en/agent-sdk/claude-code-features#control-filesystem-settings-with-settingsources),
   so they don't load when you exclude that source with `--setting-sources` on the CLI. Bare mode skips the
@@ -154,8 +160,7 @@ Where a subagent definition lives and how it is identified.
   | :- | :- |
   | [Subagents](https://code.claude.com/docs/en/sub-agents) in `.claude/agents/` | Yes, without live reload |
 - To load the subagents from a subdirectory of your primary working directory mid-session, run `/add-dir` with that
-  subdirectory's path. Claude Code loads them for the rest of the session without prompting you or adding a working
-  directory, because the subdirectory is already readable.
+  subdirectory's path. Claude Code loads them for the rest of the session without adding a working directory.
   [permissions › Additional directories grant file access, not configuration](https://code.claude.com/docs/en/permissions#additional-directories-grant-file-access-not-configuration)
 
 ## Worktrees and `/cd`
@@ -174,19 +179,17 @@ Where a subagent definition lives and how it is identified.
   ask Claude to write one, it detects the change within a few seconds and the next delegation uses the updated
   definition, with no restart needed.
   [sub-agents › Write subagent files](https://code.claude.com/docs/en/sub-agents#write-subagent-files)
-- Three cases still need a restart. The watcher covers only directories that existed when the session started, so
-  after creating a scope's first agent file in a new `agents` directory, restart to load it. Claude Code doesn't
-  watch `.claude/agents/` inside directories added with `--add-dir` or `/add-dir`, so after adding or editing a
-  subagent there, restart to load the change. Sessions started with `--disable-slash-commands` don't watch these
-  directories at all.
+- Some cases still need a restart. Claude Code doesn't watch `.claude/agents/` inside directories added with
+  `--add-dir` or `/add-dir`, so after adding or editing a subagent there, restart to load the change. Sessions started
+  with `--disable-slash-commands` don't watch these directories at all.
   [sub-agents › Write subagent files](https://code.claude.com/docs/en/sub-agents#write-subagent-files)
+- If Claude can't find a new subagent, restart Claude Code and try again.
+  [sub-agents › Quickstart: create your first subagent](https://code.claude.com/docs/en/sub-agents#quickstart-create-your-first-subagent)
 
 ## `/agents`
 
 - Running `/agents` prints a reminder to ask Claude or edit `.claude/agents/` and `~/.claude/agents/` directly.
   [sub-agents › Quickstart: create your first subagent](https://code.claude.com/docs/en/sub-agents#quickstart-create-your-first-subagent)
-- Despite the similar name, `/agents` is separate from `claude agents`.
-  [agents › Check on running work](https://code.claude.com/docs/en/agents#check-on-running-work)
 - If `claude agents` prints a count followed by your configured subagents and then exits, agent view is unavailable in
   your environment; run `claude update`.
   [agent-view › `claude agents` lists subagents instead of opening agent view](https://code.claude.com/docs/en/agent-view#claude-agents-lists-subagents-instead-of-opening-agent-view)

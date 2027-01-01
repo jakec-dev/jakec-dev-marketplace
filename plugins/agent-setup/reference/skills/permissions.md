@@ -11,22 +11,19 @@ can invoke.
 - When only managed permission rules apply
 - When managed settings lock hooks to plugins
 - Allowing and denying skills with `Skill(...)` rules
+- Approvals and rules for MCP skills
 - Hooks on skill invocation
 - Not stated by the documentation
 
 ## Pre-approving tools with `allowed-tools`
 
-- The `allowed-tools` field grants permission for the listed tools during the turn that invokes the skill, so Claude
-  can use them without prompting you for approval. The grant clears when you send your next message, even though the
-  skill content stays in context; invoking the skill again re-applies it for that turn.
+- When you or Claude invoke a skill, its `allowed-tools` field lets Claude use the listed tools without prompting you
+  for approval, within limits such as these:
   [skills › Pre-approve tools for a skill](https://code.claude.com/docs/en/skills#pre-approve-tools-for-a-skill)
-- `allowed-tools` does not restrict which tools are available: every tool remains callable, and your permission
-  settings still govern tools that are not listed. To pre-approve tools for the whole session rather than a single
-  turn, add allow rules to those permission settings instead.
-  [skills › Pre-approve tools for a skill](https://code.claude.com/docs/en/skills#pre-approve-tools-for-a-skill)
-- Deny and ask rules still override `allowed-tools`. See
-  [Manage permissions](https://code.claude.com/docs/en/permissions#manage-permissions).
-  [skills › Permission checks on injected commands](https://code.claude.com/docs/en/skills#permission-checks-on-injected-commands)
+  - In the main conversation, the grant clears when you send a message after the turn that invokes the skill ends. To
+    pre-approve tools for the whole session, add allow rules to your permission settings instead.
+  - Claude can still call tools that aren't listed, under your permission settings.
+  - In auto mode, the classifier can block a Bash or PowerShell command listed in `allowed-tools`.
 - This skill lets Claude run git commands without per-use approval whenever you invoke it:
   [skills › Pre-approve tools for a skill](https://code.claude.com/docs/en/skills#pre-approve-tools-for-a-skill)
 
@@ -48,28 +45,28 @@ can invoke.
 
 ## Removing tools with `disallowed-tools`
 
-- To remove tools from Claude's available pool while a skill is active, list them in `disallowed-tools` in the
-  skill's frontmatter. The restriction clears when you send your next message. Like deny rules, the field can't
-  remove `EndConversation` while any other tool remains.
+- To block tools while a skill is active, list them in the skill's `disallowed-tools` field. Without `context: fork`,
+  the restriction applies to calls Claude makes after you or Claude invoke the skill, for the rest of that turn. With
+  `context: fork`, it applies to the forked subagent's calls.
   [skills › Pre-approve tools for a skill](https://code.claude.com/docs/en/skills#pre-approve-tools-for-a-skill)
 - To block tools across all skills and prompts, add deny rules in your permission settings.
   [skills › Pre-approve tools for a skill](https://code.claude.com/docs/en/skills#pre-approve-tools-for-a-skill)
 
 ## Workspace trust
 
-- Workspace trust doesn't gate `allowed-tools`. Claude Code applies a project skill's `allowed-tools` even in a `-p`
-  run in a folder you've never trusted, and also when you trusted only a parent folder: workspace trust never gates a
-  skill's `allowed-tools` in any session. A skill can grant itself broad tool access, so review the `allowed-tools` of
+- Claude Code applies a project skill's `allowed-tools` even in a `-p` run in a folder you've never trusted, and also
+  when you trusted only a parent folder. A skill can grant itself broad tool access, so review the `allowed-tools` of
   skills checked into a repository before you run Claude Code there.
   [skills › Pre-approve tools for a skill](https://code.claude.com/docs/en/skills#pre-approve-tools-for-a-skill)
   [permissions › What runs before you trust a folder](https://code.claude.com/docs/en/permissions#what-runs-before-you-trust-a-folder)
 
 ## When only managed permission rules apply
 
-- `Skill(...)` rules are [permission rules](https://code.claude.com/docs/en/skills#restrict-claude’s-skill-access), so while
-  `allowManagedPermissionRulesOnly` is set, those in user, project, local and `--settings` files have no effect.
+- `Skill(...)` rules are [permission rules](https://code.claude.com/docs/en/skills#restrict-claude’s-skill-access).
+  `allowManagedPermissionRulesOnly` limits which permission rules (allow, ask and deny) apply from user, project,
+  local and `--settings` files and from `--allowedTools`, so move the ones you rely on into managed settings.
+  `--disallowedTools` rules and the current session's `deny` and `ask` rules still apply.
   [settings-reference › `allowManagedPermissionRulesOnly`](https://code.claude.com/docs/en/settings-reference#allowmanagedpermissionrulesonly)
-  [skills › Restrict Claude's skill access](https://code.claude.com/docs/en/skills#restrict-claude’s-skill-access)
 - When your organization sets `allowManagedPermissionRulesOnly` in managed settings, Claude Code ignores the
   `allowed-tools` frontmatter in skills and `.claude/commands/` files from these sources:
   [settings-reference › `allowManagedPermissionRulesOnly`](https://code.claude.com/docs/en/settings-reference#allowmanagedpermissionrulesonly)
@@ -77,6 +74,7 @@ can invoke.
   - Your `~/.claude/skills/` and `~/.claude/commands/` directories, including skills synced from claude.ai
   - An `--add-dir` directory
   - Plugins declared with a `.claude-plugin` manifest inside `~/.claude/skills/` or the project's `.claude/skills/`
+  - Plugins installed from a marketplace or synced from claude.ai, apart from exempt sources
   - Plugins loaded for one session only, whose ids end in `@inline`, when all of these hold:
     - The session is a Code session or Cowork session, other than a cloud session, for which the Claude Desktop app
       itself starts Claude Code
@@ -87,6 +85,30 @@ can invoke.
 - The tools an affected skill lists go through your organization's managed rules and the normal permission prompt
   instead. Run `/status` to list each skill whose `allowed-tools` Claude Code has ignored so far in the session.
   [skills › When only managed permission rules apply](https://code.claude.com/docs/en/skills#when-only-managed-permission-rules-apply)
+- To exempt the `allowed-tools` field in your own marketplace's plugins, declare that marketplace in the managed
+  `extraKnownMarketplaces` setting. Without that, developers can get permission prompts for the tools that a plugin's
+  skills and commands pre-approve.
+  [plugins/org › Exempt plugin `allowed-tools` frontmatter from managed-only rules](https://code.claude.com/docs/en/plugins/org#exempt-plugins-from-managed-only-rules)
+- `allowManagedPermissionRulesOnly` applies to that field in plugins from every source except these:
+  [plugins/org › Exempt plugin `allowed-tools` frontmatter from managed-only rules](https://code.claude.com/docs/en/plugins/org#exempt-plugins-from-managed-only-rules)
+  - Marketplaces in your managed settings: declared in `extraKnownMarketplaces`, or matched by a
+    `strictKnownMarketplaces` entry other than a `hostPattern` or `pathPattern` entry. Entries an embedding host
+    supplies as parent settings don't count.
+  - Your organization's claude.ai marketplaces: one your organization added, or a default marketplace that claude.ai
+    hosts itself. It counts when the developer is signed in to that organization, with or without an
+    `extraKnownMarketplaces` entry. A marketplace of a member's own uploads doesn't count.
+  - Anthropic: built-in plugins, and an official marketplace registered from Anthropic's GitHub organization with no
+    `ref` or `path` field. In cloud sessions, synced plugins that claude.ai marks as official count too.
+  - Session-only plugins, such as one loaded with `--plugin-dir`, apart from the Claude Desktop and `anthropic-skills`
+    cases. To block that flag, turn on `disableSideloadFlags`.
+- If `/status` lists a skill from your marketplace as ignored, check that the marketplace's entry meets the conditions
+  for its type, for example:
+  [plugins/org › Exempt plugin `allowed-tools` frontmatter from managed-only rules](https://code.claude.com/docs/en/plugins/org#exempt-plugins-from-managed-only-rules)
+  - A `github` entry in `strictKnownMarketplaces`: its `path` field matches the path the marketplace was added with,
+    or both omit it.
+  - A marketplace you define inline with the `settings` source: omit `command` plugin entries, and give each `npm`
+    plugin entry a `registry` field and a bare `package` name such as `@example/formatter`, with no version, URL or
+    `npm:` alias in it.
 
 ## When managed settings lock hooks to plugins
 
@@ -103,16 +125,17 @@ can invoke.
 ## Allowing and denying skills with `Skill(...)` rules
 
 - A few built-in commands are also available through the Skill tool, including `/init` and `/security-review`.
-  Other built-in commands such as `/compact` are not.
+  Other built-in commands such as `/compact` aren't.
   [skills › Restrict Claude's skill access](https://code.claude.com/docs/en/skills#restrict-claude’s-skill-access)
 - **Disable all skills** by denying the Skill tool in `/permissions`, with the deny rule `Skill`.
   [skills › Restrict Claude's skill access](https://code.claude.com/docs/en/skills#restrict-claude’s-skill-access)
 - **Allow or deny specific skills** using permission rules. Permission syntax: `Skill(name)` for exact match,
-  `Skill(name *)` for prefix match with any arguments.
+  `Skill(name *)` for prefix match with any arguments. When you add allow rules, Claude isn't limited to the skills
+  they name.
   [skills › Restrict Claude's skill access](https://code.claude.com/docs/en/skills#restrict-claude’s-skill-access)
 
   ```text
-  # Allow only specific skills
+  # Allow rules: skip the prompt
   Skill(commit)
   Skill(review-pr *)
 
@@ -132,12 +155,49 @@ can invoke.
   | A skill in the [parameter form](https://code.claude.com/docs/en/permissions#match-by-input-parameter) | `Skill(skill:deploy)` | The skill whichever of its names Claude calls it by, including its alias and display name |
 
 - Claude Code matches an `allow` rule only against the skill's own name and the name in Claude's invocation. To
-  approve a synced skill without a prompt, name it inside its reserved namespace:
+  approve a synced skill without a prompt, add an `allow` rule with the name its `Use skill` prompt shows. These
+  examples use names in the reserved `anthropic-skills` namespace:
   [skills › Restrict Claude's skill access](https://code.claude.com/docs/en/skills#restrict-claude’s-skill-access)
   - `Skill(anthropic-skills:pdf)` approves the synced `pdf` skill
-  - `Skill(anthropic-skills *)` approves every synced skill
+  - `Skill(anthropic-skills *)` approves every synced skill in that namespace
   - `Skill(anthropic *)` doesn't cover `anthropic-skills:pdf`, because a prefix outside the namespace doesn't match
     the names inside it
+
+## Approvals and rules for MCP skills
+
+- When Claude tries to load an MCP skill in auto mode, the classifier replaces most prompts and decides without reading
+  the skill. In Manual or `acceptEdits` mode, you see a prompt.
+  [mcp › Approvals for MCP skills](https://code.claude.com/docs/en/mcp#approvals-for-mcp-skills)
+- In the terminal, select **Allow this version**, if shown, to skip the prompt and the classifier until the skill's
+  files change. To remove the approval, delete its rule in `/permissions`.
+  [mcp › Approvals for MCP skills](https://code.claude.com/docs/en/mcp#approvals-for-mcp-skills)
+- With an ask rule or the **Restrict to Always ask** connector option, Claude needs your approval each time it loads a
+  skill, including in auto, plan and `bypassPermissions` modes. In plan mode without either, you see the prompt for
+  allowed versions too, but the skill can load without a prompt in terminal sessions with bypass available.
+  [mcp › Approvals for MCP skills](https://code.claude.com/docs/en/mcp#approvals-for-mcp-skills)
+- When you type an MCP skill's command at the prompt or send it over Remote Control, the skill can load without
+  approval.
+  [mcp › Approvals for MCP skills](https://code.claude.com/docs/en/mcp#approvals-for-mcp-skills)
+- Use a permission rule for the server: you can't skip an MCP skill's prompt with an `allow` rule for the skill's
+  name.
+  [skills › Restrict Claude's skill access](https://code.claude.com/docs/en/skills#restrict-claude’s-skill-access)
+- Rules for a server named `docs`; in the terminal, run `/permissions` to add one:
+  [mcp › Set rules for a server's skills](https://code.claude.com/docs/en/mcp#block-a-servers-skills-or-ask-first)
+
+  | To | Add to | Rule |
+  | :- | :- | :- |
+  | Block its skills, including typed commands | `deny` | `Skill(mcp__docs__*)` |
+  | Block only its `pdf` skill | `deny` | `Skill(docs:pdf)` |
+  | Block its skills and tools | `deny` | `mcp__docs` |
+  | See a prompt each time Claude loads one | `ask` | `Skill(mcp__docs__*)` |
+  | Approve all versions of its skills | `allow` | `Skill(mcp__docs__*)` |
+
+- Add the `allow` rule to user or managed settings. It works for servers you added at user or local scope and for
+  managed servers, but not for connectors, `.mcp.json` servers or plugin servers.
+  [mcp › Set rules for a server's skills](https://code.claude.com/docs/en/mcp#block-a-servers-skills-or-ask-first)
+- With `deny` rules, normal resource reads from the server are still allowed. To block those on every server, along
+  with the supporting files of skills you allow, deny `ReadMcpResourceTool`.
+  [mcp › Set rules for a server's skills](https://code.claude.com/docs/en/mcp#block-a-servers-skills-or-ask-first)
 
 ## Hooks on skill invocation
 
@@ -150,7 +210,8 @@ can invoke.
 - When the prompt is a skill or custom command you typed, such as `/deploy staging`, a `UserPromptSubmit` hook
   receives that line as you typed it rather than the expanded skill content. If the hook blocks the prompt, the
   command doesn't run, so shell commands the skill injects with `` !`<command>` `` don't run either. To match on the
-  command's name or arguments instead, use `UserPromptExpansion`.
+  command's name or arguments instead, use `UserPromptExpansion`. In the VS Code extension, the `prompt` field can
+  include your open file's path or selected text before the command, so a hook checking the start can miss it.
   [hooks › UserPromptSubmit input](https://code.claude.com/docs/en/hooks#userpromptsubmit-input)
 - `UserPromptExpansion` hooks receive `expansion_type` and `command_name` in addition to the common input fields.
   `expansion_type` is `slash_command` for skill and custom commands.
@@ -164,5 +225,8 @@ can invoke.
 ## Not stated by the documentation
 
 - Stated for Claude invoking a skill through the Skill tool; the documentation does not say whether `Skill` deny
-  rules stop you typing `/name` directly.
+  rules stop you typing `/name` directly, except for an MCP server's skills.
   [skills › Restrict Claude's skill access](https://code.claude.com/docs/en/skills#restrict-claude’s-skill-access)
+- Stated for injected commands that deny and ask rules still apply despite `allowed-tools`; the documentation does not
+  say the same for Claude's own calls to the listed tools.
+  [skills › Permission checks on injected commands](https://code.claude.com/docs/en/skills#permission-checks-on-injected-commands)

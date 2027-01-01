@@ -10,22 +10,23 @@ what they can do and see, and how to turn them off or find out why one isn't wor
 
 ## Key facts
 
-- Frontmatter field names must match the reference table exactly, camelCase included; Claude Code ignores a field
-  it doesn't recognize without reporting an error, and `claude --debug` logs `does not recognize or apply` for it.
+- Frontmatter field names must match the reference table exactly, camelCase included; Claude Code ignores a field it
+  doesn't recognize without reporting an error, and `claude --debug` logs `does not recognize or apply` for a misspelled
+  top-level field in a subagent that loaded.
   See [frontmatter.md › Frontmatter fields](frontmatter.md).
-- Claude Code skips a project, user, managed or `--add-dir` agent file without telling the session when it has no
+- Claude Code skips a project, user, managed or `--add-dir` agent file when it has no
   `name`, no `description`, YAML that doesn't parse, an opening `---` that isn't the first line, or a `name` that
   starts with `-`, contains `:` or is over 256 characters.
   See [troubleshooting.md › Files that do not load](troubleshooting.md).
-- Two files under one `agents` directory tree with the same `name` load only one, chosen by filesystem read order.
+- Two files under the same `.claude/agents/` directory, subfolders included, with the same `name` load only one.
   See [placing.md › Project and user directories](placing.md).
 - Plugin agents ignore `permissionMode`, `mcpServers`, `initialPrompt` and `hooks`.
   See [frontmatter.md › Frontmatter fields](frontmatter.md) and [frontmatter.md › Plugin agents](frontmatter.md).
-- With nothing configured, a subagent Claude spawns from the main conversation runs in the background, and a background
-  subagent loses every built-in tool outside a fixed set, even one listed in `tools`, with no error unless the list
-  resolves to nothing; forks and resumed foreground subagents keep their tools.
-  See [tools.md › Available tools](tools.md) and
-  [running.md › Permissions, tools and results of background subagents](running.md).
+- With nothing configured, a subagent other than `web-fetch` that Claude spawns from the main conversation runs in the
+  background, and a background subagent loses most built-in tools outside a fixed set, even one listed in `tools`, with
+  no error unless the list resolves to nothing; forks and resumed foreground subagents keep their tools.
+  See [tools.md › Available tools](tools.md) and [running.md › Permissions, tools and results of background
+  subagents](running.md).
 - An `Agent(type)` list in `tools` restricts spawning only for an agent run as the main thread with `--agent`; in a
   subagent definition the types in parentheses are ignored.
   See [tools.md › Restricting which subagents can be spawned](tools.md).
@@ -36,12 +37,15 @@ what they can do and see, and how to turn them off or find out why one isn't wor
   auto mode, plan mode keeps it in plan mode unless it runs as an agent team teammate, and `bypassPermissions` takes
   effect only when the main conversation is in it.
   See [tools.md › Permission modes](tools.md).
-- A new `agents` directory, any agent file under an `--add-dir` directory, and sessions started with
-  `--disable-slash-commands` need a restart for a change to load.
+- An agent file under an `--add-dir` directory, and any agent file in a session started with
+  `--disable-slash-commands`, needs a restart for a change to load.
   See [placing.md › Live reload and restarts](placing.md).
-- Write `autoCompactWindow` as a plain integer: Claude Code reads `200k` as 200, outside the allowed range, and the
-  subagent compacts as if the field were absent.
+- Write `autoCompactWindow` as a plain integer of `100000` or more, such as `200000`; `claude --debug` logs
+  `invalid autoCompactWindow` for a value Claude Code ignored.
   See [context.md › Auto-compaction](context.md).
+- `memory` makes Claude Code add Read, Write and Edit to the subagent's tools, and they work outside the memory
+  directory too; to remove one, list it in `disallowedTools`.
+  See [context.md › Persistent memory](context.md).
 - Write `cacheTtl` inside the `experimental` map, not at the top level of the frontmatter.
   See [frontmatter.md › Frontmatter fields](frontmatter.md).
 

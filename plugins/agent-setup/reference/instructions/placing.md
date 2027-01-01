@@ -26,7 +26,7 @@ project, per-directory and local files, the managed `claudeMd` setting, and proj
   | Scope | Location | Purpose | Use case examples | Shared with |
   | - | - | - | - | - |
   | **Managed policy** | • macOS: `/Library/Application Support/ClaudeCode/CLAUDE.md`<br />• Linux and WSL: `/etc/claude-code/CLAUDE.md`<br />• Windows: `C:\Program Files\ClaudeCode\CLAUDE.md` | Organization-wide instructions managed by IT/DevOps | Company coding standards, security policies, compliance requirements | All users in organization |
-  | **User instructions** | `~/.claude/CLAUDE.md` | Personal preferences for all projects | Code styling preferences, personal tooling shortcuts | Only you (all projects) |
+  | **User instructions** | `~/.claude/CLAUDE.md`, or `CLAUDE.md` in the directory you set as [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/en/env-vars#variables) | Personal preferences for all projects | Code styling preferences, personal tooling shortcuts | Only you (all projects) |
   | **Project instructions** | `./CLAUDE.md` or `./.claude/CLAUDE.md`. See [AGENTS.md](https://code.claude.com/docs/en/memory#agents-md) for when `./AGENTS.md` loads instead of or alongside them | Team-shared instructions for the project | Project architecture, coding standards, common workflows | Team members via source control |
   | **Local instructions** | `./CLAUDE.local.md` | Personal project-specific preferences; add to `.gitignore` | Your sandbox URLs, preferred test data | Only you (current project) |
 
@@ -47,7 +47,7 @@ project, per-directory and local files, the managed `claudeMd` setting, and proj
   apply to anyone working on the project: build and test commands, coding standards, architectural decisions,
   naming conventions, and common workflows.
   [memory › Set up a project CLAUDE.md](https://code.claude.com/docs/en/memory#set-up-a-project-claude-md)
-- These instructions are shared with your team through version control, so focus on project-level standards rather
+- These instructions are shared through version control, so focus on project-level standards rather
   than personal preferences.
   [memory › Set up a project CLAUDE.md](https://code.claude.com/docs/en/memory#set-up-a-project-claude-md)
 
@@ -56,8 +56,7 @@ project, per-directory and local files, the managed `claudeMd` setting, and proj
 - For private per-project preferences that shouldn't be checked into version control, create a `CLAUDE.local.md`
   at the project root. It loads alongside `CLAUDE.md` and is treated the same way.
   [memory › Import additional files](https://code.claude.com/docs/en/memory#import-additional-files)
-- Add `CLAUDE.local.md` to your `.gitignore` so it isn't committed. With `CLAUDE_CODE_NEW_INIT=1` set, running
-  `/init` and choosing the personal option does this for you.
+- Add `CLAUDE.local.md` to your `.gitignore` so it isn't committed.
   [memory › Import additional files](https://code.claude.com/docs/en/memory#import-additional-files)
 
 ## Per-directory CLAUDE.md files
@@ -134,15 +133,16 @@ project, per-directory and local files, the managed `claudeMd` setting, and proj
   because it's instruction text for Claude rather than a command Claude Code runs. Claude Code still checks
   permissions for the tools Claude uses while following those instructions.
   [server-managed-settings › Security approval dialogs](https://code.claude.com/docs/en/server-managed-settings#security-approval-dialogs)
-- A mod a user installs can't change your managed `CLAUDE.md` and other managed instructions. The built-in guard that
-  protects them, the `sec-default@builtin` mod, loads when the machine has managed settings or a `managed-mcp.json`
+- The built-in guard, the `sec-default@builtin` mod, blocks a mod a user installs from rewriting your managed
+  `CLAUDE.md` and other managed instructions. It loads when the machine has managed settings or a `managed-mcp.json`
   file, or when the session runs on `/login` credentials for a Team or Enterprise plan. A user with an API key, or on
   Amazon Bedrock, Google Cloud's Agent Platform, or Microsoft Foundry, gets the guard only on a machine with managed
   settings or `managed-mcp.json`. A session that runs on a long-lived `CLAUDE_CODE_OAUTH_TOKEN` doesn't count as
   that login either, even when a Team or Enterprise login is stored on the machine. That is what users get with no
-  mod settings of your own: if managed `prependPlugins` is set, the guard loads only when that list names it.
+  mod settings of your own: when you set `prependPlugins` in managed settings, name `sec-default@builtin` in it to
+  keep the guard.
   [plugins/mods/admin › Know what happens by default](https://code.claude.com/docs/en/plugins/mods/admin#know-what-happens-by-default),
-  [plugins/mods/reference › Settings and environment variables](https://code.claude.com/docs/en/plugins/mods/reference#settings-and-environment-variables)
+  [plugins/mods/admin › Install your organization's mods and set the order](https://code.claude.com/docs/en/plugins/mods/admin#install-your-organizations-mods)
 
 ## Project rules
 
@@ -164,8 +164,11 @@ project, per-directory and local files, the managed `claudeMd` setting, and proj
 
 ## User-level rules
 
-- Personal rules in `~/.claude/rules/` apply to every project on the machine. Use them for preferences that aren't
-  project-specific. [memory › User-level rules](https://code.claude.com/docs/en/memory#user-level-rules)
+- Personal rules in `~/.claude/rules/` apply to every project on the machine. Use them for preferences you want in
+  every project. [memory › User-level rules](https://code.claude.com/docs/en/memory#user-level-rules)
+- If you set `CLAUDE_CONFIG_DIR`, keep user rules in the `$CLAUDE_CONFIG_DIR/rules/` folder instead. To keep using
+  your existing rules, make that folder a symlink to `~/.claude/rules`.
+  [memory › User-level rules](https://code.claude.com/docs/en/memory#user-level-rules)
 
   ```text
   ~/.claude/rules/
@@ -185,10 +188,8 @@ project, per-directory and local files, the managed `claudeMd` setting, and proj
   | `CLAUDE.md` | Project and global | ✓ | Instructions loaded every session | [Memory](https://code.claude.com/docs/en/memory) |
   | `rules/*.md` | Project and global | ✓ | Topic-scoped instructions, optionally path-gated | [Rules](https://code.claude.com/docs/en/memory#organize-rules-with-claude/rules/) |
 
-- On Windows, `~/.claude` resolves to `%USERPROFILE%\.claude`. If you set `CLAUDE_CONFIG_DIR`, every `~/.claude`
-  path on the `.claude` directory page, including the global `CLAUDE.md` and `rules/*.md`, lives under that
-  directory instead.
-  [claude-directory › Explore the .claude directory](https://code.claude.com/docs/en/claude-directory#explore-the-directory)
+- On Windows, `~/.claude` is `%USERPROFILE%\.claude`.
+  [claude-directory › Directory locations](https://code.claude.com/docs/en/claude-directory#directory-locations)
 
 ## Not stated by the documentation
 

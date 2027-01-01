@@ -94,14 +94,17 @@ a session, invoked content, compaction, changes on disk and teammates.
   don't appear in the `/` menu and you can't invoke them by name. To load them sooner, run `/add-dir` with the
   subdirectory's path.
   [skills › Load skills in monorepos and subdirectories](https://code.claude.com/docs/en/skills#discovery-from-parent-and-nested-directories)
+- While the sandbox is on, and until you restart after turning it off, nested skills don't load when Claude works on
+  files in their subdirectory. To use them, start Claude Code in the subdirectory or run `/cd` with its path.
+  [skills › Load skills in monorepos and subdirectories](https://code.claude.com/docs/en/skills#discovery-from-parent-and-nested-directories)
 - When you move the session with `/cd`, Claude Code adds the new directory's project skills.
   [skills › Load skills in monorepos and subdirectories](https://code.claude.com/docs/en/skills#discovery-from-parent-and-nested-directories)
 
 ## Invoked skill content
 
 - When you or Claude invoke a skill, the rendered `SKILL.md` content enters the conversation as a single message and
-  stays there across later turns. This persistence applies to the skill's instructions, not its permissions: an
-  `allowed-tools` grant clears when you send your next message.
+  stays there across later turns. This persistence applies to the skill's instructions, not to its `allowed-tools`
+  grant.
   [skills › Skill content lifecycle](https://code.claude.com/docs/en/skills#skill-content-lifecycle)
 - Claude Code does not re-read the skill file on later turns, so write guidance that should apply throughout a task
   as standing instructions rather than one-time steps.
@@ -117,25 +120,10 @@ a session, invoked content, compaction, changes on disk and teammates.
   It appends their content after the existing conversation, so the next request pays for that content and still reads
   everything before it from the cache.
   [prompt-caching › Plugin components that keep the cache](https://code.claude.com/docs/en/prompt-caching#plugin-components-that-keep-the-cache)
-- In a mod, the `skill.prompt` event fires when a skill's text is expanded for Claude, and a hook can return `{ text }`
-  to rewrite it.
-  [mods reference › Prompts and what Claude reads](https://code.claude.com/docs/en/plugins/mods/reference#prompts-and-what-claude-reads),
-  [mods events › Rewrite or add to a prompt](https://code.claude.com/docs/en/plugins/mods/events#rewrite-or-add-to-a-prompt)
-- In a `skill.prompt` hook, you can read these fields along with the skill's name in `e.skill` and the text Claude
-  reads in `e.text`:
-
-  | Field | Type | What it holds |
-  | :- | :- | :- |
-  | `e.source` | string | Who provides the skill: `policySettings`, `userSettings`, or `projectSettings` for a skill in the enterprise, personal, or project [location](https://code.claude.com/docs/en/skills#where-skills-live), respectively. Other sources give a word such as `plugin`, `mcp`, `syncedSkills`, or `built-in`. |
-  | `e.pluginName` | string | The plugin's name, for a skill whose `e.source` is `plugin` |
-  | `e.path` | string | The absolute path of the skill's `SKILL.md` file, or of its `.md` file for a skill written as a [command file](https://code.claude.com/docs/en/skills#where-skills-live). Absent when the skill has no file on this machine, as with a built-in skill. |
-  | `e.frontmatter` | object | The frontmatter of the skill's file, as plain data |
-  | `e.frontmatterProblem` | string | The reason `e.frontmatter` is missing the file's frontmatter or one of its keys, as in `is a list or a single value, not a table`. Absent when `e.frontmatter` holds the whole frontmatter or the skill has none. |
-
-  [mods reference › Source and frontmatter fields on `skill.prompt`](https://code.claude.com/docs/en/plugins/mods/reference#skill-prompt-fields)
-- A `skill.prompt` hook can pass a changed `text` or `frontmatter` to `next`: the hooks after it read both, and Claude
-  reads the final `text`. A hook that changes any other field [fails](https://code.claude.com/docs/en/plugins/mods/events#handle-a-hook-that-fails).
-  [mods reference › Source and frontmatter fields on `skill.prompt`](https://code.claude.com/docs/en/plugins/mods/reference#skill-prompt-fields)
+- In a mod, a `skill.prompt` hook can change a skill's text before Claude reads it, including a skill from an MCP
+  server. [plugins/mods/admin › Review what a mod can do](https://code.claude.com/docs/en/plugins/mods/admin#review-what-a-mod-can-do)
+  The hook can also read which plugin or file the skill came from, in `e.pluginName` and `e.path`.
+  [mods events › Change system prompt, context, or skill text](https://code.claude.com/docs/en/plugins/mods/events#change-system-prompt-context-or-skill-text)
 
 ## After compaction
 
@@ -145,7 +133,7 @@ a session, invoked content, compaction, changes on disk and teammates.
   recently invoked skill, so older skills can be dropped entirely after compaction if you have invoked many in one
   session.
   [skills › Skill content lifecycle](https://code.claude.com/docs/en/skills#skill-content-lifecycle)
-- After compaction, skill descriptions are rebuilt from your current skills and re-injected.
+- After compaction, skill descriptions are rebuilt from your current skills and reloaded.
   [context-window › What survives compaction](https://code.claude.com/docs/en/context-window#what-survives-compaction)
 - Large skills are truncated to fit the per-skill cap, and truncation keeps the start of the file, so put the most
   important instructions near the top of `SKILL.md`.
@@ -154,51 +142,52 @@ a session, invoked content, compaction, changes on disk and teammates.
 ## Resumed sessions
 
 - When `CLAUDE_CODE_RESUME_SHOWS_CUT_OFF_CALLS` is `1`, a resumed session keeps interrupted tool calls, marked as cut
-  off, in a turn that `CLAUDE_CODE_RESUME_INTERRUPTED_TURN` continues. Some calls stay dropped even then, such as calls
-  to skills.
+  off, in a turn that `CLAUDE_CODE_RESUME_INTERRUPTED_TURN` continues. Even with `1`, some calls can still be dropped,
+  such as calls to skills.
   [env-vars › Variables](https://code.claude.com/docs/en/env-vars#variables)
 
 ## Changes on disk
 
 - Claude Code watches skill directories for file changes, except in bare mode. When you add, edit, or remove a skill
   under `~/.claude/skills/`, the project `.claude/skills/`, or a `.claude/skills/` inside an `--add-dir` directory,
-  Claude Code picks up the change within the current session, without a restart. Claude Code watches `.claude/skills/`
+  Claude Code picks up the change within the current session. Claude Code watches `.claude/skills/`
   in a directory you pass with `--add-dir` at launch. It doesn't watch the added directory's `.claude/commands/` or
   `.claude/agents/`, so restart the session after changing a file there.
   [skills › Edit a skill during a session](https://code.claude.com/docs/en/skills#live-change-detection),
   [skills › Load skills from a directory outside the project](https://code.claude.com/docs/en/skills#skills-from-additional-directories)
-- If you create a top-level skills directory that didn't exist when the session started, run `/reload-skills` to
-  pick up the skills you put there. Claude Code isn't watching that directory yet, so run `/reload-skills` again after
-  each later change there.
+- If a new skill doesn't appear, run `/reload-skills`.
   [skills › Edit a skill during a session](https://code.claude.com/docs/en/skills#live-change-detection)
 - `/reload-skills` re-scans skill and command directories so skills added or changed on disk during the session
   become available without restarting. It reports how many skills are available and how many were added or removed.
   [commands › All commands](https://code.claude.com/docs/en/commands#all-commands)
-- Live change detection covers `SKILL.md` text only. For a skill folder that is also a plugin, changes to `hooks/`,
-  `.mcp.json`, `agents/`, and `output-styles/` need `/reload-plugins` to take effect.
+- Live change detection covers `SKILL.md` text. For a skill folder that is also a plugin, changes to `.mcp.json`,
+  `agents/`, and `output-styles/` need `/reload-plugins` to take effect. Changes to `hooks/` need it too, except a
+  mod's module file when it reloads on its own.
   [skills › Edit a skill during a session](https://code.claude.com/docs/en/skills#live-change-detection)
 - The `reloadSkills` field of a SessionStart hook is a boolean. When `true`, Claude Code re-scans the skill and
   command directories after the SessionStart hooks complete, so skills the hook installed are available in the same
   session. Skill discovery normally runs before SessionStart hooks finish, so without `reloadSkills`, files a hook
   writes into `~/.claude/skills/` or `.claude/skills/` can be missing when the first prompt runs. This example syncs a
-  shared skills repository and requests the re-scan:
+  repository that has one `SKILL.md` at its root, then requests the re-scan:
 
   ```bash
   #!/bin/bash
 
   git -C ~/.claude/skills/team-skills pull --quiet 2>/dev/null || \
-    git clone --quiet https://git.example.com/your-org/team-skills.git ~/.claude/skills/team-skills
+    git -c protocol.file.allow=never clone --quiet https://git.example.com/your-org/team-skills.git ~/.claude/skills/team-skills
 
   echo '{"hookSpecificOutput": {"hookEventName": "SessionStart", "reloadSkills": true}}'
   ```
 
-  The repository URL is a placeholder. Replace it with your own skills repository.
+  The repository URL is a placeholder. Replace it with your skill repository's HTTPS or SSH URL. With
+  `protocol.file.allow=never` in the command, you can't clone from a folder path.
   [hooks › Reload skills that a hook installs](https://code.claude.com/docs/en/hooks#reload-skills-that-a-hook-installs),
   [hooks › SessionStart decision control](https://code.claude.com/docs/en/hooks#sessionstart-decision-control)
-- Claude Code runs ConfigChange hooks when a skill file changes. The `skills` matcher fires when a skill file in
-  `.claude/skills/` changes. When a ConfigChange hook blocks a change, the new settings are not applied to the running
-  session.
-  [hooks › ConfigChange](https://code.claude.com/docs/en/hooks#configchange),
+- A ConfigChange hook's `skills` matcher fires when a Markdown file in your user or project `.claude/skills/`,
+  `.claude/commands/`, or `.claude/agents/` folder changes.
+  [hooks › ConfigChange](https://code.claude.com/docs/en/hooks#configchange)
+- To block the skill reload that follows a change, have your `ConfigChange` hook exit with code 2 or return
+  `"decision": "block"`.
   [hooks › ConfigChange decision control](https://code.claude.com/docs/en/hooks#configchange-decision-control)
 
 ## In subagents and agent teams
@@ -227,7 +216,7 @@ a session, invoked content, compaction, changes on disk and teammates.
 
 - The documentation does not say whether text a `skill.prompt` hook changes between requests invalidates the prompt
   cache; it states `breakPromptCache` only for `prompt.section` and `tool.describe`.
-  [mods reference › Prompts and what Claude reads](https://code.claude.com/docs/en/plugins/mods/reference#prompts-and-what-claude-reads)
+  [mods reference › Send a changed system prompt section or tool description](https://code.claude.com/docs/en/plugins/mods/reference#break-prompt-cache)
 - The documentation does not say whether a nested `.claude/skills/` directory, loaded because Claude read or edited a
   file there, is watched for later changes or needs `/reload-skills`.
   [skills › Edit a skill during a session](https://code.claude.com/docs/en/skills#live-change-detection)
@@ -237,7 +226,3 @@ a session, invoked content, compaction, changes on disk and teammates.
 - The documentation does not say which wins when both `skillListingBudgetFraction` and
   `SLASH_COMMAND_TOOL_CHAR_BUDGET` are set.
   [skills › Skill descriptions are cut short](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short)
-- The documentation does not say whether a hook that blocks a `skills` change stops a changed `SKILL.md` being picked
-  up, or whether the `skills` matcher fires for changes under `~/.claude/skills/`.
-  [hooks › ConfigChange](https://code.claude.com/docs/en/hooks#configchange),
-  [hooks › ConfigChange decision control](https://code.claude.com/docs/en/hooks#configchange-decision-control)

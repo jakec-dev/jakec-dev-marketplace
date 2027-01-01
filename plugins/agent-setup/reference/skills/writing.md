@@ -91,9 +91,6 @@ scripts and `ultrathink`.
   - For usage examples, see [examples.md](examples.md)
   ```
 
-- In the documentation's comparison of CLAUDE.md and a skill, both can include files with `@path` imports.
-  [features-overview › Compare similar features](https://code.claude.com/docs/en/features-overview#compare-similar-features)
-
 ## String substitutions
 
 - Skills support string substitution for dynamic values in the skill content:
@@ -108,7 +105,7 @@ scripts and `ultrathink`.
 | `${CLAUDE_SESSION_ID}` | The current session ID. Useful for logging, creating session-specific files, or correlating skill output with sessions. |
 | `${CLAUDE_EFFORT}` | The current effort level: `low`, `medium`, `high`, `xhigh`, or `max`. Use this to adapt skill instructions to the active effort setting. |
 | `${CLAUDE_SKILL_DIR}` | The directory containing the skill's `SKILL.md` file. For plugin skills, this is the skill's subdirectory within the plugin, not the plugin root. Use this in bash injection commands to reference scripts or files bundled with the skill, regardless of the current working directory. |
-| `${CLAUDE_PROJECT_DIR}` | The project root directory. This is the same path [hooks](https://code.claude.com/docs/en/hooks#reference-scripts-by-path) and MCP servers receive as `CLAUDE_PROJECT_DIR`. Use this to reference project-local scripts or files, such as `${CLAUDE_PROJECT_DIR}/.claude/hooks/helper.sh`, independent of where the skill is installed. |
+| `${CLAUDE_PROJECT_DIR}` | Usually the directory the session started in. Use this to reference project-local scripts or files, such as `${CLAUDE_PROJECT_DIR}/.claude/hooks/helper.sh`, independent of where the skill is installed. |
 | `${CLAUDE_PLUGIN_ROOT}` | The plugin's installation directory. Substituted only in plugin skills. Use this to reference scripts or files bundled anywhere in the plugin, including resources shared between the plugin's skills. See [plugin environment variables](https://code.claude.com/docs/en/plugins/manifest-reference#environment-variables). |
 | `${CLAUDE_PLUGIN_DATA}` | The plugin's [persistent data directory](https://code.claude.com/docs/en/plugins/components#path-variables-and-persistent-data), which survives plugin updates. Substituted only in plugin skills. Use this to reference installed dependencies, generated files, or caches that must outlive an update. |
 
@@ -192,31 +189,6 @@ scripts and `ultrathink`.
 
 ## Bundled scripts
 
-- Skills can bundle and run scripts in any language, giving Claude capabilities beyond what's possible in a single
-  prompt. One pattern is generating visual output: interactive HTML files that open in your browser for exploring
-  data, debugging, or creating reports. The pattern works for any visual output: dependency graphs, test coverage
-  reports, API documentation, or database schema visualizations. The bundled script does the work while Claude
-  handles orchestration.
-  [skills › Generate visual output](https://code.claude.com/docs/en/skills#generate-visual-output)
-- In the documentation's pattern, `SKILL.md` holds a description that tells Claude when to activate the skill and
-  instructions that tell Claude to run the script. The script path uses `${CLAUDE_SKILL_DIR}` so it resolves
-  whether the skill is installed at the personal, project, or plugin level:
-  [skills › Generate visual output](https://code.claude.com/docs/en/skills#generate-visual-output)
-
-  ````yaml
-  ---
-  name: codebase-visualizer
-  description: Generate an interactive collapsible tree visualization of your codebase. Use when exploring a new repo, understanding project structure, or identifying large files.
-  allowed-tools: Bash(python3 *)
-  ---
-
-  Run the visualization script from your project root:
-
-  ```bash
-  python3 ${CLAUDE_SKILL_DIR}/scripts/visualize.py .
-  ```
-  ````
-
 - Using the same variable in the body and in an `allowed-tools` Bash rule lets a skill run a bundled script without
   a permission prompt. Installed at `~/.claude/skills/render-chart/`, both occurrences of `${CLAUDE_SKILL_DIR}`
   below expand to that directory, so the rule matches the exact command the body tells Claude to run:
@@ -226,10 +198,10 @@ scripts and `ultrathink`.
   ---
   name: render-chart
   description: Render a chart from a CSV file
-  allowed-tools: Bash(${CLAUDE_SKILL_DIR}/scripts/render.sh *)
+  allowed-tools: Bash("${CLAUDE_SKILL_DIR}/scripts/render.sh" *)
   ---
 
-  Run `${CLAUDE_SKILL_DIR}/scripts/render.sh <csv-file>` to render the chart.
+  Run `"${CLAUDE_SKILL_DIR}/scripts/render.sh" <csv-file>` to render the chart.
   ```
 
 ## Plugin skills
@@ -255,9 +227,16 @@ scripts and `ultrathink`.
 
 ## Deeper reasoning
 
-- To request deeper reasoning when a skill runs, include `ultrathink` anywhere in the skill content. See
-  [Use ultrathink for one-off deep reasoning](https://code.claude.com/docs/en/model-config#use-ultrathink-for-one-off-deep-reasoning).
+- To request deeper reasoning when a skill runs, include `ultrathink` anywhere in the skill content.
   [skills › Inject dynamic context](https://code.claude.com/docs/en/skills#inject-dynamic-context)
+- To raise a turn to `xhigh` effort as well, you type the word in the terminal prompt, VS Code's chat box, or a local
+  session in the desktop app's Code tab. Whether that can raise the turn depends on the model, provider and effort
+  settings.
+  [model-config › Use ultrathink for one-off deep reasoning](https://code.claude.com/docs/en/model-config#use-ultrathink-for-one-off-deep-reasoning)
+- To turn the keyword off, including its in-context instruction, set `CLAUDE_CODE_DISABLE_ULTRATHINK` to `1` in your
+  shell or in a settings file.
+  [model-config › Use ultrathink for one-off deep reasoning](https://code.claude.com/docs/en/model-config#use-ultrathink-for-one-off-deep-reasoning),
+  [env-vars › Variables](https://code.claude.com/docs/en/env-vars#variables)
 
 ## Clarifying questions in auto mode
 
@@ -276,10 +255,11 @@ scripts and `ultrathink`.
 - Whether `${CLAUDE_SKILL_DIR}` is present in the environment of commands Claude runs through the Bash tool: the
   plugin page's statement covers the plugin variables.
   [plugins/manifest-reference › Where each variable resolves](https://code.claude.com/docs/en/plugins/manifest-reference#where-each-variable-resolves)
-- When an `@path` in `SKILL.md` expands and how: the documentation says only that a skill can include files with
-  `@path` imports, and the substitutions section names `${CLAUDE_*}` variables and argument placeholders, not `@`
-  references.
+- How an `@` file reference in `SKILL.md` expands, and from which directory a relative path resolves: the
+  documentation names `@` file references only as a local-skill feature that MCP skills lack.
   [skills › Available string substitutions](https://code.claude.com/docs/en/skills#available-string-substitutions)
+- Whether `ultrathink` in skill content raises the turn to `xhigh`: the places listed for that are ones you type in.
+  [model-config › Use ultrathink for one-off deep reasoning](https://code.claude.com/docs/en/model-config#use-ultrathink-for-one-off-deep-reasoning)
 - What placeholder replaces a sensitive `${user_config.KEY}` value in skill content.
   [plugins/manifest-reference › Reference a saved value](https://code.claude.com/docs/en/plugins/manifest-reference#reference-a-saved-value)
 - How a skill "explicitly relies on" clarifying questions so that auto mode still asks them.

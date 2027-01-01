@@ -10,8 +10,7 @@ and `/init` parts of "What the codebase already says", for CLAUDE.md files. It a
 
 ## Add a tool when a trigger appears
 
-- The documentation advises against configuring everything up front: "Each feature has a recognizable trigger, and
-  most teams add them in roughly this order":
+- "Each feature has a recognizable trigger, and most teams add them in roughly this order":
 
   | Trigger | Add |
   | :- | :- |
@@ -26,7 +25,7 @@ and `/init` parts of "What the codebase already says", for CLAUDE.md files. It a
   | A second repository needs the same setup | Package it as a plugin |
 
   [features-overview › Build your setup over time](https://code.claude.com/docs/en/features-overview#build-your-setup-over-time)
-- Check: each proposed tool names the trigger it answers, and the evidence that the trigger happened.
+- Check: does each proposed tool name the trigger it answers, and the evidence that the trigger happened?
 
 ## Signs that something belongs in CLAUDE.md
 
@@ -68,7 +67,8 @@ and `/init` parts of "What the codebase already says", for CLAUDE.md files. It a
   [best-practices › Keep CLAUDE.md short](https://code.claude.com/docs/en/best-practices#keep-claude-md-short)
 - Evidence: eval case linted-conventions-rule
 - Evidence: eval case new-repo-convention
-- Check: is each proposed entry something Claude couldn't find by reading the code, or wouldn't go and look for?
+- Check: is each proposed entry something Claude couldn't find by reading the code, wouldn't go and look for, or would
+  otherwise spend time rediscovering every session?
 
 ## Update what exists before adding
 
@@ -76,7 +76,7 @@ and `/init` parts of "What the codebase already says", for CLAUDE.md files. It a
   comment is a CLAUDE.md edit, not a one-off correction in chat. A workflow you keep tweaking by hand is a skill
   that needs another revision."
   [features-overview › Build your setup over time](https://code.claude.com/docs/en/features-overview#build-your-setup-over-time)
-- Check: before proposing a new tool, look for an existing one that the trigger points to.
+- Check: was each new tool proposed only after a look for an existing one that the trigger points to?
 
 ## A skill closes a gap seen without it
 

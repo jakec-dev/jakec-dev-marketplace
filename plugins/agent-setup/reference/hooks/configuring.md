@@ -73,9 +73,12 @@ PowerShell, timeouts, async hooks, the environment hook processes get and securi
 - In the `PreToolUse` example, exit code 0 with no output means the hook has no decision to report, so the tool call
   continues through the normal permission flow. The hook can deny the call, but staying silent doesn't approve it.
   [hooks › How a hook resolves](https://code.claude.com/docs/en/hooks#how-a-hook-resolves)
-- On macOS and Linux, make a hook script executable with `chmod +x .claude/hooks/block-rm.sh` so Claude Code can run
-  it. A Bash script that parses the JSON input with `jq` needs `jq` installed and on
-  your `PATH`.
+- On macOS and Linux, make a hook script executable with `chmod +x .claude/hooks/block-rm.sh`, from a shell in the
+  project directory, so Claude Code can run it. A Bash script that parses the JSON input with `jq` needs `jq` installed
+  and on your `PATH`.
+  [hooks › How a hook resolves](https://code.claude.com/docs/en/hooks#how-a-hook-resolves)
+- The documentation's example guard scripts deny the tool call when they can't read their input. The Bash one turns a
+  missing command into an empty string, so the script makes no decision.
   [hooks › How a hook resolves](https://code.claude.com/docs/en/hooks#how-a-hook-resolves)
 - This `PreToolUse` hook's `matcher` narrows to Bash tool calls and
   [Monitor commands](https://code.claude.com/docs/en/hooks#match-monitor-commands), and the `if` condition narrows
@@ -141,11 +144,17 @@ PowerShell, timeouts, async hooks, the environment hook processes get and securi
 - The `matcher` field filters when hooks fire, and how it is evaluated depends on the characters it contains.
   [hooks › Matcher patterns](https://code.claude.com/docs/en/hooks#matcher-patterns)
 
-  | Matcher value | Evaluated as | Example |
-  | :- | :- | :- |
-  | `"*"`, `""`, or omitted | Match all | fires on every occurrence of the event |
-  | Only letters, digits, `_`, `-`, spaces, `,`, and `\|` | Exact string, or list of exact strings separated by `\|` or `,` with optional surrounding whitespace | `Bash` matches the Bash tool, and on `PreToolUse` and `PermissionRequest` also [Monitor commands](https://code.claude.com/docs/en/hooks#match-monitor-commands); `Edit\|Write` and `Edit, Write` each match either tool exactly; `code-reviewer` matches only that agent type |
-  | Contains any other character | JavaScript regular expression, unanchored | `^Notebook` matches any tool whose name starts with `Notebook`; `mcp__memory__.*` matches every tool from the `memory` server |
+  | Matcher value | Evaluated as |
+  | :- | :- |
+  | `"*"`, `""`, or omitted | Match all, so the hook fires on every occurrence of the event |
+  | Only letters, digits, `_`, `-`, spaces, `,`, and `\|` | Exact string, or list of exact strings separated by `\|` or `,` with optional surrounding whitespace |
+  | Contains any other character | JavaScript regular expression, unanchored |
+
+  - Exact: `Bash` matches the Bash tool, and on `PreToolUse` and `PermissionRequest` also
+    [Monitor commands](https://code.claude.com/docs/en/hooks#match-monitor-commands); `Edit|Write` and `Edit, Write`
+    each match either tool exactly; `code-reviewer` matches only that agent type.
+  - Regular expression: `^Notebook` matches any tool whose name starts with `Notebook`; `mcp__memory__.*` matches every
+    tool from the `memory` server.
 
 - A matcher on the regular-expression path is tested with JavaScript's `RegExp.prototype.test`, which succeeds on a
   match anywhere in the value. `Edit.*` matches both `Edit` and `NotebookEdit`; wrap the pattern in `^` and `$`, as in
@@ -176,9 +185,11 @@ PowerShell, timeouts, async hooks, the environment hook processes get and securi
   | `CwdChanged` | no matcher support | always fires on every occurrence |
   | `DirectoryAdded` | how the directory was added | `slash_command`, `register_repo_root` |
   | `FileChanged` | literal filenames to watch (see [FileChanged](https://code.claude.com/docs/en/hooks#filechanged)) | `.envrc\|.env` |
-  | `StopFailure` | error type | `rate_limit`, `overloaded`, `authentication_failed`, `oauth_org_not_allowed`, `account_on_hold`, `billing_error`, `invalid_request`, `model_not_found`, `server_error`, `max_output_tokens`, `cloud_credential_error`, `unknown` |
+  | `StopFailure` | error type | `rate_limit`, `authentication_failed`, `oauth_org_not_allowed`, `account_on_hold`, `billing_error`, `invalid_request`, `model_not_found`, `server_error`, `max_output_tokens`, `cloud_credential_error`, `unknown` |
+  | `Interrupt` | interrupt source | `user`, `session`, `system` |
   | `InstructionsLoaded` | load reason | `session_start`, `nested_traversal`, `path_glob_match`, `include`, `compact` |
   | `UserPromptExpansion` | command name | your skill or command names |
+  | `PreSkillShellCommand` | tool that runs the command | `Bash`, `PowerShell` |
   | `Elicitation` | MCP server name | your configured MCP server names |
   | `ElicitationResult` | MCP server name | same values as `Elicitation` |
   | `UserPromptSubmit`, `PostToolBatch`, `Stop`, `TeammateIdle`, `TaskCreated`, `TaskCompleted`, `WorktreeCreate`, `WorktreeRemove`, `MessageDisplay` | no matcher support | always fires on every occurrence |
@@ -217,8 +228,8 @@ PowerShell, timeouts, async hooks, the environment hook processes get and securi
 
 ## Matching MCP tools
 
-- MCP server tools appear as regular tools in the tool events (`PreToolUse`, `PostToolUse`, `PostToolUseFailure`,
-  `PermissionRequest`, `PermissionDenied`), so you match them the same way as any other tool name. They are named
+- MCP server tools appear as regular tools in tool events such as `PreToolUse`, so you match them the same way as any
+  other tool name. They are named
   `mcp__<server>__<tool>`, such as `mcp__memory__create_entities`, `mcp__filesystem__read_file` or
   `mcp__github__search_repositories`. [hooks › Match MCP tools](https://code.claude.com/docs/en/hooks#match-mcp-tools)
 - To match every tool from a server, append `.*` to the server prefix. The `.*` is required: a matcher like
@@ -260,19 +271,28 @@ PowerShell, timeouts, async hooks, the environment hook processes get and securi
 
 ## Filtering with `if`
 
-- The `if` field filters hooks by tool name and arguments together, so the hook process only spawns when the tool call
-  matches. It goes beyond `matcher`, which filters at the group level by tool name
-  only. `"Bash(git *)"` runs when any subcommand of the Bash input matches `git *`, and `"Edit(*.ts)"` runs only for
-  TypeScript files.
+- The `if` field uses [permission rule syntax](https://code.claude.com/docs/en/permissions#permission-rule-syntax) to
+  filter hooks by tool name and arguments together. `"Bash(git *)"` runs when any subcommand of the Bash input matches
+  `git *`, and `"Edit(*.ts)"` runs only for TypeScript files. When the check fails, the script never runs, which avoids
+  the process spawn.
+  [hooks › Matcher patterns](https://code.claude.com/docs/en/hooks#matcher-patterns),
+  [hooks › How a hook resolves](https://code.claude.com/docs/en/hooks#how-a-hook-resolves)
+  and
   [hooks-guide › Filter by tool name and arguments with the `if` field](https://code.claude.com/docs/en/hooks-guide#filter-by-tool-name-and-arguments-with-the-if-field)
-  and [hooks › Matcher patterns](https://code.claude.com/docs/en/hooks#matcher-patterns)
+- A pattern in parentheses works after these tool names. For other tools, use the tool's full name alone and check the
+  input in your script.
+  [hooks-guide › Filter by tool name and arguments with the `if` field](https://code.claude.com/docs/en/hooks-guide#filter-by-tool-name-and-arguments-with-the-if-field)
+  - `Bash`, `PowerShell`, `Monitor`: matches the command
+  - `Read`, `Edit`, `Write`, `NotebookEdit`: matches the file path. To cover `Edit` and `Write`, use two handlers:
+    `"Edit(*.ts)"` and `"Write(*.ts)"`
+  - `Grep`, `Glob`: matches the call's `pattern` argument
 - The `if` field holds exactly one permission rule. There is no `&&`, `||` or list syntax for combining rules; to
   apply multiple conditions, or to match multiple tool names, define a separate hook handler for each, each with its
   own `if` value, or match at the `matcher` level where pipe alternation is supported.
   [hooks › Common fields](https://code.claude.com/docs/en/hooks#common-fields)
   and
   [hooks-guide › Filter by tool name and arguments with the `if` field](https://code.claude.com/docs/en/hooks-guide#filter-by-tool-name-and-arguments-with-the-if-field)
-- In an `if` condition for a file tool, a single-segment directory pattern like `"Edit(src/**)"` matches only the
+- In an `if` condition for a file tool, a `dir/**` pattern such as `"Edit(src/**)"` matches only the
   `src` directory in the working directory and the files under it. To match a directory named `src` at any depth,
   write `"Edit(**/src/**)"`. [hooks › Common fields](https://code.claude.com/docs/en/hooks#common-fields)
 - For Bash patterns, whether your hook command runs depends on the shape of the pattern and the Bash command Claude is
@@ -287,11 +307,9 @@ PowerShell, timeouts, async hooks, the environment hook processes get and securi
   | `Bash(rm *)` | `echo $(date)` | no | no subcommand matches `rm *` |
   | `Bash(git push *)` | `echo $(date)` | yes | patterns that specify more than the command name run the hook anyway on `$()`, backticks, or `$VAR` |
 
-- When Claude Code can't determine which commands the Bash input runs, it runs your hook regardless of the pattern.
-  Because the `if` filter is best-effort, use the permission system rather than a hook to enforce a hard allow or
+- When Claude Code can't split the Bash input into subcommands, it runs your hook without applying the pattern.
+  Because the `if` filter is best-effort, use the permission system rather than a hook to enforce an allow or
   deny. [hooks › How `if` patterns match Bash commands](https://code.claude.com/docs/en/hooks#bash-if-matching)
-- An `if` rule has the format `ToolName(specifier)`.
-  [tools-reference › Configure tools with permission rules and hooks](https://code.claude.com/docs/en/tools-reference#configure-tools-with-permission-rules-and-hooks)
 
 ## Handler types and common fields
 
@@ -301,8 +319,7 @@ PowerShell, timeouts, async hooks, the environment hook processes get and securi
   - `type: "command"`: runs a shell command. Your script receives the event's JSON input on stdin and communicates
     results back through exit codes and stdout.
   - `type: "http"`: sends the event's JSON input as an HTTP POST request to a URL.
-  - `type: "mcp_tool"`: calls a tool on a configured MCP server. The tool's text output is treated like
-    command-hook stdout.
+  - `type: "mcp_tool"`: calls a tool on a configured MCP server.
   - `type: "prompt"`: sends a prompt to a Claude model for single-turn evaluation. The model returns its decision as
     JSON.
   - `type: "agent"`: spawns a subagent that can use tools like Read, Grep and Glob to verify conditions before
@@ -322,9 +339,16 @@ PowerShell, timeouts, async hooks, the environment hook processes get and securi
   | Field | Required | Description |
   | :- | :- | :- |
   | `type` | yes | `"command"`, `"http"`, `"mcp_tool"`, `"prompt"`, or `"agent"` |
-  | `if` | no | [Permission rule syntax](https://code.claude.com/docs/en/permissions#permission-rule-syntax) to filter when this hook runs, such as `"Bash(git *)"` or `"Edit(*.ts)"`. The hook command only runs if the tool call matches the pattern. See the Bash matching table for how Bash patterns evaluate against subcommands, `$()`, and backticks. Only evaluated on tool events: `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `PermissionRequest`, and `PermissionDenied`. On other events, a hook with `if` set never runs |
-  | `timeout` | no | Seconds before canceling. Claude Code doesn't enforce it on a command hook you run with [`async: true`](https://code.claude.com/docs/en/hooks#run-hooks-in-the-background). Defaults: 600 for `command`, `http`, and `mcp_tool`; 30 for `prompt`; 60 for `agent`. Claude Code lowers the `command`, `http`, and `mcp_tool` default to 30 on [`UserPromptSubmit`](https://code.claude.com/docs/en/hooks#userpromptsubmit), [`PreModelSwitch`](https://code.claude.com/docs/en/hooks#premodelswitch), and [`PostModelSwitch`](https://code.claude.com/docs/en/hooks#postmodelswitch), and to 10 on [`MessageDisplay`](https://code.claude.com/docs/en/hooks#messagedisplay). [`SessionEnd`](https://code.claude.com/docs/en/hooks#sessionend) hooks share a 1.5-second budget; if your settings set a longer per-hook `timeout`, Claude Code raises the budget to match, up to 60 seconds |
+  | `if` | no | [Permission rule syntax](https://code.claude.com/docs/en/permissions#permission-rule-syntax) to filter when this hook runs, such as `"Bash(git *)"` or `"Edit(*.ts)"`. See [which tools accept a pattern](https://code.claude.com/docs/en/hooks-guide#filter-by-tool-name-and-arguments-with-the-if-field). See the [Bash matching table](https://code.claude.com/docs/en/hooks#bash-if-matching) for how Bash patterns evaluate against subcommands, `$()`, and backticks. Only evaluated on `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `PermissionRequest`, `PermissionDenied`, and `PreSkillShellCommand`. On other events, a hook with `if` set doesn't run |
+  | `timeout` | no | Seconds before canceling. See [Timeouts](https://code.claude.com/docs/en/hooks#timeouts) for the defaults and for async hooks |
   | `statusMessage` | no | Custom spinner message displayed while the hook runs |
+
+- The default `timeout` is 600 seconds for command, HTTP and MCP tool hooks, 30 seconds for prompt hooks and 60 seconds
+  for agent hooks. [hooks › Timeouts](https://code.claude.com/docs/en/hooks#timeouts)
+- `UserPromptSubmit`, `Interrupt`, `PreModelSwitch` and `PostModelSwitch` default to 30 seconds, `MessageDisplay` to 10
+  seconds, and `SessionEnd` hooks share a 1.5-second budget, which a longer per-hook `timeout` in your settings files
+  raises, up to 60 seconds. [hooks › Timeouts](https://code.claude.com/docs/en/hooks#timeouts),
+  [hooks-guide › Limitations](https://code.claude.com/docs/en/hooks-guide#limitations)
 
 ## Command hooks: exec form and shell form
 
@@ -335,10 +359,10 @@ PowerShell, timeouts, async hooks, the environment hook processes get and securi
   | :- | :- | :- |
   | `command` | yes | Shell command to execute. With `args`, the executable to spawn directly. See [Exec form and shell form](https://code.claude.com/docs/en/hooks#exec-form-and-shell-form) |
   | `args` | no | Argument list. When present, `command` is resolved as an executable and spawned directly with `args` as the argument vector, with no shell involved. See [Exec form and shell form](https://code.claude.com/docs/en/hooks#exec-form-and-shell-form) |
-  | `async` | no | If `true`, runs in the background without blocking. See [Run hooks in the background](https://code.claude.com/docs/en/hooks#run-hooks-in-the-background) |
-  | `asyncRewake` | no | If `true`, runs in the background and wakes Claude on exit code 2. The hook's stderr, or stdout if stderr is empty, is shown to Claude as a [system reminder](https://code.claude.com/docs/en/glossary#system-reminder) so it can react to a long-running background failure |
+  | `async` | no | If `true`, runs in the background without blocking. Ignored on [`Interrupt`](https://code.claude.com/docs/en/hooks#interrupt). See [Run hooks in the background](https://code.claude.com/docs/en/hooks#run-hooks-in-the-background) |
+  | `asyncRewake` | no | If `true`, runs in the background and wakes Claude on exit code 2. The hook's stderr, or stdout if stderr is empty, is shown to Claude as a [system reminder](https://code.claude.com/docs/en/glossary#system-reminder) so it can react to a long-running background failure. Ignored on `Interrupt` |
   | `onFailure` | no | Whether the action that triggered the hook goes ahead when the hook fails: `"continue"` or `"block"`. See [Block the action when a hook fails](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails) for `"block"` and for leaving the field unset |
-  | `shell` | no | Shell to use for this hook. Accepts `"bash"` or `"powershell"`. Defaults to `"bash"`, or to `"powershell"` on Windows when Git Bash isn't installed. Setting `"powershell"` runs the command via PowerShell on Windows. Does not require `CLAUDE_CODE_USE_POWERSHELL_TOOL` since hooks spawn PowerShell directly. Ignored when `args` is set |
+  | `shell` | no | Shell to use for this hook. The value `"bash"` runs the command in Git Bash on Windows and in `sh` on macOS and Linux, and `"powershell"` runs it in PowerShell. Defaults to `"bash"`, or to `"powershell"` on Windows when Git Bash isn't installed. Does not require `CLAUDE_CODE_USE_POWERSHELL_TOOL` since hooks spawn PowerShell directly. Ignored when `args` is set |
 
 - A command hook runs as exec form when `args` is set, and shell form when `args` is omitted. Set `args` whenever the
   hook references a path placeholder; omit it when you need shell features like pipes or `&&`, or when neither
@@ -346,9 +370,7 @@ PowerShell, timeouts, async hooks, the environment hook processes get and securi
   [hooks › Exec form and shell form](https://code.claude.com/docs/en/hooks#exec-form-and-shell-form)
 - Exec form: Claude Code resolves `command` as an executable on `PATH` and spawns it directly with `args` as the
   argument vector. There is no shell, so each `args` element is one argument exactly as written, and path placeholders
-  like `${CLAUDE_PLUGIN_ROOT}` are substituted into `command` and into each `args` element as plain strings. Special
-  characters such as apostrophes, `$` and backticks pass through verbatim. No shell tokenization happens on any
-  platform. [hooks › Exec form and shell form](https://code.claude.com/docs/en/hooks#exec-form-and-shell-form)
+  like `${CLAUDE_PLUGIN_ROOT}` are substituted into `command` and into each `args` element as plain strings. [hooks › Exec form and shell form](https://code.claude.com/docs/en/hooks#exec-form-and-shell-form)
 - Shell form: the `command` string is passed to a shell: `sh -c` on macOS and Linux, Git Bash on Windows, or
   PowerShell when Git Bash isn't installed. Set the `shell` field to choose explicitly. The shell tokenizes the
   string, expands variables, and interprets pipes, `&&`, redirects and globs.
@@ -375,10 +397,10 @@ PowerShell, timeouts, async hooks, the environment hook processes get and securi
   { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}\"/scripts/format.js --fix" }
   ```
 
-- Both forms support the same path placeholders, and both export them as the environment variables
-  `CLAUDE_PROJECT_DIR`, `CLAUDE_PLUGIN_ROOT` and `CLAUDE_PLUGIN_DATA` on the spawned process, so a script can read
-  `process.env.CLAUDE_PLUGIN_ROOT` regardless of how it was launched. Every plugin hook process also receives
-  `CLAUDE_PLUGIN_OPTION_<KEY>` for each user configuration value.
+- Exec form and shell form support the same path placeholders. In either form, a script can read the
+  `CLAUDE_PROJECT_DIR` environment variable, and a plugin's hook scripts can also read `CLAUDE_PLUGIN_ROOT` and
+  `CLAUDE_PLUGIN_DATA`. Every plugin hook process also receives `CLAUDE_PLUGIN_OPTION_<KEY>` for each user
+  configuration value.
   [hooks › Exec form and shell form](https://code.claude.com/docs/en/hooks#exec-form-and-shell-form),
   [plugins/components › Environment, quoting, and matching MCP tools](https://code.claude.com/docs/en/plugins/components#environment-quoting-and-matching-mcp-tools)
   and [plugins/components › Reference plugin paths and store data](https://code.claude.com/docs/en/plugins/components#path-variables-and-persistent-data)
@@ -482,33 +504,33 @@ PowerShell, timeouts, async hooks, the environment hook processes get and securi
   the same JSON that a command hook would receive on stdin, sent as the POST request body with
   `Content-Type: application/json`, and returns results through the response body using the same JSON output format as
   command hooks. Error handling differs from command hooks. They suit a web server, cloud function or external service
-  handling hook logic, such as a shared audit service that logs tool use events across a team.
+  handling hook logic, such as a team's shared audit service.
   [hooks-guide › HTTP hooks](https://code.claude.com/docs/en/hooks-guide#http-hooks),
   [hooks › Hook handler fields](https://code.claude.com/docs/en/hooks#hook-handler-fields)
   and [hooks › HTTP hook fields](https://code.claude.com/docs/en/hooks#http-hook-fields)
 - Claude Code checks the response status as well as the body. On a 2xx status, return the appropriate
   `hookSpecificOutput` fields in the body to block a tool call. On any other status, or when the request fails, Claude
-  Code reports a non-blocking error and lets the action continue; to make a failed endpoint block the action, set
-  `onFailure: "block"` on the hook.
+  Code reports a non-blocking error and lets the action continue, unless the hook is one whose failure blocks the
+  action; to make a failed endpoint block the action, set `onFailure: "block"` on the hook.
   [hooks-guide › HTTP hooks](https://code.claude.com/docs/en/hooks-guide#http-hooks)
 - In addition to the common fields, HTTP hooks accept these fields.
   [hooks › HTTP hook fields](https://code.claude.com/docs/en/hooks#http-hook-fields)
 
   | Field | Required | Description |
   | :- | :- | :- |
-  | `url` | yes | URL to send the POST request to |
+  | `url` | yes | URL to send the POST request to. If the [Bash sandbox](https://code.claude.com/docs/en/sandboxing) is on, add the URL's host to [`sandbox.network.allowedDomains`](https://code.claude.com/docs/en/settings-reference#sandbox-network-alloweddomains) |
   | `headers` | no | Additional HTTP headers as key-value pairs. Values support environment variable interpolation using `$VAR_NAME` or `${VAR_NAME}` syntax. Only variables listed in `allowedEnvVars` are resolved |
   | `allowedEnvVars` | no | List of environment variable names that may be interpolated into header values. References to unlisted variables are replaced with empty strings. Required for any env var interpolation to work |
-  | `onFailure` | no | What happens to the action when the hook fails: `"continue"`, the default, or `"block"`. See [Block the action when a hook fails](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails) |
+  | `onFailure` | no | Whether the action that triggered the hook goes ahead when the hook fails: `"continue"` or `"block"`. See [Block the action when a hook fails](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails) for `"block"` and for leaving the field unset |
 
-- This handler sends `PreToolUse` events for Bash calls to a local validation service, authenticating with a token
-  from the `MY_TOKEN` environment variable.
+- This handler, on `PreToolUse` with matcher `Bash`, sends each event to a service that checks the command,
+  authenticating with a token from the `MY_TOKEN` environment variable.
   [hooks › HTTP hook fields](https://code.claude.com/docs/en/hooks#http-hook-fields)
 
   ```json
   {
     "type": "http",
-    "url": "http://localhost:8080/hooks/pre-tool-use",
+    "url": "https://hooks.example.com/pre-tool-use",
     "timeout": 30,
     "headers": { "Authorization": "Bearer $MY_TOKEN" },
     "allowedEnvVars": ["MY_TOKEN"]
@@ -525,6 +547,7 @@ PowerShell, timeouts, async hooks, the environment hook processes get and securi
   | `server` | yes | Name of a configured MCP server. For a [plugin-bundled server](https://code.claude.com/docs/en/mcp#plugin-provided-mcp-servers), this is the scoped name `plugin:<plugin-name>:<server-name>`, such as `plugin:my-plugin:db`, not the bare server key |
   | `tool` | yes | Name of the tool to call on that server |
   | `input` | no | Arguments passed to the tool. String values support `${path}` substitution from the hook's [JSON input](https://code.claude.com/docs/en/hooks#common-input-fields), such as `"${tool_input.file_path}"` |
+  | `onFailure` | no | `"continue"` or `"block"`. See [Block the action when a hook fails](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails) |
 
   ```json
   {
@@ -535,11 +558,11 @@ PowerShell, timeouts, async hooks, the environment hook processes get and securi
   }
   ```
 
-  This hook, on `PostToolUse` with matcher `Write|Edit`, calls `security_scan` on `my_server` after each edit and
-  passes the edited file's path.
-- Claude Code reads the tool's text content the same way it reads command-hook stdout, following the parsing rule
-  under exit code 0. If the tool returns `isError: true`, the hook produces a non-blocking error and execution
-  continues. [hooks › How the tool's result is read](https://code.claude.com/docs/en/hooks#how-the-tools-result-is-read)
+  This hook, on `PostToolUse` with matcher `Write|Edit`, calls `security_scan` on `my_server` after each Write or
+  Edit tool call and passes the edited file's path.
+- To block an action or add context for Claude, have the MCP tool return a single text content item containing only a
+  JSON output object. If the tool returns `isError: true`, the hook produces a non-blocking error and execution
+  continues; to block the action instead, set `onFailure: "block"`. [hooks › How the tool's result is read](https://code.claude.com/docs/en/hooks#how-the-tools-result-is-read)
 - If a hook error contains one of these messages, Claude Code couldn't read the tool's answer, so the hook gave no
   verdict. On `PreToolUse`, Claude Code refuses the tool call the hook was checking; on other events such as
   `UserPromptSubmit`, `PostToolUse`, and `Stop`, the error is non-blocking.
@@ -558,7 +581,7 @@ PowerShell, timeouts, async hooks, the environment hook processes get and securi
   observational events, such as `Notification` or `SessionEnd`, it doesn't wait.
   [hooks › MCP tool hook fields](https://code.claude.com/docs/en/hooks#mcp-tool-hook-fields)
 - A server showing the `cached` status connects when the hook calls its tool. If the server isn't connected at that
-  point, the hook produces a non-blocking error and execution continues. The hook never starts an OAuth flow, so
+  point, the hook fails. The hook doesn't start an OAuth flow, so
   authenticate the server from `/mcp` first.
   [hooks › MCP tool hook fields](https://code.claude.com/docs/en/hooks#mcp-tool-hook-fields)
 - `SessionStart` at launch, including with `--continue` or `--resume`, and every `Setup` event fire before the
@@ -570,10 +593,10 @@ PowerShell, timeouts, async hooks, the environment hook processes get and securi
 
 ## Async hooks
 
-- By default, hooks block Claude's execution until they complete. For long-running tasks like deployments, test suites
-  or external API calls, set `"async": true` to run the hook in the background while Claude continues working. Async
-  hooks can't block or control Claude's behavior: response fields like `decision`, `permissionDecision` and
-  `continue` have no effect, because the action they would have controlled has already completed.
+- On most events, hooks block Claude's execution until they complete. For long-running tasks like deployments,
+  test suites or external API calls, set `"async": true` to run the hook in the background while Claude continues
+  working. Async hooks can't block or control Claude's behavior: response fields like `decision`, `permissionDecision`
+  and `continue` have no effect, because the action they would have controlled has already completed.
   [hooks › Run hooks in the background](https://code.claude.com/docs/en/hooks#run-hooks-in-the-background)
 - `"async": true` is only available on `type: "command"` hooks.
   [hooks › Configure an async hook](https://code.claude.com/docs/en/hooks#configure-an-async-hook)
@@ -590,7 +613,8 @@ PowerShell, timeouts, async hooks, the environment hook processes get and securi
   }
   ```
 
-- Claude Code still enforces `timeout` on a hook you run with `asyncRewake`.
+- Once an async hook is running in the background, Claude Code doesn't enforce `timeout` on it. It still enforces
+  `timeout` on a hook you run with `asyncRewake`.
   [hooks › Configure an async hook](https://code.claude.com/docs/en/hooks#configure-an-async-hook)
 - Claude Code delivers an async hook's results only while the session runs. In non-interactive mode with the `-p`
   flag, it kills any async hook still running at teardown and finalizes it with outcome `cancelled`; if your hook's
@@ -603,7 +627,7 @@ PowerShell, timeouts, async hooks, the environment hook processes get and securi
   hook's JSON response to Claude on the next conversation turn, except for repeated `SessionStart` output (see the
   `SessionStart` bullet below); if the session is idle, the response waits until the next user
   interaction. Unlike a synchronous hook's `systemMessage`, neither field is shown to you. An `asyncRewake` hook that
-  exits with code 2 wakes Claude immediately even when the session is idle. A `PostToolUse` async hook reports results
+  exits with code 2 wakes an idle session immediately. A `PostToolUse` async hook reports results
   to Claude through `additionalContext` in `hookSpecificOutput`.
   [hooks › Configure an async hook](https://code.claude.com/docs/en/hooks#configure-an-async-hook),
   [hooks › How async hooks execute](https://code.claude.com/docs/en/hooks#how-async-hooks-execute),
@@ -630,6 +654,24 @@ PowerShell, timeouts, async hooks, the environment hook processes get and securi
 
 ## The environment hook processes get
 
+- A hook process inherits the parent environment. Claude Code removes variables from it, including these:
+  [hooks › Environment variables a hook inherits](https://code.claude.com/docs/en/hooks#environment-variables-a-hook-inherits)
+  - The `OTEL_*` exporter variables.
+    [monitoring-usage › Administrator configuration](https://code.claude.com/docs/en/monitoring-usage#administrator-configuration)
+    and [hooks › Environment variables a hook inherits](https://code.claude.com/docs/en/hooks#environment-variables-a-hook-inherits)
+  - `CLAUDE_CODE_OAUTH_TOKEN`, which hooks from some official Anthropic plugins can get as `ANTHROPIC_AUTH_TOKEN`.
+    [hooks › Environment variables a hook inherits](https://code.claude.com/docs/en/hooks#environment-variables-a-hook-inherits)
+  - For most hooks, the variables that the environment scrub removes when you set `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`
+    to `1`.
+    [hooks › Environment variables a hook inherits](https://code.claude.com/docs/en/hooks#environment-variables-a-hook-inherits)
+- In a session that gets the HIPAA configuration, Claude Code also removes Anthropic credentials from the hook's
+  environment: the credentials it uses to reach Anthropic, such as `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN`. It
+  doesn't remove cloud provider or GitHub credentials.
+  [hooks › Environment variables a hook inherits](https://code.claude.com/docs/en/hooks#environment-variables-a-hook-inherits)
+  and [hipaa-setup › Anthropic credentials in commands, hooks, and MCP servers](https://code.claude.com/docs/en/hipaa-setup#anthropic-credentials-in-commands-hooks-and-mcp-servers)
+- A `claude -p` run inside a hook or Bash command doesn't inherit `CLAUDE_CODE_OAUTH_TOKEN`, even with the scrub off.
+  If the run fails with `Not logged in`, set a credential such as `ANTHROPIC_API_KEY` in that hook or command.
+  [env-vars › What the subprocess environment scrub removes](https://code.claude.com/docs/en/env-vars#what-the-subprocess-environment-scrub-removes)
 - `$CLAUDE_CODE_REMOTE` is `"true"` in remote web environments and not set in the local CLI.
   [hooks › Hook handler fields](https://code.claude.com/docs/en/hooks#hook-handler-fields)
 - `CLAUDECODE` is set to `1` in subprocesses Claude Code spawns, including hook commands. IDE extensions also set it
@@ -637,9 +679,7 @@ PowerShell, timeouts, async hooks, the environment hook processes get and securi
   rather than inside a stdio MCP server that Claude Code started, use `CLAUDE_CODE_CHILD_SESSION` instead.
   [env-vars › Variables](https://code.claude.com/docs/en/env-vars#variables)
 - `CLAUDE_CODE_CHILD_SESSION` is set to `1` in subprocesses Claude Code spawns via the Bash, PowerShell and Monitor
-  tools, hook commands and status line commands. It is not set for stdio MCP server subprocesses. Unlike
-  `CLAUDECODE`, only Claude Code itself sets it when it launches a subprocess, not IDE extensions, so it reliably
-  distinguishes a nested session from a top-level `claude` launched in an IDE-integrated terminal.
+  tools, hook commands and status line commands. It is not set for stdio MCP server subprocesses.
   [env-vars › Variables](https://code.claude.com/docs/en/env-vars#variables)
 - `CLAUDE_CODE_SESSION_ID` is set automatically to the current session ID in Bash and PowerShell tool subprocesses,
   hook command subprocesses and stdio MCP server subprocesses. For Bash, PowerShell and hooks it matches the
@@ -686,8 +726,6 @@ PowerShell, timeouts, async hooks, the environment hook processes get and securi
   commands. PowerShell hooks and exec-form hooks run without the prefix. The wrapper receives the command line as a
   single shell-quoted argument in `$1`, so it must re-evaluate `$1` with a shell, for example `exec bash -c "$1"`.
   [env-vars › Variables](https://code.claude.com/docs/en/env-vars#variables)
-- Claude Code doesn't pass `OTEL_*` environment variables to hooks.
-  [monitoring-usage › Administrator configuration](https://code.claude.com/docs/en/monitoring-usage#administrator-configuration)
 - On Linux and WSL, setting `CLAUDE_CODE_TOOL_MEMORY_LIMIT` to a size such as `4G` caps the memory that Bash,
   PowerShell, and Monitor tool commands can use. Claude Code can also count other kinds of processes it starts against
   the same limit, and `hooks` (hook commands) is one of the kinds. Set `CLAUDE_CODE_TOOL_MEMORY_CGROUP_EXCLUDE` to a

@@ -7,7 +7,7 @@ platform.claude.com/agents-and-tools/agent-skills/best-practices	Skill structure
 platform.claude.com/agents-and-tools/agent-skills/best-practices	Naming conventions	5f87ef55392f207825a208353e5d9f7c4341b2394f0f0ca5e721a99dd6f28dc1
 platform.claude.com/agents-and-tools/agent-skills/best-practices	Writing effective descriptions	f34d0f1246c7a47ad20e892d4269ff08d2cf9ebc5cfd6edcba01e6f6577b8ec0
 platform.claude.com/agents-and-tools/agent-skills/best-practices	Progressive disclosure patterns	da8bf36691a22781f1c0012007c4f63691ab1e377e009b098e4740ff4c906664
-platform.claude.com/agents-and-tools/agent-skills/best-practices	Visual overview: From simple to complex	13ecf8125c17422577664ea77db01501266375d7e0f495104e7849ba15e83922
+platform.claude.com/agents-and-tools/agent-skills/best-practices	Visual overview: From simple to complex	09691b845c0c880a67722ab13f07fe1d45f391c8e98cd3d5579aaa331e9ad97f
 platform.claude.com/agents-and-tools/agent-skills/best-practices	Pattern 1: High-level guide with references	be7f98097103909196a2ab8b3674a8d42431e103e08a95aecfee7fe8a17152e5
 platform.claude.com/agents-and-tools/agent-skills/best-practices	Pattern 2: Domain-specific organization	f39a6fd94582f57d3745818c029eda57fe70e3e3559d7e819d14f25b9df159c3
 platform.claude.com/agents-and-tools/agent-skills/best-practices	Pattern 3: Conditional details	8364bb2adf281dd1b37e2bf88944c6488e3c83dded315dda6502606db6ede7f5
@@ -32,7 +32,7 @@ platform.claude.com/agents-and-tools/agent-skills/best-practices	Avoid Windows-s
 platform.claude.com/agents-and-tools/agent-skills/best-practices	Avoid offering too many options	42a61b0e8d9766b858c938f2d49da423ec760c1cdbf4afeb9354c78ba43bd9f9
 platform.claude.com/agents-and-tools/agent-skills/best-practices	Advanced: Skills with executable code	afaa2330b574960cd5c2ff5d47737963ce103989d770357eeb491e4722d3db61
 platform.claude.com/agents-and-tools/agent-skills/best-practices	Solve, don’t defer	dcfff9fa9a34cca2f829347fe0ca3e7b50ed5e76b7c69db61673a05a39cb244c
-platform.claude.com/agents-and-tools/agent-skills/best-practices	Provide utility scripts	d8379faf07c47b3f5762dc23cd58870e22057e32223652d14a298d3125b30a49
+platform.claude.com/agents-and-tools/agent-skills/best-practices	Provide utility scripts	d01278fd7818f2285e7dae4071e2edd0d7e672a3c97ca3563523055db459d8c6
 platform.claude.com/agents-and-tools/agent-skills/best-practices	Use visual analysis	91fe82faa7545d58d7009d7db1ad8fe98166b469522d01c52914de05bdf141f3
 platform.claude.com/agents-and-tools/agent-skills/best-practices	Create verifiable intermediate outputs	7db2a9954454607cea1162908e57f6c961f291977b440e53a9e13b978f161ebb
 platform.claude.com/agents-and-tools/agent-skills/best-practices	Package dependencies	578dd5d88523d942ed2c3e46f42dc5d5897008893d88bc0bbf2abff44952ec7e

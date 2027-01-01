@@ -4,15 +4,15 @@ sub-agents	Built-in subagents	included	invoking.md	all but the CLAUDE.md and git
 sub-agents	Built-in subagents	included	excluding.md	the bullets on restricting built-in subagents (`permissions.deny`, denying `Agent`, `CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS`, `CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS`)
 sub-agents	Built-in subagents	excluded		the CLAUDE.md clauses repeat What loads at startup (instructions reference); the git status clause repeats What loads at startup; the `subagent_type` sentence repeats errors › subagent_type is required
 sub-agents	Quickstart: create your first subagent	included	invoking.md	the sentence that the delegation appears as a tool call row naming the subagent and a short task description
-sub-agents	Quickstart: create your first subagent	included	placing.md	the Note that `/agents` prints a reminder to ask Claude or edit `.claude/agents/` and `~/.claude/agents/`
-sub-agents	Quickstart: create your first subagent	excluded		the rest is tutorial steps, repeats Write subagent files (the restart case) or is history
+sub-agents	Quickstart: create your first subagent	included	placing.md	the Note that `/agents` prints a reminder to ask Claude or edit `.claude/agents/` and `~/.claude/agents/`, and the sentence to restart if Claude can't find the new subagent
+sub-agents	Quickstart: create your first subagent	excluded		the rest is tutorial steps or history
 sub-agents	Configure subagents	excluded		only introduces its subsections
 sub-agents	Choose the subagent scope	included	placing.md	all but the clauses the hooks reference takes (plugin subagents' `hooks` and the plugin's `hooks/hooks.json`, and `hooks` in the `--agents` field list) and the agent-team teammate paragraph
 sub-agents	Choose the subagent scope	excluded		the agent-team teammate paragraph repeats agent-teams › Use subagent definitions for teammates
-sub-agents	Write subagent files	included	placing.md	the Note on watched directories and the three cases that need a restart
 sub-agents	Write subagent files	included	isolation.md	the paragraphs on the working directory and `cd`, and the sentence that a subagent with `isolation: worktree` runs its commands inside its worktree and fails one whose working directory resolves to the main checkout
 sub-agents	Write subagent files	excluded		the remaining worktree-check paragraphs repeat worktrees › How Claude Code enforces isolation
 sub-agents	Write subagent files	included	frontmatter.md	the file format, the body as system prompt, and `--append-subagent-system-prompt` and its file form
+sub-agents	Write subagent files	included	placing.md	the Note on watched directories and the cases that need a restart
 sub-agents	Frontmatter reference	included	frontmatter.md	all but the `hooks` row (hooks reference), the `initialPrompt` clause that commands and skills are processed (skills reference), and the `omitClaudeMd` row's conditions on managed policy files and the main session agent (instructions reference)
 sub-agents	Subagent files Claude Code skips	included	troubleshooting.md	all but the sentence that a plugin subagent with no `name` or unparseable frontmatter still loads under its filename
 sub-agents	Check an `agents` directory before a session	included	troubleshooting.md	
@@ -44,7 +44,6 @@ sub-agents	Invoke subagents explicitly	included	invoking.md	all but the sentence
 sub-agents	Invoke subagents explicitly	excluded		the CLAUDE.md sentence is owned by the instructions reference; the git status clause repeats settings-reference › `includeGitInstructions`
 sub-agents	Run subagents in foreground or background	included	running.md	
 sub-agents	Which subagents run in the background	included	running.md	all but the sentence on skills with `context: fork`, which the skills reference takes
-sub-agents	Let Claude wait for a subagent	included	running.md	all but the clause on the VS Code Run in background action, which repeats vs-code › Move a running command or subagent to the background
 sub-agents	Tools, permissions, and results of background subagents	included	running.md	
 sub-agents	Finished subagents in the panel and task list	included	running.md	
 sub-agents	Subagent names	included	invoking.md	
@@ -80,6 +79,7 @@ agent-teams	Use subagent definitions for teammates	included	invoking.md	all but 
 agent-teams	Claude spawns teammates instead of subagents	included	troubleshooting.md	all but the launch rule, which repeats Subagent names
 agent-teams	Limitations	included	running.md	the bullet that an in-process teammate's subagents run in the foreground
 agent-teams	Limitations	excluded		the rest belongs to another tool type (agent teams)
+agent-teams	Limitations	included	invoking.md	the bullet that exiting and resuming leaves in-process teammates stopped
 agent-teams	Enable agent teams	included	invoking.md	the clause that agent teams are enabled with `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS`, and the sentence that in `-p` a named subagent runs as an ordinary subagent
 agent-teams	Enable agent teams	excluded		the rest repeats Subagent names or belongs to another tool type (agent teams)
 agent-teams	How Claude starts agent teams	included	invoking.md	the sentence that Claude Code doesn't ask you to confirm the launch
@@ -97,10 +97,9 @@ errors	subagent_type is required	included	troubleshooting.md
 errors	Invalid `--agents` configuration	included	troubleshooting.md	
 errors	Conflict between a system prompt flag and its file form	included	troubleshooting.md	the `--append-subagent-system-prompt` pair
 errors	Session agent no longer available	included	troubleshooting.md	the message and the fixes
-errors	Agent descriptions are over the 15.0k-token limit	included	troubleshooting.md	the sentence that the warning is a startup notice rather than on stderr, the message text, how tokens are counted and the fixes
 errors	Agent terminated early due to an API error	included	troubleshooting.md	the message and the step to match the error detail, stated with API errors in subagents
-errors	Auto mode cannot determine the safety of an action	included	troubleshooting.md	the two bullets on a background subagent in a `-p` run, with the lead-in clause that Claude Code doesn't stop the run as a mention
 errors	Auto mode cannot determine the safety of an action	excluded		the rest is not about subagents
+errors	Auto mode cannot determine the safety of an action	included	troubleshooting.md	the two bullets on a background subagent in a `-p` run
 errors	The server returned no safety verdict	included	troubleshooting.md	the bullet on a subagent that hit the limit
 errors	The server returned no safety verdict	excluded		the rest is not about subagents
 errors	Unrecognized model ID on a request	included	troubleshooting.md	what the line is and where it is written, the one-line JSON object with its `model` and `query_source` fields, the sentences that Claude Code still sends the request and writes the line once per model ID per process with a separate line per further ID, the `agent:` `query_source` example for a subagent, the fix clause for a subagent's model, and the `modelOverrides` fix for an ID set on purpose, and the `claude update` fix for an ID newer than your version
@@ -108,16 +107,19 @@ errors	Unrecognized model ID on a request	excluded		the rest is not about subage
 errors	Model is restricted by your organization's settings	included	models.md	the agent and subagent clauses of the sentence on a prefixed notice and of the fix bullet
 errors	Model is restricted by your organization's settings	excluded		the rest repeats Choose a model or belongs to the skills reference
 errors	The response above may be incomplete	excluded		its subagent bullet repeats API errors in subagents
+errors	The response above may be incomplete	included	troubleshooting.md	the bullet on a subagent whose cut-off response contains text but no tool calls
 errors	Waiting for API response	excluded		its subagent clause repeats API errors in subagents
 errors	Teammate's agent definition was not restored	excluded		belongs to another tool type (agent teams)
 errors	Advisor is less capable than the current main model	excluded		its subagent sentences repeat Choose an advisor model
 errors	Find your error	excluded		its subagent rows only index the sections they link to
 headless	Start faster with bare mode	included	excluding.md	the clause that bare mode skips subagents, the clause that it skips an `--add-dir` directory's `.claude/agents/`, the `--agents` table row with its header and lead-in sentence, and the clause that Claude can't run background subagents
 headless	Start faster with bare mode	excluded		the rest is not about subagents or belongs to other types
-headless	Background tasks at exit	included	running.md	the sentence that the run waits for background work, the bullet on background subagents and workflows, and the sentence that Claude Code stops what is still running after 10 minutes of idle waiting by default and drops its partial result
 headless	Background tasks at exit	excluded		the rest is not about subagents
-headless	Follow subagent messages	included	observing.md	the subagent clauses of the opening sentences, the `--forward-subagent-text` bullet, the nesting paragraph without its forked-skill clauses, the Agent-tool table row with the table header and the lead-in sentence "Find how the run started in the first column:", and the default `tool_use` and `tool_result` bullet only as a mention
+headless	Background tasks at exit	included	running.md	the sentence that the run waits for background work, the bullet on background subagents and workflows, and the sentences that Claude Code stops background work 10 minutes after the most recent turn and discards its partial results, that work can continue past the cap, and how to change the cap
 headless	Follow subagent messages	excluded		the version-minimum bullets are history
+headless	Follow subagent messages	included	observing.md	the subagent clauses of the opening sentences, the `--forward-subagent-text` bullet, the nesting paragraph without its forked-skill clauses, the Agent-tool table row with the table header and the lead-in sentence "The following table lists ways a run starts, with the `parent_tool_use_id` value and when messages arrive:", and the default `tool_use` and `tool_result` bullet only as a mention
+headless	Check whether `claude -p` stopped waiting for a subagent	included	running.md	
+headless	Give a long subagent command more time	included	running.md	
 large-codebases	Check out only the directories you need	included	isolation.md	the sentences that `sparsePaths` is particularly useful for subagent worktree isolation, that each subagent that runs in a worktree gets a lightweight checkout, and that all worktrees in a session share the same `sparsePaths`
 mcp	Plugin-provided MCP servers	included	tools.md	the clause that a subagent's `tools` field uses the full tool name, with the full-name form and its character-replacement rule
 plugins/components	Agents	included	placing.md	
@@ -136,7 +138,6 @@ plugins/create	Convert an existing `.claude/` setup	excluded		the rest is tutori
 plugins/create	Plugin layout	excluded		its `agents/` row repeats Agents
 permissions	Additional directories grant file access, not configuration	included	placing.md	the clause that subagents from a flag-added directory load through the `project` setting source, the clause that bare mode skips them, the Subagents row with its header, and the subagents clause of the `/add-dir` subdirectory paragraph
 permissions	Move the session to another directory	included	placing.md	the clause that `/cd` loads the new directory's subagents
-permissions	What runs before you trust a folder	included	tools.md	the inline `mcpServers` row with the table header, and the sentences on reading the columns and the nested-repository case; the by-hand trust instruction appears only as a mention
 permissions	Match by input parameter	included	excluding.md	the `Agent(model:...)` and `Agent(isolation:...)` rows, and the Agent instances of the general rules: `Agent(isolation:*)` matching any explicit isolation value, two rules to gate `model` and `isolation`, `Agent(model:*)` not matching an unset `model`, and `Agent(model:opus)` matching only the alias
 permissions	Agent (subagents)	excluded		repeats Disable specific subagents
 permission-modes	How auto mode evaluates actions	included	tools.md	the How auto mode handles subagents accordion, apart from its ignored-`permissionMode` sentence, and the `Agent` item of the list of allow rules dropped on entering auto mode, with the restore sentence as a mention (settings owns it)
@@ -146,7 +147,6 @@ prompt-caching	Choose the TTL yourself	included	models.md	the sentence that each
 prompt-caching	Subagents and the cache	included	models.md	all but the session-copy, compaction and workflow fan-out bullets
 prompt-caching	Subagents and the cache	excluded		the session-copy, compaction and workflow fan-out bullets are not about subagents
 settings-reference	`subagentPromptCacheTtl`	included	models.md	all but the sentence listing the requests it applies to, which repeats prompt-caching › Which TTL each request gets
-settings-reference	`maxEffortLevel`	included	models.md	the clause that the cap applies to a subagent's `effort` frontmatter, and the sentence that the lower of this cap and an organization effort limit applies
 settings-reference	`attribution.commit`	included	models.md	the sentence that a subagent's commit trailer names the subagent's model
 settings-reference	`permissions.disableBypassPermissionsMode`	included	tools.md	the clause that an agent definition's `permissionMode: bypassPermissions` is ignored, with the `"disable"` value that turns it on as a mention
 settings-reference	`agent`	included	invoking.md	
@@ -159,35 +159,33 @@ settings-reference	`includeGitInstructions`	included	context.md	the `-p` bullet'
 settings-reference	`includeGitInstructions`	excluded		the setting's default, `false` and variable precedence are owned by the skills reference; the cloud-session and Agent SDK sentences are web and Agent SDK
 settings-reference	`worktree.location`	excluded		web and desktop: only the desktop app reads the key
 settings-reference	Settings index	excluded		its rows only index their sections
-sessions	What a resumed session restores	included	invoking.md	the Agent bullet
 sessions	What a resumed session restores	included	running.md	the Background work bullet
 sessions	What a resumed session restores	excluded		the rest is not about subagents
 sessions	Branch a session	included	running.md	the background-subagents row with the table header
 sessions	Branch a session	excluded		the rest is not about subagents
-vs-code	Use the prompt box	included	running.md	the sentence on subagent progress rows and the Agent map bullet with its paragraphs
-vs-code	Move a running command or subagent to the background	included	running.md	
-vs-code	The Run in background action is missing under a subagent	included	running.md	
-vs-code	See a background subagent's tool calls	included	running.md	
 worktrees	How Claude Code enforces isolation	included	isolation.md	
 worktrees	Isolate subagents with worktrees	included	isolation.md	all but the paragraph on the instruction files a subagent in its own worktree takes, which the instructions reference takes, and the WorktreeCreate sentence
 worktrees	Isolate subagents with worktrees	excluded		the WorktreeCreate sentence repeats hooks › WorktreeRemove
-worktrees	Clean up subagent and background-session worktrees	included	isolation.md	all but the WorktreeCreate clause (hooks reference) and the bullets on `--worktree` sessions
 worktrees	Clean up subagent and background-session worktrees	excluded		the bullets on `--worktree` sessions are not about subagents
+worktrees	Clean up subagent and background-session worktrees	included	isolation.md	all but the sentence on backgrounding a `--worktree` session
 worktrees	Choose the base branch	included	isolation.md	the `worktree.baseRef` values, the sentence that it can't name a branch, the `origin/HEAD` bullets and the example
 worktrees	Copy gitignored files into worktrees	included	isolation.md	the first two paragraphs, the example, and the subagent-worktree clause
 worktrees	Copy gitignored files into worktrees	excluded		the `**/` paragraph and the desktop clause are not about subagents
 worktrees	What worktrees share with the main checkout	included	placing.md	the `.claude/agents` part of the read-through sentence, with the condition it carries from the skills sentence, and the skills reference's sentence on a worktree's own `.claude/skills` as a mention
 worktrees	Claude Code refuses to use a worktree	included	isolation.md	all but the WorktreeCreate-hook paragraph and the history sentences
 worktrees	Claude Code refuses to use a worktree	excluded		the WorktreeCreate-hook paragraph belongs to the hooks reference; the history sentences are history
+advisor	Escalate hard decisions with the advisor tool	included	models.md	the Warning on when the advisor turns off and the variable that keeps it on
+advisor	Escalate hard decisions with the advisor tool	excluded		the rest says what the advisor is and where it is available, which is not about subagents
 advisor	Choose an advisor model	included	models.md	the sentences that subagents inherit the advisor and apply the pairing check, the rule that an advisor must rank at or above the model it advises, and the clause that subagents whose model satisfies the pairing may still use it
 checkpointing	Subagent edits not restored	included	isolation.md	the opening sentence and the Any other subagent bullet, apart from the forked-skill part the skills reference takes
 cli-reference	CLI flags	included	running.md	the `--max-budget-usd` row's sentences on subagent spend, `Budget limit reached` and stopping background subagents
 cli-reference	CLI flags	excluded		its other subagent rows (`--agent`, `--agents`, `--append-subagent-system-prompt`, its file form, `--forward-subagent-text`, `--bare`) repeat the sections they link to
-env-vars	Variables	included	running.md	the `CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS`, `CLAUDE_AUTO_BACKGROUND_TASKS`, `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`, `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`, `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` and `CLAUDE_CODE_WORKER_CHECKIN_SCHEDULE` rows, without the `CLAUDE_AUTO_BACKGROUND_TASKS` MCP sentence, and the clauses of `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS` on subagents, `Ctrl+B`, shell commands and the Monitor tool, without version history
 env-vars	Variables	included	context.md	the `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` row
-env-vars	Variables	included	excluding.md	the `CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS` row, the `CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS` row (its `subagent_type is required` sentence only as a mention) and the subagents clause of the `CLAUDE_CODE_SIMPLE` row; the equivalence of `CLAUDE_CODE_SIMPLE` to `--bare` appears only as a mention
-env-vars	Variables	included	observing.md	the `CLAUDE_CODE_FORWARD_SUBAGENT_TEXT` row
 env-vars	Variables	excluded		its other subagent rows repeat the sections they link to (`CLAUDE_CODE_FORK_SUBAGENT`, `CLAUDE_CODE_SUBAGENT_MODEL`, `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, `CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL`) or are history (`CLAUDE_CODE_MAX_SUBAGENTS_PER_SESSION`, `CLAUDE_SUBAGENT_BG_SHELL_MAX_MS`)
+env-vars	Variables	included	excluding.md	the `CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS` row, the `CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS` row (its `subagent_type is required` sentence only as a mention) and the sentence of the `CLAUDE_CODE_SIMPLE` row that it is equivalent to `--bare`
+env-vars	Variables	included	models.md	the `CLAUDE_CODE_SUBAGENT_EFFORT` row, the clause of the `CLAUDE_CODE_DISABLE_THINKING` row that it applies to subagent turns, with the sentence that a model that thinks by default may still think, and the `CLAUDE_CODE_SUBAGENT_MODEL` row's sentences on what it is the default for, what it accepts and that `inherit` is the same as leaving it unset
+env-vars	Variables	included	observing.md	the `CLAUDE_CODE_FORWARD_SUBAGENT_TEXT` and `CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES` rows
+env-vars	Variables	included	running.md	the `CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS`, `CLAUDE_AUTO_BACKGROUND_TASKS`, `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`, `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`, `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS`, `CLAUDE_CODE_SUBAGENT_HISTORY` and `CLAUDE_CODE_WORKER_CHECKIN_SCHEDULE` rows, without the `CLAUDE_AUTO_BACKGROUND_TASKS` MCP sentence, and the clauses of `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS` on subagents, `Ctrl+B`, shell commands and the Monitor tool, without version history
 interactive-mode	Side questions with /btw	included	forking.md	the `f` key row
 interactive-mode	Side questions with /btw	excluded		the rest is about `/btw` itself, or compares `/btw` with subagents (guidance); its fork sentence repeats sub-agents › Fork the current conversation
 interactive-mode	General controls	excluded		its Ctrl+X Ctrl+K row repeats Chat actions
@@ -204,23 +202,18 @@ monitoring-usage	Tool decision event	included	observing.md	the `permission_mode`
 monitoring-usage	Subagent completed event	included	observing.md	all but the agent-based hooks sentence, which the hooks reference takes; the agent-based hooks sentence appears only as a mention
 llm-gateway-protocol	Request headers	included	observing.md	the `x-claude-code-agent-id` and `x-claude-code-parent-agent-id` rows with the header, and the sentence on fresh subagent IDs
 llm-gateway-protocol	Gateway hint headers	included	observing.md	the sentences on when the headers are sent, and the `x-claude-code-request-class`, `x-claude-code-agent-type` and `x-claude-code-prompt-id` rows with the header, without version history
-model-config	Setting your model	included	models.md	the sentences that a `/model` switch reaches subagents that inherit the main conversation's model and that the retirement warning covers a `model` set in subagent frontmatter
 model-config	Ask before switching	included	models.md	the `/config` choice and `switchModelsOnFlag` setting that give **Ask each time**
-model-config	Pin models for third-party deployments	included	models.md	the clause that the `[1m]` suffix applies to subagents whose `model` names the pinned alias
 model-config	Restrict model selection	excluded		its subagent bullets repeat Choose a model
 model-config	Set the effort level	excluded		its subagent sentences repeat Choose an effort level; its organization-cap sentence is the skills reference's, and models.md states the organization limit from `maxEffortLevel`
 model-config	Fallback model chains	excluded		its subagent sentences repeat API errors in subagents
 model-config	Set the auto-compact window	excluded		its subagent bullet repeats Set the auto-compact window for one subagent
 model-config	Environment variables	excluded		its `CLAUDE_CODE_SUBAGENT_MODEL` row repeats Choose a model
 managed-settings	Keys only a managed source can set	excluded		its `disableSideloadFlags` row repeats `disableSideloadFlags`
-sandboxing	Scope	included	tools.md	the Subagents bullet
 terminal-config	Create a custom theme	included	frontmatter.md	the paragraph on the `<color>_FOR_SUBAGENTS_ONLY` tokens, without the colour names the `color` row lists
-tools-reference	Tools reference	included	tools.md	the clause that tool names are the strings subagent tool lists use, and the `SubagentHandback` row with the table header, and the note's sentence that the `Permission required` column shows whether the tool prompts in Manual mode
 tools-reference	Tools reference	included	isolation.md	the subagent clause of the `ExitWorktree` row
 tools-reference	Agent tool behavior	included	tools.md	all but the `maxTurns` sentence, the sentence on where permission prompts appear, the background-default sentence and the foreground and background permission-prompt bullets
 tools-reference	Agent tool behavior	excluded		the permission-prompt sentences and bullets repeat Run subagents in foreground or background; the `maxTurns` sentence repeats Resume subagents
 tools-reference	When a background command stops	included	running.md	
-tools-reference	Foreground commands that move to the background	included	running.md	the clause that a foreground subagent's moved command still stops when that subagent's run ends
 tools-reference	Monitor tool	included	running.md	the sentence that stopping a subagent stops the monitors it started
 tools-reference	Glob tool behavior	included	tools.md	the bullet on a subagent that lists `Glob` or `Grep` and leaves out `Bash`, with the sentence it depends on
 tools-reference	Session search limit	included	tools.md	the clause that subagents' searches count against the session's WebSearch limit
@@ -230,30 +223,30 @@ tools-reference	What persists between commands	excluded		its subagent bullet rep
 skills	Load skills from a directory outside the project	excluded		its `.claude/agents/` clauses repeat Choose the subagent scope and Write subagent files; the skills reference takes the section
 features-overview	Compare similar features	excluded		compares or recommends tool types (guidance)
 features-overview	Understand how features load	excluded		its Subagents tab repeats What loads at startup; its skills clause is the skills reference's
-features-overview	Understand how features layer	excluded		its subagent clause repeats Choose the subagent scope
 features-overview	Context cost by feature	excluded		its Subagents row repeats What loads at startup
+features-overview	Precedence among personal, project, and organization features	excluded		its subagent clauses repeat sub-agents › Choose the subagent scope; the rest is not about subagents
 best-practices	Know what subagents cost	excluded		compares or recommends (guidance)
 best-practices	What you can stop doing	excluded		compares or recommends (guidance)
 costs	Delegate verbose operations to subagents	excluded		compares or recommends (guidance)
 costs	Choose the right model	excluded		compares or recommends (guidance)
 agents	Run agents in parallel	excluded		compares or recommends tool types (guidance)
 agents	Choose an approach	excluded		compares or recommends tool types (guidance)
-agents	Check on running work	included	placing.md	the sentence that `/agents` is separate from `claude agents`
-agents	Check on running work	excluded		the rest repeats the sub-agents page (Quickstart, Invoke subagents explicitly, Finished subagents)
+agents	Check on running work	excluded		the rest repeats the Quickstart note
+agents	Check on running work	included	running.md	the sentence on the `@` status of a named background subagent
 output-styles	How output styles work	excluded		its subagent sentences repeat What loads at startup
 memory	How it works	excluded		its subagent sentences repeat What loads at startup and Enable persistent memory
 claude-directory	Frontmatter fields by file	excluded		its `agents/*.md` row repeats Frontmatter reference
 claude-directory	Cleaned up automatically	included	context.md	the `projects/<project>/<session>/subagents/` row
 claude-directory	Cleaned up automatically	excluded		the rest repeats Resume subagents or is not about subagents
 glossary	Subagent	excluded		repeats Create custom subagents and Built-in subagents
+glossary	Dynamic workflow	excluded		belongs to another tool type (workflows); names subagents only in passing
+glossary	Fork	excluded		repeats sub-agents › Fork the current conversation
 hooks	Hook locations	excluded		owned by the hooks reference
 hooks	SubagentStart	excluded		owned by the hooks reference
 hooks	SubagentStop input	excluded		owned by the hooks reference
 hooks	Agent	excluded		owned by the hooks reference
 hooks	WorktreeRemove	excluded		owned by the hooks reference
 hooks	PermissionRequest	excluded		owned by the hooks reference
-plugins/mods/reference	Subagents	excluded		belongs to another tool type (mods): its `agent.spawn` resume event and `agent.offer` are for writing a mod; models.md mentions only the model choice from Choose a model
-plugins/mods/reference	Agent and organization fields on `tool.check`	excluded		belongs to another tool type (mods)
 agent-view	Dispatch an agent from agent view	excluded		belongs to another tool type (agent view)
 agent-view	Dispatch an agent from your shell	excluded		belongs to another tool type (agent view)
 agent-view	How file edits are isolated	included	isolation.md	the sentences that a subagent a background session spawns inherits its working directory, so its edits land in the session's worktree, and that `isolation: "worktree"` can be passed when spawning it
@@ -268,6 +261,7 @@ workflows	When an agent stalls and restarts	excluded		belongs to another tool ty
 workflows	Let Claude decide with ultracode	excluded		its concurrent-limit bullet repeats Concurrent subagent limit
 cloud-environments	What carries over from your setup	excluded		web and desktop
 commands	All commands	excluded		its subagent rows (`/agents`, `/subtask`, `/tasks`, `/fork`) repeat the sections they link to; `/batch` is a bundled skill whose requirements the skills reference takes, and `/list-agents` to cross-session messaging
+commands	Run work in parallel	excluded		repeats the sections it links to
 context-window	What survives compaction	included	running.md	the row on background commands and background subagents, with the table header
 context-window	What survives compaction	excluded		the rest is not about subagents
 cross-session-messaging	Turn off cross-session messaging	included	context.md	the clause that denying `SendMessage` also removes messaging to subagents
@@ -305,6 +299,7 @@ code-review-local	Review locally with /code-review	excluded		about the bundled `
 code-review-local	What the review reads and edits	excluded		about the bundled `/code-review` command; its rewind sentence repeats Subagent edits not restored
 code-review-local	How findings are reported	excluded		about the bundled `/code-review` command
 plugin-evals	"Agent type '...' not found" for one of your plugin's agents	excluded		belongs to another tool type (plugins)
+plugin-evals	Remove a built-in tool from runs	excluded		belongs to another tool type (plugin evals)
 plugins/create	A component path isn't found	excluded		belongs to another tool type (plugins)
 plugins/troubleshooting	`commands path not found: <path>`	excluded		belongs to another tool type (plugins)
 plugins/troubleshooting	`Plugin <name> has conflicting manifests`	excluded		belongs to another tool type (plugins)
@@ -326,7 +321,6 @@ plugins/mods/api	Calls refused in `claude -p` runs and Agent SDK sessions	exclud
 plugins/mods/api	Use prompt caching	excluded		belongs to another tool type (mods)
 plugins/mods/events	Follow a turn	excluded		belongs to another tool type (mods)
 plugins/mods/events	Guard or change a tool call	excluded		belongs to another tool type (mods)
-plugins/mods/reference	Mods API methods	excluded		belongs to another tool type (mods)
 statusline	Available data	excluded		belongs to another tool type (status line)
 statusline	When the status line updates	excluded		belongs to another tool type (status line)
 agent-view	Monitor sessions with agent view	excluded		belongs to another tool type (agent view)
@@ -520,20 +514,25 @@ agent-sdk/user-input	Limitations	excluded		Agent SDK
 changelog	Claude Code changelog	excluded		release notes
 claude-code-on-the-web	Environment expired	excluded		web and desktop
 claude-code-on-the-web	Manage context	excluded		web and desktop
+claude-code-on-the-web	Use subagents	excluded		web and desktop
 desktop	Arrange your workspace	excluded		web and desktop
 desktop	Watch background tasks	excluded		web and desktop
+desktop	CLI flag equivalents	excluded		desktop app: how the Code tab offers `--agent`
 desktop-quickstart	Now what?	excluded		web and desktop
-debug-your-config	Test against a clean configuration	included	excluding.md	the clause that `--safe-mode` disables custom agents
 debug-your-config	Test against a clean configuration	excluded		the rest belongs to the instructions and hooks references
+debug-your-config	Test against a clean configuration	included	excluding.md	the clause that `--safe-mode` disables custom agents, the item that managed policy stays on, and the item that agents in force-enabled plugins are turned off
 errors	Command blocked by the worktree isolation checks	included	isolation.md	
 worktrees	Worktree locks and manual removal	included	isolation.md	
 errors	Agent descriptions are over the 15.0k-token limit	excluded		the threshold and that every agent still loads repeat Create custom subagents and Understand automatic delegation
+errors	Agent descriptions are over the 15.0k-token limit	included	troubleshooting.md	what the warning and its short form mean, the message text, how tokens are counted, that every agent still loads, and the fixes
 errors	Agent terminated early due to an API error	excluded		the partial-output and retry sentences repeat API errors in subagents; the version sentences are history
 errors	Session agent no longer available	excluded		the lookup and default-tools sentences repeat sessions › What a resumed session restores
+errors	Session agent no longer available	included	invoking.md	the lookup and default-tools sentences, with resuming with `--agent` as a mention
 agent-teams	Claude spawns teammates instead of subagents	excluded		the launch rule repeats Subagent names
 errors	Write or command blocked because the path names a network location	included	isolation.md	all but the version sentence
 errors	Write or command blocked because the path names a network location	excluded		the version sentence is history
 sub-agents	Let Claude wait for a subagent	excluded		the VS Code Run in background clause repeats vs-code › Move a running command or subagent to the background
+sub-agents	Let Claude wait for a subagent	included	running.md	all but the clause on the VS Code Run in background action, which repeats vs-code-guide › Move a running command or subagent to the background
 settings-reference	`subagentPromptCacheTtl`	excluded		the sentence listing the requests it applies to repeats prompt-caching › Which TTL each request gets
 monitoring-usage	Span hierarchy	excluded		the rest is not about subagents or belongs to another reference
 monitoring-usage	Span attributes	excluded		the rest is not about subagents or belongs to another reference
@@ -543,11 +542,16 @@ monitoring-usage	Tool result event	excluded		the rest is not about subagents or 
 monitoring-usage	Tool decision event	excluded		the rest is not about subagents or belongs to another reference
 llm-gateway-protocol	Request headers	excluded		the rest is not about subagents or belongs to another reference
 llm-gateway-protocol	Gateway hint headers	excluded		the rest is not about subagents or belongs to another reference
+llm-gateway-protocol	Update Claude Code for custom model names	excluded		version history; belongs to the gateway
 mcp	Plugin-provided MCP servers	excluded		the rest is not about subagents or belongs to another reference
+mcp	Stop an MCP task or get its result	excluded		the rest belongs to another tool type (MCP)
+mcp	Stop an MCP task or get its result	included	running.md	the sentence that a subagent waits for the result of an MCP task
+mcp	MCP tasks in cloud sessions and claude.ai chats	excluded		about cloud sessions and claude.ai chats
 permissions	What runs before you trust a folder	excluded		the rest is not about subagents or belongs to another reference
+permissions	What runs before you trust a folder	included	tools.md	the inline `mcpServers` row with the table header, and the sentences on reading the columns, the nested-repository case and a Remote Control session in a subfolder; the by-hand trust instruction appears only as a mention
 settings-reference	`permissions.disableBypassPermissionsMode`	excluded		the rest is not about subagents or belongs to another reference
-sandboxing	Scope	excluded		the rest is not about subagents or belongs to another reference
 tools-reference	Tools reference	excluded		the rest is not about subagents or belongs to another reference
+tools-reference	Tools reference	included	tools.md	the clause that tool names are the strings subagent tool lists use, and the `SubagentHandback` row
 tools-reference	EnterWorktree tool behavior	included	isolation.md	the bullet on entering from inside a worktree: its rule for a worktree session and the sentence that the same holds for a subagent with a pinned working directory
 tools-reference	EnterWorktree tool behavior	excluded		its bullet on the tool missing under `permissions.blockWritesOutsideWorkingDirectories` repeats settings-reference › `permissions.blockWritesOutsideWorkingDirectories` (settings); the rest is not about subagents
 tools-reference	Glob tool behavior	excluded		the rest is not about subagents or belongs to another reference
@@ -558,25 +562,34 @@ large-codebases	Check out only the directories you need	excluded		the rest is no
 worktrees	Choose the base branch	excluded		the rest is not about subagents or belongs to another reference
 worktrees	What worktrees share with the main checkout	excluded		the rest is not about subagents or belongs to another reference
 model-config	Setting your model	excluded		the rest is not about subagents or belongs to another reference
+model-config	Setting your model	included	models.md	the sentences that a `/model` switch reaches subagents that inherit the main conversation's model and that `model` in the definition keeps a custom subagent on a smaller one
 model-config	Ask before switching	excluded		its subagent bullet repeats Subagents switch or fail without asking; the rest is not about subagents or belongs to another reference
 model-config	Subagents switch or fail without asking	included	models.md	
 model-config	Effort level of subagents and teammates	excluded		its subagent sentences repeat sub-agents › When a subagent has no `effort` field or parameter, and the skills reference takes the one on another model for `context: fork` skills; the teammate subject belongs to another tool type (agent teams)
-model-config	Pin models for third-party deployments	excluded		the rest is not about subagents or belongs to another reference
+model-config	Pin models for third-party deployments	excluded		no longer says anything about subagents; the rest belongs to another reference
+model-config	Warnings for retiring models	excluded		no longer says the check covers a subagent's `model`; the rest is not about subagents
+model-config	Which entries Claude Code tries	excluded		its subagent paragraph repeats API errors in subagents
 advisor	Choose an advisor model	excluded		the pairing table defines the check for every model and belongs to the advisor; the rest is not about subagents or belongs to another reference
 settings-reference	`maxEffortLevel`	excluded		the rest is not about subagents or belongs to another reference
+settings-reference	`maxEffortLevel`	included	models.md	the sentences that the cap is applied on the client so some requests can run above it and that a higher level otherwise runs at the cap, the clause that this covers a subagent's `effort` frontmatter, and the sentence that the lower of this cap and an organization effort limit applies
 settings-reference	`attribution.commit`	excluded		the rest is not about subagents or belongs to another reference
 settings-reference	`strictPluginOnlyCustomization`	excluded		the Scope, Type and Default lines belong to the skills reference, apart from the mentions; its `disableSideloadFlags` sentence repeats Control matrix and `disableSideloadFlags`; the rest is not about subagents or belongs to another reference
 settings-reference	`disableSideloadFlags`	excluded		the rest is not about subagents or belongs to another reference
 permissions	Match by input parameter	excluded		the rest is not about subagents or belongs to another reference
 permissions	Move the session to another directory	excluded		the rest is not about subagents or belongs to another reference
 permissions	Additional directories grant file access, not configuration	excluded		the rest is not about subagents or belongs to another reference
+permissions	Load skills from a directory listed in `settings.local.json`	included	placing.md	the clause that subagents load from a directory listed in `.claude/settings.local.json`, with the conditions and steps for it
 prompt-caching	Which TTL each request gets	excluded		the rest is not about subagents or belongs to another reference
 prompt-caching	Choose the TTL yourself	excluded		the rest is not about subagents or belongs to another reference
-vs-code	Use the prompt box	excluded		the rest is not about subagents or belongs to another reference
 keybindings	Chat actions	excluded		the rest is not about subagents or belongs to another reference
 checkpointing	Subagent edits not restored	excluded		the rest is not about subagents or belongs to another reference
 tools-reference	Foreground commands that move to the background	excluded		the rest is not about subagents or belongs to another reference
+tools-reference	Foreground commands that move to the background	included	running.md	the bullet on a background subagent's command moving after 3 minutes
 tools-reference	Monitor tool	excluded		the rest is not about subagents or belongs to another reference
+tools-reference	Turn off the web-fetch subagent	included	excluding.md	
+tools-reference	The web-fetch subagent	included	invoking.md	
+tools-reference	Which model the web-fetch subagent runs on	included	models.md	
+tools-reference	Fix missing or outdated page content	excluded		belongs to another tool type (WebFetch tool); the `web-fetch` page size is a tool limit
 terminal-config	Create a custom theme	excluded		the rest is not about subagents or belongs to another reference
 plugins/manifest-reference	Where each variable resolves	excluded		the rest is not about subagents or belongs to another reference
 plugins/components	Frontmatter fields in plugin agents	excluded		the rest is not about subagents or belongs to another reference
@@ -589,16 +602,38 @@ interactive-mode	Ask /btw about a subagent	excluded		the teammate sentence belon
 sub-agents	What loads at startup	excluded		the rest is not about subagents or belongs to another reference
 plugins/create	Test and debug	excluded		belongs to another tool type (plugins)
 sub-agents	Subagent files Claude Code skips	excluded		the plugin-subagent sentence repeats plugins/components › Frontmatter fields in plugin agents
+sub-agents	Which model a nested subagent runs on	included	models.md	
+sub-agents	Check a subagent's model	included	models.md	
+sub-agents	Which version a model alias selects	included	models.md	
+sub-agents	When an allowlist blocks a subagent model	included	models.md	
+sub-agents	Extended thinking in subagents	included	models.md	
 cli-reference	System prompt flags in resumed conversations	included	invoking.md	the first paragraph, and the sentences that in bare mode recording stays off unless `--system-prompt-snapshot on` and that `--system-prompt-snapshot off` rebuilds the prompt on every request
 cli-reference	System prompt flags in resumed conversations	excluded		the version sentences are history
 claude-directory	Cleaned up automatically	included	isolation.md	the sentence that the age cutoff applies to automatic removal of orphaned worktrees
+claude-directory	Explore the directory	excluded		only repeats sub-agents › Choose the subagent scope and › Enable persistent memory
 settings-reference	What the write block refuses and what stays writable	included	isolation.md	the subagent's worktree bullet and the sentence that `/add-dir` needs an existing directory, so name `.claude/worktrees` at the repository root for subagent worktrees, with adding a working directory as a mention
 settings-reference	What the write block refuses and what stays writable	excluded		the rest belongs to another tool type (settings), including the list of files that stay writable, which context.md's Not stated question links
 settings-reference	Let one directory through the read or write block	excluded		belongs to another tool type (settings); isolation.md mentions adding a working directory
 settings-reference	`permissions.denyInsteadOfPrompting`	included	tools.md	the subagents clause of the sentence listing where the key applies, with what the key does as a mention
 settings-reference	`permissions.denyInsteadOfPrompting`	excluded		the rest belongs to another tool type (settings), and its agent teams clause to agent teams
+settings-reference	`worktree.symlinkDirectories`	included	isolation.md	the first sentence, on symlinking directories into the worktrees of isolated subagents
 errors	Writes to Claude Code settings files are blocked	excluded		its `--agents` file item is one entry of the list of files Claude Code treats as settings files, owned by settings, and applies only to a file passed at launch with `--agents`; the rest belongs to another tool type (settings)
 permission-modes	Actions no mode auto-approves	excluded		owned by the settings reference (modes.md); the Permission modes bullet in tools.md only links to it
 agent-teams	Have teammates plan before implementing	excluded		belongs to another tool type (agent teams); the Permission modes bullet in tools.md names the teammate exception only
 worktrees	Claude has no `EnterWorktree` tool	excluded		about interactive and background sessions; its removal sentence repeats EnterWorktree tool behavior
+worktrees	Worktree sessions from the desktop app	excluded		about the desktop app
 errors	Request rejected (429)	excluded		its parallel-subagents clause is advice on request volume, not subagent behaviour; the rest is not about subagents
+errors	Tune retry behavior	included	troubleshooting.md	the `CLAUDE_CODE_RETRY_WATCHDOG_MAX_SUBAGENT_MODEL_LIMIT_WAIT_MS` row, with how the request fails from the `CLAUDE_CODE_RETRY_WATCHDOG_MAX_USAGE_LIMIT_WAIT_MS` row
+plugins/mods/reference	Resumed subagent runs	included	context.md	the sentences that a mod's `agent.spawn` hook can refuse a resumed run, what Claude reads, and that a changed `model` is ignored
+plugins/mods/reference	Subagent starts	excluded		repeats sub-agents › Choose a model and Fork the current conversation
+vs-code-guide	Check on subagents and background tasks	included	running.md	
+vs-code-guide	Move a running command or subagent to the background	included	running.md	
+vs-code-troubleshooting	Run in background is missing under a subagent	included	running.md	
+sandboxing	Commands that Bash sandboxing covers	included	tools.md	the sentence that subagents use the same sandbox
+code-mode	Use Code Mode in subagents	included	tools.md	
+amazon-bedrock	Auto mode checks for subagents	included	tools.md	
+claude-projects	Threads that skip repository skills	excluded		web: Claude projects
+fast-mode	Toggle fast mode while Claude is working	excluded		the rest is about fast mode, not subagents
+fast-mode	Toggle fast mode while Claude is working	included	models.md	the clause that running subagents use standard speed from their next request after you turn fast mode off
+glossary	Advisor	excluded		repeats the advisor page
+headless	Read answers when background work starts another turn	included	running.md	

@@ -16,19 +16,24 @@ compaction, after mid-session edits, and in subagents, worktrees, agent teams an
 
 ## At launch and on file access
 
-- Claude Code loads `CLAUDE.md` and `CLAUDE.local.md` from your current working directory and every directory above
-  it. Run Claude Code in `foo/bar/` and it loads instructions from `foo/bar/CLAUDE.md`, `foo/CLAUDE.md`, and any
-  `CLAUDE.local.md` files alongside them. Those files in the directory hierarchy above the working directory are
-  loaded at launch.
+- Claude Code loads `CLAUDE.md` and `CLAUDE.local.md` from your current working directory and the directories above
+  it. Those files in the directory hierarchy above the working directory are loaded at launch.
   [memory › How CLAUDE.md files load](https://code.claude.com/docs/en/memory#how-claude-md-files-load),
   [memory › Choose where to put CLAUDE.md files](https://code.claude.com/docs/en/memory#choose-where-to-put-claude-md-files),
   [large-codebases › Layer CLAUDE.md files by directory](https://code.claude.com/docs/en/large-codebases#layer-claude-md-files-by-directory)
+- Claude Code skips the filesystem root when it checks parent directories: if you start in `/app`, put your
+  instructions in `/app/CLAUDE.md` instead of `/CLAUDE.md`.
+  [memory › How CLAUDE.md files load](https://code.claude.com/docs/en/memory#how-claude-md-files-load)
+- The `CLAUDE_CODE_AUTOMOUNT_ROOTS` environment variable names automount root folders for Claude Code to skip when it
+  looks in the folders above your working directory for files such as `CLAUDE.md`. Set it when those lookups wait on
+  your automounter: absolute paths with no symlink in them, separated with `:` on Unix or `;` on Windows.
+  [env-vars › Variables](https://code.claude.com/docs/en/env-vars#variables)
 - CLAUDE.md scopes load from broadest scope to most specific (managed policy, user, project, local), so a project
   instruction appears in context after a user instruction.
   [memory › Choose where to put CLAUDE.md files](https://code.claude.com/docs/en/memory#choose-where-to-put-claude-md-files)
 - All discovered files are concatenated into context rather than overriding each other. Across the directory tree,
-  content is ordered from the filesystem root down to your working directory, so `foo/CLAUDE.md` appears before
-  `foo/bar/CLAUDE.md` and instructions closer to where you launched Claude are read last. Within each directory,
+  content is ordered from the highest directory down to your working directory, so instructions
+  closer to where you launched Claude are read last. Within each directory,
   `CLAUDE.local.md` is appended after `CLAUDE.md`, so it is the last thing Claude reads at that level.
   [memory › How CLAUDE.md files load](https://code.claude.com/docs/en/memory#how-claude-md-files-load)
 - Claude also discovers `CLAUDE.md` and `CLAUDE.local.md` files in subdirectories under your current working
@@ -46,21 +51,26 @@ compaction, after mid-session edits, and in subagents, worktrees, agent teams an
   configuration such as `CLAUDE.md` to that location.
   [worktrees › Ask Claude to create a worktree](https://code.claude.com/docs/en/worktrees#ask-claude-to-create-a-worktree)
 - In a worktree session you start from the desktop app, Claude Code reads project configuration such as settings from
-  the main checkout's root, but `CLAUDE.md` files and `.claude/rules/` still load from the worktree.
-  [worktrees › What worktrees share with the main checkout](https://code.claude.com/docs/en/worktrees#what-worktrees-share-with-the-main-checkout)
+  the main checkout's root, but `CLAUDE.md` files and `.claude/rules/` still load from the worktree. Some of these
+  sessions, such as an SSH session opened on a subfolder of the repository, read project configuration in the worktree
+  instead.
+  [worktrees › Worktree sessions from the desktop app](https://code.claude.com/docs/en/worktrees#worktree-sessions-from-the-desktop-app)
 - In a prompt, @ file references add `CLAUDE.md` in the file's directory and parent directories to context.
   [common-workflows › Reference files and directories](https://code.claude.com/docs/en/common-workflows#reference-files-and-directories)
 - When you run `/cd <path>` to move the session to a different primary working directory, Claude Code keeps the
   conversation and loads the new directory's `CLAUDE.md`.
   [permissions › Move the session to another directory](https://code.claude.com/docs/en/permissions#move-the-session-to-another-directory)
 - Rules without `paths` frontmatter in the project's `.claude/rules/` are loaded at launch with the same priority as
-  `.claude/CLAUDE.md`.
+  `.claude/CLAUDE.md`. Rules without it in `~/.claude/rules/` load at session start.
+  [memory › Set up rules](https://code.claude.com/docs/en/memory#set-up-rules),
+  [claude-directory › Explore the directory](https://code.claude.com/docs/en/claude-directory#explore-the-directory)
+- A subdirectory's `.claude/rules/` files load on demand, like that subdirectory's CLAUDE.md.
   [memory › Set up rules](https://code.claude.com/docs/en/memory#set-up-rules)
-- Rules files in a subdirectory's `.claude/rules/` load on demand.
-  [memory › Claude ignores the end of my subdirectory CLAUDE.md](https://code.claude.com/docs/en/memory#claude-ignores-the-end-of-my-subdirectory-claude-md)
 - A path-scoped rule loads when Claude uses the Read, Write, or Edit tool on a matching file. It also loads when
-  Claude views a matching file with a Bash command that counts as a read. Matching also works when Claude reaches a
-  file through a symlinked path to the project directory, for example in a symlinked checkout.
+  Claude views a matching file with a Bash command that counts as a read.
+  [memory › Path-specific rules](https://code.claude.com/docs/en/memory#path-specific-rules)
+- If Claude changes a matching file with a shell command such as `sed -i`, the path-scoped rule doesn't load. To give
+  Claude the rule's instructions for those changes too, put them in a rule that loads when a session starts.
   [memory › Path-specific rules](https://code.claude.com/docs/en/memory#path-specific-rules)
 - Claude Code loads user-level rules (`~/.claude/rules/`) before project rules, so a project rule appears later in
   Claude's context than a user rule. Neither set overrides the other: if a user rule and a project rule conflict,
@@ -82,14 +92,13 @@ compaction, after mid-session edits, and in subagents, worktrees, agent teams an
 
   | Mechanism | After compaction |
   | :- | :- |
-  | Project-root CLAUDE.md and unscoped rules | Re-injected from disk |
+  | Project-root CLAUDE.md and unscoped rules | Reloaded from disk |
   | Rules with `paths:` frontmatter | Claude Code reloads them [on demand](https://code.claude.com/docs/en/memory#path-specific-rules) |
-  | Nested CLAUDE.md in subdirectories | Claude Code reloads them [on demand](https://code.claude.com/docs/en/memory#how-claude-md-files-load) |
+  | A subdirectory's CLAUDE.md and `.claude/rules/` files | Claude Code reloads them [on demand](https://code.claude.com/docs/en/memory#how-claude-md-files-load) |
 
-- Path-scoped rules and nested CLAUDE.md files load into message history when Claude reads, writes, or edits
-  their trigger file, so compaction summarizes them away with everything else. If a rule must persist across
-  compaction, drop the `paths:`
-  frontmatter or move it to the project-root CLAUDE.md.
+- Path-scoped rules and nested CLAUDE.md files load into the conversation history on demand, so compaction can
+  summarize them away with everything else. To keep a rule across compaction, put it in the project-root
+  `.claude/rules/` without `paths:` frontmatter, or move it to the project-root CLAUDE.md.
   [context-window › What survives compaction](https://code.claude.com/docs/en/context-window#what-survives-compaction)
 
 ## Mid-session edits
@@ -107,9 +116,12 @@ compaction, after mid-session edits, and in subagents, worktrees, agent teams an
 
 - A non-fork subagent's initial context contains every level of the CLAUDE.md hierarchy the main conversation loads,
   including `~/.claude/CLAUDE.md`, project rules, `CLAUDE.local.md`, managed policy files, and any `AGENTS.md` files
-  loaded as project instructions. The built-in Explore and Plan agents skip this. A fork inherits the parent
-  conversation instead.
+  loaded as project instructions. The built-in Explore, Plan, and `web-fetch` agents skip this. A fork inherits the
+  parent conversation instead.
   [sub-agents › What loads at startup](https://code.claude.com/docs/en/sub-agents#what-loads-at-startup)
+- The `web-fetch` subagent starts without your CLAUDE.md files, including your organization's managed one, so
+  instructions there about which pages to fetch don't reach it: restrict fetches with `WebFetch` permission rules.
+  [tools-reference › Rules, hooks, and CLAUDE.md with the web-fetch subagent](https://code.claude.com/docs/en/tools-reference#rules-hooks-and-claude-md-with-the-web-fetch-subagent)
 - A subagent whose definition sets `omitClaudeMd` loads only the managed policy files, or none at all when the
   definition comes from managed settings. For Explore, Plan, and subagents with `omitClaudeMd`, a subdirectory's
   `CLAUDE.md` and matching path-scoped rules still load when the subagent works with files there. To launch one of
@@ -120,7 +132,7 @@ compaction, after mid-session edits, and in subagents, worktrees, agent teams an
   [sub-agents › What loads at startup](https://code.claude.com/docs/en/sub-agents#what-loads-at-startup),
   [sub-agents › Frontmatter reference](https://code.claude.com/docs/en/sub-agents#supported-frontmatter-fields),
   [sub-agents › Invoke subagents explicitly](https://code.claude.com/docs/en/sub-agents#invoke-subagents-explicitly)
-- The main conversation still has your full CLAUDE.md when it reads these subagents' results, so most rules don't
+- The main conversation still has your CLAUDE.md when it reads these subagents' results, so most rules don't
   need to reach the subagent itself. If a rule must, such as "ignore the `vendor/` directory," restate it in the
   prompt you give Claude when delegating.
   [sub-agents › What loads at startup](https://code.claude.com/docs/en/sub-agents#what-loads-at-startup)
@@ -140,8 +152,9 @@ compaction, after mid-session edits, and in subagents, worktrees, agent teams an
 
 ## In the auto mode classifier
 
-- The classifier reads the same CLAUDE.md content Claude itself loads, so an instruction like "never force push" in
-  your project's CLAUDE.md steers both Claude and the classifier at the same time.
+- The classifier reads the CLAUDE.md content that loads at launch. Files that load on demand, such as a CLAUDE.md in
+  a subdirectory of your working directory or a path-scoped rule, aren't added to that content when they load. Put an
+  instruction like "never force push" in your project-root CLAUDE.md to steer both Claude and the classifier.
   [auto-mode-config › Where the classifier reads configuration](https://code.claude.com/docs/en/auto-mode-config#where-the-classifier-reads-configuration)
 
 ## In plugin eval runs
@@ -161,7 +174,8 @@ compaction, after mid-session edits, and in subagents, worktrees, agent teams an
   stays in context.
   [permissions › Move the session to another directory](https://code.claude.com/docs/en/permissions#move-the-session-to-another-directory)
 - The scope order (managed, user, project, local) puts local last, while within each directory `CLAUDE.local.md`
-  follows that directory's `CLAUDE.md` with the tree ordered root down. The documentation does not reconcile the two
+  follows that directory's `CLAUDE.md` with the tree ordered from the highest
+  directory down. The documentation does not reconcile the two
   orders or say where `~/.claude/CLAUDE.md` falls relative to the directory tree.
   [memory › Choose where to put CLAUDE.md files](https://code.claude.com/docs/en/memory#choose-where-to-put-claude-md-files)
 - The documentation does not say where `.claude/CLAUDE.md` comes in a directory's order relative to `CLAUDE.md` and
@@ -183,17 +197,12 @@ compaction, after mid-session edits, and in subagents, worktrees, agent teams an
 - The documentation does not say in what order the files in `.claude/rules/` load, or whether unscoped rules come
   before or after `.claude/CLAUDE.md`, which they share a priority with.
   [memory › Set up rules](https://code.claude.com/docs/en/memory#set-up-rules)
-- After compaction Claude Code re-reads up to five recently modified files Claude read or edited; the documentation
-  does not say whether that re-read reloads path-scoped rules or nested CLAUDE.md files that match those files.
-  [context-window › What survives compaction](https://code.claude.com/docs/en/context-window#what-survives-compaction)
 - A Bash command that counts as a read loads a matching path-scoped rule or subdirectory CLAUDE.md; the
   documentation does not say whether one that printed none of the file's text, as when a search matches nothing,
   still loads them. It says such a command still leaves the read-before-edit check in place.
   [tools-reference › Edit tool behavior](https://code.claude.com/docs/en/tools-reference#edit-tool-behavior)
-- The documentation does not say what triggers a rules file in a subdirectory's `.claude/rules/` to load, how deep below
-  the working directory such directories are found, whether a `paths` field in such a rule must also match, or what
-  happens to it after compaction or a mid-session edit, which it states for path-scoped rules and nested CLAUDE.md
-  files.
-  [memory › Claude ignores the end of my subdirectory CLAUDE.md](https://code.claude.com/docs/en/memory#claude-ignores-the-end-of-my-subdirectory-claude-md),
-  [context-window › What survives compaction](https://code.claude.com/docs/en/context-window#what-survives-compaction),
+- The documentation does not say how deep below the working directory `.claude/rules/` directories in subdirectories
+  are found, whether a `paths` field in such a rule must also match, or when a mid-session edit to one takes effect,
+  which it states for path-scoped rules and nested CLAUDE.md files.
+  [memory › Set up rules](https://code.claude.com/docs/en/memory#set-up-rules),
   [prompt-caching › Editing CLAUDE.md mid-session](https://code.claude.com/docs/en/prompt-caching#editing-claude-md-mid-session)

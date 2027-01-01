@@ -15,17 +15,17 @@ Making several tools work together, and keeping the whole setup within Claude's 
   | **Hook + MCP** | A hook triggers external actions through MCP | Post-edit hook sends a Slack notification when Claude modifies critical files |
 
   [features-overview › Combine features](https://code.claude.com/docs/en/features-overview#combine-features)
-- "Hook output lands in context. A `PostToolUse` hook that runs your linter feeds results back as text Claude reads;
-  a `/fix-lint` skill tells Claude how to resolve them."
+- "Pair a hook with a skill. Use a `PostToolUse` hook to run your linter and send the errors to Claude. To give Claude
+  your own rules for fixing the errors, write a skill such as `/fix-lint`."
   [features-overview › Compare similar features](https://code.claude.com/docs/en/features-overview#compare-similar-features)
-- Check: where a hook reports problems Claude must fix, Claude has the knowledge to fix them.
+- Check: where a hook reports problems Claude must fix, does Claude have the knowledge to fix them?
 
 ## Instructions at several levels add up
 
-- "CLAUDE.md files are additive: all levels contribute content to Claude's context simultaneously." "When
-  instructions conflict, Claude uses judgment to reconcile them."
-  [features-overview › Understand how features layer](https://code.claude.com/docs/en/features-overview#understand-how-features-layer)
-- Check: a new instruction is placed at one level, and does not repeat or contradict one at another level.
+- Where CLAUDE.md files exist in two places, such as a personal one and a project one, "all of them apply. When
+  CLAUDE.md instructions conflict, Claude may follow either one, so keep them consistent."
+  [features-overview › Precedence among personal, project, and organization features](https://code.claude.com/docs/en/features-overview#understand-how-features-layer)
+- Check: is each new instruction placed at one level, with no repeat or contradiction of one at another level?
 
 ## The whole setup has a context budget
 
@@ -35,7 +35,7 @@ Making several tools work together, and keeping the whole setup within Claude's 
 
   | Feature | When it loads | What loads | Context cost |
   | - | - | - | - |
-  | **CLAUDE.md** | Session start | Full content of each file that loads at session start | Every request |
+  | **CLAUDE.md** | Session start | Content of each file that loads at session start | Every request |
   | **Output styles** | Session start, and again when you switch styles | The active style's full instructions; nothing for the Default style | Every request |
   | **Skills** | Session start + when used | Descriptions at start, full content when used | Low (descriptions every request)\* |
   | **MCP servers** | Session start | Tool names; full schemas on demand | Low until a tool is used |
@@ -43,10 +43,11 @@ Making several tools work together, and keeping the whole setup within Claude's 
   | **Subagents** | When spawned | Fresh context with specified skills, or the parent conversation for a fork | Isolated from main session |
   | **Hooks** | On trigger | Nothing (runs externally) | Zero, unless hook returns additional context |
 
-  \*Setting `disable-model-invocation: true` in a skill's frontmatter keeps its description out of Claude's context.
+  \*Setting `disable-model-invocation: true` in a skill's frontmatter keeps its description out of Claude's context. For
+  a skill you didn't write, set `skillOverrides` in settings to do the same without editing its file.
   [features-overview › Understand context costs](https://code.claude.com/docs/en/features-overview#understand-context-costs)
   [features-overview › Context cost by feature](https://code.claude.com/docs/en/features-overview#context-cost-by-feature)
-- Check: a proposal says what it adds to every request, and prefers the tool that loads only when needed.
+- Check: does each proposal say what it adds to every request, and prefer the tool that loads only when needed?
 
 ## Skill descriptions do not overlap
 
@@ -55,5 +56,4 @@ Making several tools work together, and keeping the whole setup within Claude's 
   use a specific skill, invoke it with `/<name>`." User-only skills (`disable-model-invocation: true`) load nothing
   until invoked.
   [features-overview › Understand how features load](https://code.claude.com/docs/en/features-overview#understand-how-features-load)
-- Check: among skills Claude can invoke, is any `description` vague, or does it overlap another skill's
-  `description`?
+- Check: is every `description` among the skills Claude can invoke specific, and distinct from the others?

@@ -24,15 +24,15 @@ sound.
   including system prompt, system tools, MCP tools, memory files, skills, and conversation messages. Run it first to
   confirm whether your `CLAUDE.md` or rules are present at all.
   [debug-your-config › See what loaded into context](https://code.claude.com/docs/en/debug-your-config#see-what-loaded-into-context)
-- To confirm a project CLAUDE.md loaded, run `/context all` in a session and check the list under **Memory files**.
+- To confirm a project CLAUDE.md loaded, run `/context all` in a new session with Remote Control off and check the list
+  under **Memory files**.
   That list verifies the CLAUDE.md and CLAUDE.local.md files that should load at launch. If one is missing there,
   Claude can't see it. Use `/memory` to open and edit the files.
   [memory › Set up a project CLAUDE.md](https://code.claude.com/docs/en/memory#set-up-a-project-claude-md),
+  [best-practices › Keep CLAUDE.md short](https://code.claude.com/docs/en/best-practices#keep-claude-md-short),
   [large-codebases › Layer CLAUDE.md files by directory](https://code.claude.com/docs/en/large-codebases#layer-claude-md-files-by-directory),
   [memory › Claude isn't following my CLAUDE.md](https://code.claude.com/docs/en/memory#claude-isn’t-following-my-claude-md)
-- In fullscreen mode, `/context` alone collapses the per-item breakdown and the **Memory files** list; run
-  `/context all` to expand it.
-  [memory › Set up a project CLAUDE.md](https://code.claude.com/docs/en/memory#set-up-a-project-claude-md),
+- In fullscreen mode, `/context` collapses the per-item breakdown, so run `/context all` to expand it.
   [debug-your-config › See what loaded into context](https://code.claude.com/docs/en/debug-your-config#see-what-loaded-into-context)
 - A `CLAUDE.md` in a subdirectory of your working directory doesn't appear under **Memory files**, because it loads on
   demand rather than at launch. When it loads, a `Loaded` line with its path appears in the terminal. To test a new
@@ -49,7 +49,7 @@ sound.
 
   | Command | Shows |
   | :- | :- |
-  | `/memory` | Memory file locations across user and project scopes with the option to open each in your editor, plus access to the auto memory folder and the auto memory toggle |
+  | `/memory` | Memory file locations across user and project scopes with the option to open each in your editor, plus access to saved memories and the auto memory toggle |
   | `/hooks` | Active hook configurations |
   | `/permissions` | Resolved allow and deny rules currently in effect |
   | `/doctor` | Setup checkup: installation health, invalid settings files, unused extensions, duplicate [subagent](https://code.claude.com/docs/en/sub-agents) names in the same directory, and checked-in `CLAUDE.md` content Claude can derive from the codebase, with proposed fixes |
@@ -106,7 +106,7 @@ sound.
   1. Look for a `CLAUDE.md`, `.claude/CLAUDE.md`, or `CLAUDE.local.md` in your working directory or any directory
      above it, other than your `~/.claude/CLAUDE.md`. If you find one, Claude reads it instead of `AGENTS.md` unless
      you set **Project instructions** to `claude-md-and-agents-md`.
-  2. Type `/config` in your session to open the settings panel and confirm **Project instructions** isn't set to
+  2. Type `/config` in a terminal session to open the settings panel and confirm **Project instructions** isn't set to
      `claude-md` or `managed-only`. If you don't see the setting there at all, your session is one that
      [can't load `AGENTS.md`](https://code.claude.com/docs/en/memory#when-agents-md-support-is-unavailable).
 - To check whether Claude read your `AGENTS.md`, run `/memory` and look for its path in the list. `/context`
@@ -126,9 +126,7 @@ sound.
   subdirectory that contains a nested `CLAUDE.md` or when conditional rules with `paths:` frontmatter match. The hook
   runs asynchronously for observability purposes.
   [hooks › InstructionsLoaded](https://code.claude.com/docs/en/hooks#instructionsloaded)
-- It doesn't fire when Claude reads `AGENTS.md` directly through the **Project instructions** setting. It does fire
-  when a `CLAUDE.md` imports your `AGENTS.md`, with `load_reason` set to `include` as for any other imported file, and
-  when `CLAUDE.md` is a symlink to it, as a normal `CLAUDE.md` load.
+- It also fires when Claude reads `AGENTS.md` directly.
   [hooks › InstructionsLoaded](https://code.claude.com/docs/en/hooks#instructionsloaded)
 - The matcher runs against `load_reason`. For example, `"matcher": "session_start"` fires only for files loaded at
   session start, and `"matcher": "path_glob_match|nested_traversal"` fires only for lazy loads.
@@ -169,9 +167,8 @@ sound.
   | Subdirectory `CLAUDE.md` instructions seem ignored | Subdirectory files load on demand, not at session start | To load a subdirectory's `CLAUDE.md`, ask Claude to read another file in that subdirectory. See [when subdirectory files load](https://code.claude.com/docs/en/memory#how-claude-md-files-load). |
   | Subagent ignores `CLAUDE.md` instructions | The built-in Explore and Plan agents skip `CLAUDE.md` at startup. A custom subagent loads it the same way the main conversation does, unless it has [`omitClaudeMd`](https://code.claude.com/docs/en/sub-agents#supported-frontmatter-fields) set in its definition | For Explore or Plan, restate the instruction in your delegating prompt. For a subagent that sets `omitClaudeMd`, remove the field. For any other custom subagent, put critical instructions in the agent file body, which becomes the agent's system prompt. See [what loads at startup](https://code.claude.com/docs/en/sub-agents#what-loads-at-startup). |
 
-- If an instruction disappeared after compaction, it was given only in conversation, lives in a nested CLAUDE.md that
-  hasn't reloaded yet, or is a path-scoped rule that hasn't matched a file since. Add conversation-only instructions
-  to CLAUDE.md to make them persist.
+- If an instruction disappeared after compaction, it was given only in conversation or is in a file that loads on
+  demand and hasn't loaded again yet. Add conversation-only instructions to CLAUDE.md to make them persist.
   [memory › Instructions seem lost after `/compact`](https://code.claude.com/docs/en/memory#instructions-seem-lost-after-/compact)
 - If `/context` confirms the file loaded but Claude still isn't following a particular instruction, the issue is
   likely how the instruction is written rather than whether it loaded. Adherence drops when an instruction is vague
@@ -187,13 +184,18 @@ sound.
   [glossary › System reminder](https://code.claude.com/docs/en/glossary#system-reminder)
 - To debug a CLAUDE.md Claude isn't following, also:
   [memory › Claude isn't following my CLAUDE.md](https://code.claude.com/docs/en/memory#claude-isn’t-following-my-claude-md)
+  - If you set `CLAUDE_CONFIG_DIR`, instruction files in `~/.claude` can stop loading. To keep your existing
+    `CLAUDE.md` file loading, add `@~/.claude/CLAUDE.md` to `$CLAUDE_CONFIG_DIR/CLAUDE.md`. A notice that
+    `~/.claude/CLAUDE.md` no longer loads, or that it and `~/.claude/rules` `no longer load here because
+    CLAUDE_CONFIG_DIR is set`, has the same cause; to keep your rules, make that directory's `rules` folder a symlink to
+    `~/.claude/rules`. [errors › Find your error](https://code.claude.com/docs/en/errors#find-your-error)
   - Make instructions more specific: "Use 2-space indentation" works better than "format code nicely."
   - Look for conflicting instructions across CLAUDE.md files. If two files give different guidance for the same
     behavior, Claude may pick one arbitrarily.
   - Check whether your instruction competes with guidance Claude Code adds on its own. If your CLAUDE.md sets commit
     or pull request rules, turn off the built-in ones with
-    [`includeGitInstructions`](https://code.claude.com/docs/en/settings-reference#includegitinstructions) and set the
-    attribution text with [`attribution`](https://code.claude.com/docs/en/settings-reference#attribution).
+    [`includeGitInstructions`](https://code.claude.com/docs/en/settings-reference#includegitinstructions) or change
+    the attribution text with [`attribution`](https://code.claude.com/docs/en/settings-reference#attribution).
   - When a background session has made code changes in a worktree Claude entered, your git instructions take
     precedence: if the task, `CLAUDE.md`, or memory says you handle committing or pushing yourself, Claude leaves git
     to you.
@@ -206,8 +208,8 @@ sound.
   to do.
   [memory › Claude isn't following my CLAUDE.md](https://code.claude.com/docs/en/memory#claude-isn’t-following-my-claude-md)
 - CLAUDE.md works well for the kinds of guidance you'd give a new teammate, such as project conventions, build
-  commands, and where files belong. Use permissions or hooks, not CLAUDE.md, for security boundaries and anything that
-  must never happen, where you need a guarantee instead of guidance.
+  commands, and where files belong. To block an action, use permissions or hooks. A Bash or PowerShell permission
+  rule can miss the same command written another way, so it isn't a security boundary.
   [debug-your-config › See what loaded into context](https://code.claude.com/docs/en/debug-your-config#see-what-loaded-into-context)
 - For instructions you want at the system prompt level, use
   [`--append-system-prompt`](https://code.claude.com/docs/en/cli-reference#system-prompt-flags). You pass it at launch,
@@ -238,7 +240,7 @@ sound.
   or biology material can trip the classifier on that context alone.
   [model-config › Check what triggered fallback](https://code.claude.com/docs/en/model-config#check-what-triggered-fallback)
 - To check whether customizations are the trigger, start a session with `claude --safe-mode`. Git status and directory
-  names are not customizations and are still included.
+  names are still included.
   [model-config › Check what triggered fallback](https://code.claude.com/docs/en/model-config#check-what-triggered-fallback)
 
 ## Check a file over its per-file limit
@@ -261,17 +263,16 @@ sound.
 ## Test against a clean configuration
 
 - Start with `claude --safe-mode`, which launches a session with your customizations disabled, including `CLAUDE.md`,
-  skills, plugins, MCP servers, custom commands, custom output styles, and custom keybindings.
+  skills, plugins, MCP servers, custom commands, custom output styles, custom keybindings, auto memory, workflows,
+  custom themes, LSP servers, and status line and file-suggestion commands.
   Authentication, model selection, built-in tools, and permissions work normally. If the problem disappears in safe
   mode, you've narrowed the cause to one of the items you turned off.
   [debug-your-config › Test against a clean configuration](https://code.claude.com/docs/en/debug-your-config#test-against-a-clean-configuration)
-- Setting `CLAUDE_CODE_SAFE_MODE` to `1` starts in safe mode, equivalent to passing `--safe-mode`. What does not load
-  includes CLAUDE.md, plugins, MCP servers, output styles, workflows, custom themes, custom keybindings, status
-  line and file-suggestion commands, LSP servers, and auto memory. Directly spawned child processes inherit the
-  variable.
+- Setting `CLAUDE_CODE_SAFE_MODE` to `1` starts in safe mode. With `--bg`, pass `--safe-mode` instead.
   [env-vars › Variables](https://code.claude.com/docs/en/env-vars#variables)
-- Safe mode still applies settings policy from your organization. Managed plugins, skills, `CLAUDE.md`, and MCP
-  servers are turned off.
+- If your organization manages Claude Code, the policy in managed settings, status line and file-suggestion commands
+  set there, and your organization's mods stay on in safe mode. Managed skills, `CLAUDE.md` files and MCP servers are
+  turned off, as are the MCP servers in force-enabled plugins.
   [debug-your-config › Test against a clean configuration](https://code.claude.com/docs/en/debug-your-config#test-against-a-clean-configuration)
 - If the problem persists in safe mode, or your settings themselves are suspect, start a session with none of your own
   configuration. With no Claude Code session running, create an empty directory and change into it, then set
@@ -336,13 +337,18 @@ sound.
   | :- | :- |
   | `/doctor [prompt-audit [path]]` | **[Skill](https://code.claude.com/docs/en/skills#bundled-skills).** Run a setup checkup that diagnoses installation, settings, extension, and `CLAUDE.md` problems and proposes fixes that Claude applies after you confirm. For what the checkup covers, or to audit your instructions with `prompt-audit` instead, see [Check your setup with `/doctor`](https://code.claude.com/docs/en/skills#check-your-setup-with-/doctor). Alias: `/checkup` |
 
-- If one of your instruction files is over the recommended length, you see a warning at startup and when you run
-  `/status`. You also see a warning when files that are each within that length add up past a combined limit at
-  session start. Each CLAUDE.md, rules file, and `@path` import counts as a separate file.
+- In the terminal, you see a warning in `/status` when a CLAUDE.md, rules file, or `@path` import that loads at session
+  start is too large. With a 200K context window, the warning starts at 40,000 characters per file. You also see a
+  warning when files under that size add up past a combined limit.
   [memory › My CLAUDE.md is too large](https://code.claude.com/docs/en/memory#my-claude-md-is-too-large)
 - For a CLAUDE.md that is too large, use path-scoped rules to load instructions only when Claude works with matching
   files, or trim content that isn't needed in every session.
   [memory › My CLAUDE.md is too large](https://code.claude.com/docs/en/memory#my-claude-md-is-too-large)
+- On a current native 1M model, sending more than about 180K tokens of system prompt, tools, and instruction files with
+  each request raises that conversation's auto-compact window above 400K. If you see the notice
+  `Raised this conversation's auto-compact window`, use fewer tools or shorter instruction files, because a smaller
+  window can refill right after each compaction. In a terminal session, run `/autocompact` to see the raised size.
+  [model-config › Sessions that run past 400K by default](https://code.claude.com/docs/en/model-config#sessions-that-run-past-400k-on-auto)
 
 ## Not stated by the documentation
 
@@ -357,8 +363,8 @@ sound.
   rules in `~/.claude/rules/`.
   [hooks › InstructionsLoaded](https://code.claude.com/docs/en/hooks#instructionsloaded),
   [memory › Claude isn't following my CLAUDE.md](https://code.claude.com/docs/en/memory#claude-isn’t-following-my-claude-md)
-- The warning's section does not say whether the recommended length behind the startup warning is the 200-line figure
-  given for files that consume more context, or what the combined limit is.
+- The warning's section gives the per-file threshold for a 200K context window only; the documentation does not say
+  what it is for a 1M window, or what the combined limit is.
   [memory › My CLAUDE.md is too large](https://code.claude.com/docs/en/memory#my-claude-md-is-too-large)
 - `/doctor prompt-audit` covers rules files and `AGENTS.md`; the documentation does not say whether the `/doctor`
   checkup proposes trims for rules files or `AGENTS.md`.

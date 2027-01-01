@@ -18,17 +18,17 @@ Writing a `type: "prompt"` or `type: "agent"` hook: supported events, configurat
   `PostToolBatch`, `PostToolUse`, `PostToolUseFailure`, `PreToolUse`, `Stop`, `SubagentStop`, `TaskCompleted`,
   `TaskCreated`, `TeammateIdle`, `UserPromptExpansion`, `UserPromptSubmit`.
   [hooks › Prompt-based hooks](https://code.claude.com/docs/en/hooks#prompt-based-hooks)
-- `PermissionRequest` supports `command`, `http`, `mcp_tool`, and `prompt` hooks but not `agent` hooks. If you
-  configure an agent hook on this event, Claude Code skips it and the permission flow proceeds unchanged. To allow
-  or deny from a hook, return the decision object from a command or HTTP hook.
+- `PermissionRequest` supports `command`, `http`, `mcp_tool`, and `prompt` hooks. If you configure an agent hook on
+  this event, Claude Code skips it and the permission flow proceeds unchanged. To allow or deny from a hook, return
+  the decision object from a command, HTTP, or MCP tool hook.
   [hooks › Prompt-based hooks](https://code.claude.com/docs/en/hooks#prompt-based-hooks)
 - Events that support `command`, `http`, and `mcp_tool` hooks but not `prompt` or `agent`: `ConfigChange`,
-  `CwdChanged`, `DirectoryAdded`, `Elicitation`, `ElicitationResult`, `FileChanged`, `MessageDisplay`, `Notification`,
-  `PostCompact`, `PostModelSwitch`, `PreCompact`, `PreModelSwitch`, `SessionEnd`, `StopFailure`, `SubagentStart`,
-  `WorktreeCreate`, `WorktreeRemove`.
+  `CwdChanged`, `DirectoryAdded`, `Elicitation`, `ElicitationResult`, `FileChanged`, `Interrupt`, `MessageDisplay`,
+  `Notification`, `PostCompact`, `PostModelSwitch`, `PreCompact`, `PreModelSwitch`, `PreSkillShellCommand`,
+  `SessionEnd`, `StopFailure`, `SubagentStart`, `WorktreeCreate`, `WorktreeRemove`.
   [hooks › Prompt-based hooks](https://code.claude.com/docs/en/hooks#prompt-based-hooks)
-- `SessionStart` and `Setup` support `command` and `mcp_tool` hooks. They don't support `http`, `prompt`, or `agent`
-  hooks.
+- `Setup` and `SessionStart` support fewer hook types: `Setup` only `command` hooks, and `SessionStart` only `command`
+  and `mcp_tool` hooks.
   [hooks › Prompt-based hooks](https://code.claude.com/docs/en/hooks#prompt-based-hooks)
 
 ## Prompt hooks
@@ -39,8 +39,7 @@ Writing a `type: "prompt"` or `type: "agent"` hook: supported events, configurat
   automatically.
   [hooks-guide › Prompt-based hooks](https://code.claude.com/docs/en/hooks-guide#prompt-based-hooks),
   [hooks › How prompt-based hooks work](https://code.claude.com/docs/en/hooks#how-prompt-based-hooks-work)
-- Set `type` to `"prompt"` and provide a `prompt` string instead of a `command`. Use the `$ARGUMENTS` placeholder to
-  inject the hook's JSON input data into your prompt text.
+- To configure a prompt hook, set the `type` field to `"prompt"`.
   [hooks › Prompt hook configuration](https://code.claude.com/docs/en/hooks#prompt-hook-configuration)
 
   ```json
@@ -78,6 +77,12 @@ Writing a `type: "prompt"` or `type: "agent"` hook: supported events, configurat
 
 - In a prompt or agent hook's `prompt`, escape with a backslash to include literal text: `\$1.00` renders as `$1.00`.
   [hooks › Prompt and agent hook fields](https://code.claude.com/docs/en/hooks#prompt-and-agent-hook-fields)
+- A message with `more than 4,000,000 characters` means a prompt or agent hook didn't run. If your `PreToolUse` prompt
+  or agent hook is over the limit, a tool call that Claude makes directly isn't blocked. Use a
+  [command hook](https://code.claude.com/docs/en/hooks#command-hook-fields), which has no such limit. For a call from
+  code in Code Mode, see
+  [Tool call ran after a hook failed](https://code.claude.com/docs/en/code-mode#tool-call-ran-after-a-hook-failed).
+  [errors › Skill, command, or hook over the 4,000,000-character limit](https://code.claude.com/docs/en/errors#skill-command-or-hook-over-the-4000000-character-limit)
 - A `SubagentStop` hook uses the same prompt format as a `Stop` hook to evaluate whether a subagent should stop. A
   `Stop` prompt can check several conditions at once:
   [hooks › Check multiple conditions before stopping](https://code.claude.com/docs/en/hooks#check-multiple-conditions-before-stopping)
@@ -111,14 +116,14 @@ Writing a `type: "prompt"` or `type: "agent"` hook: supported events, configurat
 
   | Field | Description |
   | :- | :- |
-  | `ok` | `true` to allow. For `false`, see the per-event behavior below |
+  | `ok` | For `true`, Claude Code handles the action as it would without this hook, so permission prompts still apply. For `false`, see the per-event behavior below |
   | `reason` | Required when `ok` is `false` |
   | `impossible` | Optional. The model returns it with `ok: false` when it judges the condition can never be satisfied. On `Stop` and `SubagentStop`, Claude Code then lets the turn end instead of feeding the reason back. Agent hooks and other events ignore it |
 
 - What happens on `ok: false` depends on the event:
   [hooks › Response schema](https://code.claude.com/docs/en/hooks#response-schema)
-  - `Stop` and `SubagentStop`: the reason is fed back to Claude as its next instruction and the turn continues,
-    unless the response also sets `impossible: true`, in which case Claude Code allows the stop and the turn ends.
+  - `Stop` and `SubagentStop`: the reason is fed back to Claude and the turn continues. If the response also sets
+    `impossible: true`, Claude Code allows the stop and the turn ends instead.
   - `PreToolUse`: the tool call is denied; by default the turn ends and the deny reason appears in the chat as a
     warning line. Set `continueOnBlock: true` to instead return the reason to Claude as the tool error so it can
     adjust and continue, equivalent to a command hook's `permissionDecision: "deny"`.
@@ -128,17 +133,17 @@ Writing a `type: "prompt"` or `type: "agent"` hook: supported events, configurat
     line. These events end the turn on `decision: "block"` regardless of `continue`.
   - `PostToolUseFailure` and `TaskCreated`: the reason is returned to Claude as a tool error and the turn continues,
     regardless of `continueOnBlock`.
-  - `TaskCompleted`: when it fires because a task is marked completed during a turn, the reason is returned to
-    Claude as a tool error and the turn continues, regardless of `continueOnBlock`. When it fires because a teammate
-    stops, it behaves like `TeammateIdle` and halts the teammate by default.
-  - `TeammateIdle`: by default the teammate stops and the reason appears as a warning line. Set
-    `continueOnBlock: true` to feed the reason back to the teammate and keep it working instead.
-  - `PermissionRequest`: `ok: false` has no effect. To deny an approval from a hook, use a
+  - `TaskCompleted` on a `TaskUpdate` call: Claude receives the reason as the tool result and the turn continues,
+    regardless of `continueOnBlock`.
+  - `TeammateIdle`, and `TaskCompleted` at the end of a teammate's turn: by default the teammate goes idle and the
+    reason appears in its transcript. Set `continueOnBlock: true` to send the reason to the teammate and keep it
+    working.
+  - `PermissionRequest`: `ok: false` doesn't deny the request. To deny an approval from a hook, use a
     [command hook](https://code.claude.com/docs/en/hooks#command-hook-fields) returning
     `hookSpecificOutput.decision.behavior: "deny"`.
   - `PermissionDenied`: `ok: false` has no effect because the denial already happened. The only output this event
-    reads is `hookSpecificOutput.retry`, which prompt and agent hooks can't set. They run on this event, but their
-    output is discarded. Use a [command hook](https://code.claude.com/docs/en/hooks#command-hook-fields) to return `retry`.
+    reads is `hookSpecificOutput.retry`, which prompt and agent hooks can't set. Use a
+    [command hook](https://code.claude.com/docs/en/hooks#command-hook-fields) to return `retry`.
 - If you need finer control on any event, use a [command hook](https://code.claude.com/docs/en/hooks#command-hook-fields) with the per-event fields
   described in [Decision control](https://code.claude.com/docs/en/hooks#decision-control).
   [hooks › Response schema](https://code.claude.com/docs/en/hooks#response-schema)
@@ -155,25 +160,31 @@ Writing a `type: "prompt"` or `type: "agent"` hook: supported events, configurat
   [hooks › How agent hooks work](https://code.claude.com/docs/en/hooks#how-agent-hooks-work)
 - After up to 50 turns, the agent hook's subagent returns a structured `{ "ok": true/false }` decision.
   [hooks › How agent hooks work](https://code.claude.com/docs/en/hooks#how-agent-hooks-work)
-- Claude Code allows the action if `ok` is `true`. If `ok` is `false`, it handles the block the same way as a prompt
-  hook with `continueOnBlock: true` on that event, so on `PreToolUse` and `PostToolUse` the turn continues.
+- If `ok` is `false`, Claude Code handles the block as it does for a prompt hook with `continueOnBlock: true` on that
+  event, so on `PreToolUse` and `PostToolUse` the turn continues.
   [hooks › How agent hooks work](https://code.claude.com/docs/en/hooks#how-agent-hooks-work),
   [hooks-guide › Agent-based hooks](https://code.claude.com/docs/en/hooks-guide#agent-based-hooks)
-- Set `type` to `"agent"` and provide a `prompt` string, using `$ARGUMENTS` as a placeholder for the hook input JSON.
-  The fields are the same as for prompt hooks, except that agent hooks have a longer default timeout of 60 seconds
-  and no `continueOnBlock` field.
-  [hooks › Agent hook configuration](https://code.claude.com/docs/en/hooks#agent-hook-configuration)
-- The response schema is `{ "ok": true }` to allow or `{ "ok": false, "reason": "..." }` to block.
+- To configure an agent hook, set the `type` field to `"agent"`. In your prompt text, use `$ARGUMENTS` as a
+  placeholder for the hook input JSON. The fields are the same as for prompt hooks, except that agent hooks have
+  their own default timeout, 60 seconds, or 30 on `UserPromptSubmit`, and no `continueOnBlock` field.
+  [hooks › Agent hook configuration](https://code.claude.com/docs/en/hooks#agent-hook-configuration),
+  [hooks-guide › Limitations](https://code.claude.com/docs/en/hooks-guide#limitations)
+- The response schema is `{ "ok": false, "reason": "..." }` to block the action and `{ "ok": true }` otherwise.
   [hooks › Agent hook configuration](https://code.claude.com/docs/en/hooks#agent-hook-configuration)
 
   ```json
   {
     "type": "agent",
-    "prompt": "Verify that all unit tests pass. Run the test suite and check the results. $ARGUMENTS",
+    "prompt": "Verify that all unit tests pass. Run `npm test` and check the results. $ARGUMENTS",
     "timeout": 120
   }
   ```
 
+- Agent hooks run in
+  [`dontAsk` mode](https://code.claude.com/docs/en/permission-modes#allow-only-pre-approved-tools-with-dontask-mode),
+  so Claude Code denies commands that need approval. To let this example hook run your tests, add an
+  [allow rule](https://code.claude.com/docs/en/permissions#bash) such as `Bash(npm test *)`.
+  [hooks › Agent hook configuration](https://code.claude.com/docs/en/hooks#agent-hook-configuration)
 - When verification requires inspecting files or running commands, use `type: "agent"` hooks; use them when you need
   to verify something against the actual state of the codebase.
   [hooks-guide › Agent-based hooks](https://code.claude.com/docs/en/hooks-guide#agent-based-hooks)
@@ -183,9 +194,6 @@ Writing a `type: "prompt"` or `type: "agent"` hook: supported events, configurat
 
 ## Not stated by the documentation
 
-- What a prompt hook's `ok: true` does on `PermissionRequest`: the documentation says `ok: false` has no effect there
-  and that allowing or denying needs a command or HTTP hook, but doesn't say whether `ok: true` approves.
-  [hooks › Response schema](https://code.claude.com/docs/en/hooks#response-schema)
 - Which tools an agent hook's subagent can use beyond "tools like Read, Grep, and Glob", and whether that set can be
   changed.
   [hooks › How agent hooks work](https://code.claude.com/docs/en/hooks#how-agent-hooks-work)

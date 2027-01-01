@@ -14,7 +14,7 @@ directories and sparse worktrees.
 ## Symlinks
 
 - The `.claude/rules/` directory supports symlinks, so you can maintain a shared set of rules and link them into
-  multiple projects. Circular symlinks are detected and handled gracefully.
+  multiple projects.
   [memory › Share rules across projects with symlinks](https://code.claude.com/docs/en/memory#share-rules-across-projects-with-symlinks)
   - A symlink can link a whole shared directory or an individual file:
 
@@ -27,14 +27,9 @@ directories and sparse worktrees.
   rules don't load until you approve external imports for the project, and after that only the ones without a
   `paths` field load.
   [memory › Share rules across projects with symlinks](https://code.claude.com/docs/en/memory#share-rules-across-projects-with-symlinks)
-- Claude Code asks for that approval once per project, in a dialog at the start of an interactive session. The
-  dialog lists the linked rule files alongside any external `@path` imports.
-  [memory › Share rules across projects with symlinks](https://code.claude.com/docs/en/memory#share-rules-across-projects-with-symlinks)
 - To load shared rules without that approval, keep them in `~/.claude/rules/`, where they apply to every project on
-  your machine; in Cowork sessions on your desktop, a symlink there that points outside the working directory is
-  skipped.
-  [memory › Share rules across projects with symlinks](https://code.claude.com/docs/en/memory#share-rules-across-projects-with-symlinks),
-  [memory › Import additional files](https://code.claude.com/docs/en/memory#import-additional-files)
+  your machine.
+  [memory › Share rules across projects with symlinks](https://code.claude.com/docs/en/memory#share-rules-across-projects-with-symlinks)
 - Claude Code refuses a write with `Refusing to write into symlinked directory: <path>` when the directory that holds
   the file is itself a symbolic link, for example a project's `.claude/` directory linked to another location.
   [errors › Refusing to read, write, or search a path](https://code.claude.com/docs/en/errors#refusing-after-a-symlink-changed)
@@ -42,9 +37,6 @@ directories and sparse worktrees.
   path under `/net` or `/Network`, the linked instructions don't load: Claude Code doesn't follow the link, because
   looking up such a path can contact the host it names. `\\wsl$` paths don't count as network paths.
   [memory › Share rules across projects with symlinks](https://code.claude.com/docs/en/memory#share-rules-across-projects-with-symlinks)
-- In Cowork sessions on your desktop, Claude Code skips a symlinked `~/.claude/rules/` directory or rule file that
-  points outside the working directory, and a `~/.claude/CLAUDE.md` that is itself a symlink or hard link.
-  [memory › Import additional files](https://code.claude.com/docs/en/memory#import-additional-files)
 
 ## Imports
 
@@ -58,16 +50,14 @@ directories and sparse worktrees.
   ```
 
 - An import in a project-level memory file is external when its path resolves outside your working directory, like
-  that home-directory import. The first time Claude Code encounters external imports in a project, it shows an
+  that home-directory import. The first time you start an interactive terminal session in a project with external
+  imports, Claude Code shows an
   approval dialog listing the files. If you decline, the imports stay disabled and the dialog doesn't appear again.
   [memory › Import additional files](https://code.claude.com/docs/en/memory#import-additional-files)
 - The dialog protects you from files other people commit to a shared project. User-scope memory files, such as
   `~/.claude/CLAUDE.md` and `~/.claude/rules/`, are files you wrote yourself: except in Cowork sessions on your
   desktop, Claude Code loads their imports without the dialog and trusts them like the rest of your personal
   configuration.
-  [memory › Import additional files](https://code.claude.com/docs/en/memory#import-additional-files)
-- In Cowork sessions on your desktop, Claude Code skips any import in a user-scope file that resolves to a path
-  outside the session's working directory and loads the rest of the file.
   [memory › Import additional files](https://code.claude.com/docs/en/memory#import-additional-files)
 
 ## Additional directories
@@ -111,7 +101,7 @@ directories and sparse worktrees.
 
   | Added with | Loads CLAUDE.md and rules | Loads skills |
   | :- | :- | :- |
-  | `additionalDirectories` setting | Never | Never |
+  | `additionalDirectories` setting | No | [When you set it in `.claude/settings.local.json`](https://code.claude.com/docs/en/permissions#load-skills-from-a-listed-directory) |
   | `--add-dir` flag or `/add-dir` command | Only with `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD` | Yes |
 
 - Passing `--add-dir` at launch grants access at runtime without editing settings, as in
@@ -141,8 +131,7 @@ directories and sparse worktrees.
   }
   ```
 
-- Paths in `sparsePaths` are relative to the repository root, regardless of which subdirectory you start Claude
-  from. Any directory paths work, not only package roots.
+- Paths in `sparsePaths` are relative to the repository root.
   [large-codebases › Check out only the directories you need](https://code.claude.com/docs/en/large-codebases#check-out-only-the-directories-you-need)
 - If everyone working in this directory needs the same paths, commit the setting to `.claude/settings.json`. The
   lists merge across scopes, so `.claude/settings.local.json` can add paths to the committed list but not remove

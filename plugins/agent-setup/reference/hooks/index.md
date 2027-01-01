@@ -14,27 +14,28 @@ return, how to turn hooks off, and how to find out why one didn't run.
   A hook's `"allow"` doesn't bypass deny rules, and a matching ask rule still prompts.
   See [input-output.md › Exit codes](input-output.md) and
   [tool-events.md › Hook decisions and permission rules](tool-events.md).
-- Only exit code 2 blocks. Exit code 1, a timeout or a script that can't start is a non-blocking error and the action
-  proceeds, so a hook meant to enforce a policy must use `exit 2`, and set `"onFailure": "block"` on a `command` or
-  `http` hook for its failures to block too.
-  See [input-output.md › Exit codes](input-output.md) and
-  [input-output.md › Block the action when a hook fails](input-output.md).
+- Among exit codes, only 2 blocks. On most events, exit code 1, a timeout or a script that can't start is a non-blocking
+  error and the action proceeds, so a hook meant to enforce a policy must use `exit 2`, and set `"onFailure": "block"`
+  on a `command`, `http` or `mcp_tool` hook for its failures to block too.
+  See [input-output.md › Exit codes](input-output.md) and [input-output.md › Block the action when a hook
+  fails](input-output.md).
 - `additionalContext` and `permissionDecision` belong inside `hookSpecificOutput`; at the top level Claude Code ignores
   them without reporting an error.
   See [troubleshooting.md › Hook JSON has no effect](troubleshooting.md).
-- Stdout that doesn't start with `{`, such as a shell profile's unconditional `echo` before the JSON, is treated as
-  plain text and the JSON is ignored; on exit 0 nothing shows in the transcript.
+- Unless the hook is async, stdout that isn't wrapped in `{` and `}`, such as a shell profile's unconditional `echo`
+  before the JSON, is treated as plain text and the JSON is ignored; on exit 0 nothing shows in the transcript.
   See [troubleshooting.md › Hook JSON has no effect](troubleshooting.md).
 - Matchers are case-sensitive, and a matcher of only letters, digits, `_`, `-`, spaces, `,` and `|` is compared as an
   exact string, so `mcp__memory` matches no tool; write `mcp__memory__.*`.
   See [configuring.md › Matching MCP tools](configuring.md) and
   [troubleshooting.md › A hook never fires](troubleshooting.md).
 - A `matcher` on an event without matcher support is silently ignored, and a hook with `if` set on an event other than
-  `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `PermissionRequest` or `PermissionDenied` never runs.
+  `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `PermissionRequest`, `PermissionDenied` or `PreSkillShellCommand`
+  never runs.
   See [configuring.md › Matchers](configuring.md) and
   [configuring.md › Handler types and common fields](configuring.md).
-- A `matcher` that is a JSON array never fires; under `PreToolUse` or `PermissionRequest`, none of that file's other
-  hooks load either.
+- A `matcher` that is a JSON array never fires; under `PreToolUse`, `PermissionRequest` or `PreSkillShellCommand`, none
+  of that file's other hooks load either.
   See [troubleshooting.md › Check that a hook loaded](troubleshooting.md).
 - Hooks go under the `"hooks"` key of a settings file; only plugins load a separate `hooks/hooks.json`, and a plugin's
   hooks file without the top-level `"hooks"` wrapper fails to load.
@@ -49,7 +50,8 @@ return, how to turn hooks off, and how to find out why one didn't run.
 - `updatedInput` replaces the entire input object, so include unchanged fields alongside modified ones.
   See [tool-events.md › PreToolUse](tool-events.md).
 - A Stop hook that blocks should check `stop_hook_active` and exit early when it is `true`; after stop hooks have
-  continued the turn eight times in a row, Claude Code overrides the next block and ends the turn.
+  continued the turn eight times in a row with no tool call from Claude in between, Claude Code overrides the next block
+  and ends the turn.
   See [troubleshooting.md › Stop hook hits the block cap](troubleshooting.md) and [events.md › Stop](events.md).
 - In shell form, wrap each path placeholder such as `${CLAUDE_PLUGIN_ROOT}` in double quotes, or set `args` to run
   the command in exec form with no shell.
@@ -127,6 +129,7 @@ return, how to turn hooks off, and how to find out why one didn't run.
   - Auto mode and hooks
   - Mods and hooks
   - IDE tools in hooks
+  - Code Mode and hooks
   - Not stated by the documentation
 
 - [events.md](events.md): hooking every other event (the lifecycle and cadence, and for each non-tool event when it
@@ -136,6 +139,7 @@ return, how to turn hooks off, and how to find out why one didn't run.
   - Setup
   - UserPromptSubmit
   - UserPromptExpansion
+  - PreSkillShellCommand
   - MessageDisplay
   - SubagentStart
   - SubagentStop
@@ -143,6 +147,7 @@ return, how to turn hooks off, and how to find out why one didn't run.
   - TaskCompleted
   - Stop
   - StopFailure
+  - Interrupt
   - TeammateIdle
   - Notification
   - ConfigChange

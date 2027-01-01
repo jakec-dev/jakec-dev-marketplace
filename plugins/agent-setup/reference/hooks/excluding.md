@@ -51,9 +51,9 @@ boundary, and reviewing a plugin's hooks before installing.
 - Its reach depends on the file that carries it. In managed settings, Claude Code disables every configured hook,
   including managed ones, so a `PreToolUse` hook in your managed settings no longer blocks anything. It keeps running
   the hooks the Agent SDK registers in process. In any other settings file,
-  Claude Code disables user, project, local and plugin hooks; managed hooks, Agent SDK hooks, and hooks from plugins
-  force-enabled in managed `enabledPlugins` keep running. Only `disableAllHooks` set at the managed settings level can
-  disable managed hooks.
+  Claude Code disables project and local hooks, and in most cases user and plugin hooks; managed hooks, Agent SDK hooks,
+  and hooks from plugins force-enabled in managed `enabledPlugins` keep running. Only `disableAllHooks` set at the
+  managed settings level can disable managed hooks.
   [settings-reference › `disableAllHooks`](https://code.claude.com/docs/en/settings-reference#disableallhooks),
   [hooks › Disable or remove hooks](https://code.claude.com/docs/en/hooks#disable-or-remove-hooks),
   [plugins/mods/admin › Choose how much to allow](https://code.claude.com/docs/en/plugins/mods/admin#choose-how-much-to-allow)
@@ -68,10 +68,10 @@ boundary, and reviewing a plugin's hooks before installing.
 - The key also stops mods, which are plugins whose code registers hooks. In managed settings, the mods in every
   installed plugin stop, your organization's included. In any other settings file, the mods you installed stop and your
   organization's mods keep running. Mods built into Claude Code keep running in both cases, each with its own switch.
-  [settings-reference › `disableAllHooks`](https://code.claude.com/docs/en/settings-reference#disableallhooks),
-  [plugins/mods/reference › Settings and environment variables](https://code.claude.com/docs/en/plugins/mods/reference#settings-and-environment-variables)
-- An invalid `disableAllHooks` in a managed source, even a quoted boolean, is dropped with a warning and doesn't fail
-  closed, because enforcing `true` would also unload the hooks your own managed settings deploy.
+  [settings-reference › `disableAllHooks`](https://code.claude.com/docs/en/settings-reference#disableallhooks)
+- In settings you deploy, an invalid `disableAllHooks`, even a quoted boolean, is dropped with a warning, because
+  enforcing `true` would also unload your managed hooks. An invalid value from an embedding host can still turn off
+  user, project and local hooks.
   [managed-settings › Keys that fail closed](https://code.claude.com/docs/en/managed-settings#keys-that-fail-closed)
 
 ## Restricting hooks to managed ones
@@ -96,8 +96,7 @@ boundary, and reviewing a plugin's hooks before installing.
   Claude Code keep running. To block only users' mods, set
   `allowManagedModsOnly` instead, which leaves users' settings hooks running.
   [settings-reference › What runs under `allowManagedHooksOnly`](https://code.claude.com/docs/en/settings-reference#what-runs-under-allowmanagedhooksonly),
-  [plugins/mods/admin › Choose how much to allow](https://code.claude.com/docs/en/plugins/mods/admin#choose-how-much-to-allow),
-  [plugins/mods/reference › Settings and environment variables](https://code.claude.com/docs/en/plugins/mods/reference#settings-and-environment-variables)
+  [plugins/mods/admin › Choose how much to allow](https://code.claude.com/docs/en/plugins/mods/admin#choose-how-much-to-allow)
 - Claude Code also reads `statusLine` and `fileSuggestion` from managed settings only, following the status line and
   file suggestion gates. It disables plugins with a `command` source, including plugins force-enabled in managed
   `enabledPlugins`, unless `disableCommandPluginSources` is explicitly set to `false`. It blocks marketplace
@@ -108,13 +107,25 @@ boundary, and reviewing a plugin's hooks before installing.
   [hooks › Hook locations](https://code.claude.com/docs/en/hooks#hook-locations)
 - The `/goal` command can't run while `allowManagedHooksOnly` is set, because it depends on hooks.
   [settings-reference › What runs under `allowManagedHooksOnly`](https://code.claude.com/docs/en/settings-reference#what-runs-under-allowmanagedhooksonly)
+- Developers can edit a force-enabled plugin's hooks when Claude Code runs it from a copy in their `~/.claude/plugins`
+  directory, as it does for plugins from a remote marketplace. To make a hook harder to edit, choose one of these
+  setups:
+  [settings-reference › Make force-enabled plugin hooks harder to edit](https://code.claude.com/docs/en/settings-reference#make-force-enabled-plugin-hooks-harder-to-edit)
+  - Move the hook to the managed settings where you set `allowManagedHooksOnly`: it's then as hard to edit as those
+    settings, which a developer with admin rights on the machine can still change. Put any script it runs on each
+    machine in a directory that only an administrator can write to, parent directories included.
+  - Keep the hook in a plugin: on each machine, deploy the plugin's marketplace to a directory that only an
+    administrator can write to, parent directories included, declare that directory by absolute path in the managed
+    `extraKnownMarketplaces` setting, and list the plugin in the marketplace by relative path. Install any Node.js
+    packages it needs yourself, in the plugin's folder there. If you also restrict marketplaces with
+    `strictKnownMarketplaces`, add the marketplace directory to that list, or Claude Code refuses to register it.
 - Under `managedSourcesBehavior` set to `"merge"`, Claude Code treats `allowManagedHooksOnly` as a lock: it applies the
   strictest value any source sets, and a looser value applies only from the highest-ranked source.
   [managed-settings › Compose every managed source](https://code.claude.com/docs/en/managed-settings#compose-every-managed-source)
 - `strictPluginOnlyCustomization` with `"hooks"` in its array locks the `hooks` surface: Claude Code stops running
   hooks from user, project and local `settings.json`, and keeps running hooks in managed settings and hooks from
-  plugins other than skills-directory plugins. It also stops frontmatter hooks in agents from the sources that an
-  `agents` lock would block, and those agents still load while their own surface isn't locked. Scope: managed;
+  plugins other than skills-directory plugins. It also stops frontmatter hooks in personal and project agents, and in
+  agents under `--add-dir` directories; those agents still load while their own surface isn't locked. Scope: managed;
   default: not locked.
   [settings-reference › `strictPluginOnlyCustomization.hooks`](https://code.claude.com/docs/en/settings-reference#strictpluginonlycustomization-hooks)
 
@@ -126,12 +137,13 @@ boundary, and reviewing a plugin's hooks before installing.
 
 ## HTTP hook allowlists
 
-- `allowedHttpHookUrls` limits which URLs HTTP hooks can target. When defined at any settings level, Claude Code runs an
-  HTTP hook only if its URL matches the merged allowlist and blocks the rest without running them; an empty array
-  blocks every HTTP hook. Scope: any file, and arrays merge across settings files; type: array of URL patterns, with
-  `*` as a wildcard; default: unset, so any URL is allowed.
-  [settings-reference › `allowedHttpHookUrls`](https://code.claude.com/docs/en/settings-reference#allowedhttphookurls),
-  [hooks › Hook locations](https://code.claude.com/docs/en/hooks#hook-locations)
+- Set the two HTTP hook allowlists in managed settings to cover hooks your organization deploys, or in any settings
+  file to cover other hooks.
+  [hooks › Limit HTTP hooks](https://code.claude.com/docs/en/hooks#limit-http-hooks)
+- `allowedHttpHookUrls` limits which URLs HTTP hooks can target: Claude Code runs a covered hook only if its URL matches
+  a pattern in the list merged across settings files. Scope: any file, and arrays merge across settings files; type:
+  array of URL patterns, with `*` as a wildcard; default: unset, so any URL is allowed.
+  [settings-reference › `allowedHttpHookUrls`](https://code.claude.com/docs/en/settings-reference#allowedhttphookurls)
 
   ```json
   {
@@ -141,20 +153,17 @@ boundary, and reviewing a plugin's hooks before installing.
 
   This allows any URL under `https://hooks.example.com/` and any `http://localhost` URL.
 - Hostname matching is case-insensitive and treats `hooks.example.com.`, with the trailing dot that marks a fully
-  qualified domain name, the same as `hooks.example.com`. The allowlist applies to hooks from every source, including
-  managed settings.
+  qualified domain name, the same as `hooks.example.com`.
   In the Agent SDK's `managedSettings` option, Claude Code ignores a list with entries; pass it in the SDK's
   [`settings` option](https://code.claude.com/docs/en/agent-sdk/typescript#options) instead.
   [settings-reference › `allowedHttpHookUrls`](https://code.claude.com/docs/en/settings-reference#allowedhttphookurls)
-- `httpHookAllowedEnvVars` sets an outer limit on the `allowedEnvVars` list of every HTTP hook: a hook can put an
-  environment variable's value into a request header only if both its own `allowedEnvVars` and this key name it. Use it
-  to stop a hook from reading a secret it shouldn't, even when the hook's definition asks for it. Scope: any file, and
-  arrays merge across settings files; type: array of environment variable names; default: unset, so each hook's own
-  `allowedEnvVars` list applies. It applies to hooks from every source, including managed settings.
+- `httpHookAllowedEnvVars` limits which environment variables HTTP hooks can put in request headers: a covered hook can
+  use a variable only if both its own `allowedEnvVars` and this key's list, merged across settings files, name it.
+  Scope: any file, and arrays merge across settings files; type: array of environment variable names; default: unset,
+  so each hook's own `allowedEnvVars` list applies.
   In the Agent SDK's `managedSettings` option, Claude Code ignores a list with entries; pass it in the SDK's
   [`settings` option](https://code.claude.com/docs/en/agent-sdk/typescript#options) instead.
-  [settings-reference › `httpHookAllowedEnvVars`](https://code.claude.com/docs/en/settings-reference#httphookallowedenvvars),
-  [hooks › Hook locations](https://code.claude.com/docs/en/hooks#hook-locations)
+  [settings-reference › `httpHookAllowedEnvVars`](https://code.claude.com/docs/en/settings-reference#httphookallowedenvvars)
 
   ```json
   {
@@ -164,7 +173,7 @@ boundary, and reviewing a plugin's hooks before installing.
 
 - In a Claude apps gateway `managed` block with `policy_mode: layered`, the gateway refuses to start on
   `disableAllHooks`, `allowedHttpHookUrls` or `httpHookAllowedEnvVars` in any policy other than `match: {}`.
-  [claude-apps-gateway-config › Apply every matching policy](https://code.claude.com/docs/en/claude-apps-gateway-config#apply-every-matching-policy)
+  [claude-apps-gateway-config › Settings that `policy_mode: layered` refuses](https://code.claude.com/docs/en/claude-apps-gateway-config#apply-every-matching-policy)
 
 - When a managed source sets `allowedHttpHookUrls` or `httpHookAllowedEnvVars` to a value Claude Code can't read, it
   enforces an empty managed allowlist until you fix the value. An HTTP hook then runs only if another settings file
@@ -184,7 +193,7 @@ boundary, and reviewing a plugin's hooks before installing.
   [hooks › Workspace trust](https://code.claude.com/docs/en/hooks#workspace-trust),
   [headless › Start faster with bare mode](https://code.claude.com/docs/en/headless#start-faster-with-bare-mode)
 - Before you script `claude -p` over a repository you didn't write, review its `.claude/` settings files, start with
-  `--bare`, or turn hooks off for that run. `--bare` makes Claude Code read no hooks from the project; the project's
+  `--bare`, or turn hooks off for that run. `--bare` makes Claude Code skip hooks from the project; the project's
   `env` block and helpers such as `awsAuthRefresh` in its settings files still apply, and Claude Code reads
   `apiKeyHelper` only from `--settings`.
   [hooks › Workspace trust](https://code.claude.com/docs/en/hooks#workspace-trust),
@@ -198,7 +207,7 @@ boundary, and reviewing a plugin's hooks before installing.
 
   | What the repository supplies | You trusted only a parent folder | `claude -p` or the SDK, folder never trusted |
   | :- | :- | :- |
-  | [Hooks](https://code.claude.com/docs/en/hooks) in settings files, the [`env`](https://code.claude.com/docs/en/settings-reference#env) block and helper commands such as [`apiKeyHelper`](https://code.claude.com/docs/en/settings-reference#apikeyhelper), and a project skill's [hooks](https://code.claude.com/docs/en/hooks#hooks-in-skills-and-agents) and [`allowed-tools`](https://code.claude.com/docs/en/skills#pre-approve-tools-for-a-skill) | Used | Used. Workspace trust never gates a skill's `allowed-tools` in any session |
+  | [Hooks](https://code.claude.com/docs/en/hooks) in settings files, the [`env`](https://code.claude.com/docs/en/settings-reference#env) block and helper commands such as [`apiKeyHelper`](https://code.claude.com/docs/en/settings-reference#apikeyhelper), and a project skill's [hooks](https://code.claude.com/docs/en/hooks#hooks-in-skills-and-agents) and [`allowed-tools`](https://code.claude.com/docs/en/skills#pre-approve-tools-for-a-skill) | Used | Used |
   | Frontmatter hooks in a project [subagent](https://code.claude.com/docs/en/sub-agents#hooks-in-subagent-frontmatter), a project [`@skills-dir` plugin](https://code.claude.com/docs/en/plugins/loading#plugins-shared-through-a-repository), and [`extraKnownMarketplaces`](https://code.claude.com/docs/en/settings-reference#extraknownmarketplaces) entries from the repository or an `--add-dir` directory | Not used, and no dialog is offered | Not used |
 
 - To keep a repository's settings-file hooks from running under `claude -p`, pass `--setting-sources user`, or set the
@@ -224,21 +233,26 @@ boundary, and reviewing a plugin's hooks before installing.
 
 ## Session flags and environment variables
 
-- `--bare` skips auto-discovery of hooks, so a hook in a teammate's `~/.claude` won't run, because bare mode never
-  reads it. It sets `CLAUDE_CODE_SIMPLE`, and `CLAUDE_CODE_SIMPLE=1` disables auto-discovery of hooks and is equivalent
-  to `--bare`.
+- `--bare` skips auto-discovery of your hooks. Claude Code still reads settings files and their permission rules, but a
+  hook in `~/.claude/settings.json` won't run. It sets `CLAUDE_CODE_SIMPLE`, and `CLAUDE_CODE_SIMPLE=1` is equivalent
+  to passing `--bare`.
   [headless › Start faster with bare mode](https://code.claude.com/docs/en/headless#start-faster-with-bare-mode),
   [cli-reference › CLI flags](https://code.claude.com/docs/en/cli-reference#cli-flags),
   [env-vars › Variables](https://code.claude.com/docs/en/env-vars#variables)
 - Hooks still don't run in bare mode when you pass them with `--settings`, or in the `hooks/hooks.json` or `hooks`
-  manifest key of a plugin you load with a flag.
+  manifest key of a plugin you load with a flag. Agent SDK hook callbacks don't run either.
   [headless › Start faster with bare mode](https://code.claude.com/docs/en/headless#start-faster-with-bare-mode)
-- `--safe-mode` starts with all customizations disabled, and hooks do not load. Managed settings policy still applies,
-  including policy-configured hooks, but managed plugins do not load. `CLAUDE_CODE_SAFE_MODE=1` is equivalent: hooks do
-  not load, policy-configured hooks still apply, and managed plugins do not load.
-  Directly spawned child processes inherit the variable.
-  [cli-reference › CLI flags](https://code.claude.com/docs/en/cli-reference#cli-flags),
-  [env-vars › Variables](https://code.claude.com/docs/en/env-vars#variables),
+- `--bare` is the recommended mode for scripted and SDK calls that don't need hooks, and will become the default for
+  `-p` in a future release.
+  [headless › Start faster with bare mode](https://code.claude.com/docs/en/headless#start-faster-with-bare-mode)
+- In `--restricted` mode, hooks you pass with flags can still run commands.
+  [cli-reference › CLI flags](https://code.claude.com/docs/en/cli-reference#cli-flags)
+- `--safe-mode` starts with your customizations disabled, hooks included. `CLAUDE_CODE_SAFE_MODE=1` also starts safe
+  mode; with `--bg`, pass `--safe-mode` instead.
+  [debug-your-config › Test against a clean configuration](https://code.claude.com/docs/en/debug-your-config#test-against-a-clean-configuration),
+  [env-vars › Variables](https://code.claude.com/docs/en/env-vars#variables)
+- In safe mode, command, HTTP, prompt and agent hooks set in managed settings or in force-enabled plugins stay on, as do
+  your organization's mods.
   [debug-your-config › Test against a clean configuration](https://code.claude.com/docs/en/debug-your-config#test-against-a-clean-configuration)
 - `CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT` chooses between Claude Code's full system prompt and a shorter one with
   abbreviated tool descriptions: `1` uses the shorter prompt on any model, and `0`, `false`, `no` or `off` uses the
@@ -264,16 +278,16 @@ boundary, and reviewing a plugin's hooks before installing.
   | `PIP_INDEX_URL` or `NPM_CONFIG_REGISTRY` that contains a password | Keeps the URL and cuts the username and password from it |
   | `CLAUDE_CONFIG_DIR` | Removes it |
   | `GITHUB_TOKEN`, `GH_TOKEN`, `GH_ENTERPRISE_TOKEN`, `GITHUB_ENTERPRISE_TOKEN` | Leaves it in place, so that `gh` and scripts that call the GitHub API keep working |
-  | `HTTP_PROXY`, `HTTPS_PROXY` | Leaves it in place, including a [username and password in the URL](https://code.claude.com/docs/en/network-config#basic-authentication). The [sandbox](https://code.claude.com/docs/en/sandboxing#network-isolation) can set these variables itself for sandboxed commands |
+  | `HTTP_PROXY`, `HTTPS_PROXY` | Leaves it in place, including a [username and password in the URL](https://code.claude.com/docs/en/network-config#basic-authentication). The [sandbox](https://code.claude.com/docs/en/sandbox-setup#network-isolation) can set these variables itself for sandboxed commands |
   | `GIT_CONFIG_COUNT`, `GIT_CONFIG_KEY_<n>`, `GIT_CONFIG_VALUE_<n>` | Leaves it in place, whatever it holds |
   | A secret whose variable name and value don't look like a credential | Leaves it in place |
 
 ## The sandbox boundary
 
-- The sandbox wraps shell commands. Other processes Claude Code starts, including command hooks, run outside it with
-  your full access. To put them behind one boundary, run the Claude Code process itself in a container, virtual
-  machine, or the sandbox runtime.
-  [sandboxing › What runs outside the sandbox](https://code.claude.com/docs/en/sandboxing#what-runs-outside-the-sandbox)
+- Sandboxing covers the shell commands Claude runs and the programs they start. Programs configured in Claude Code,
+  such as command hooks, can run with the same access you have on your computer. To limit tools and commands that run
+  outside the sandbox, run Claude Code (local mode) in a container or virtual machine with a network allowlist.
+  [sandbox-reference › What runs outside the sandbox](https://code.claude.com/docs/en/sandbox-reference#what-runs-outside-the-sandbox)
 - The `permissions.blockWritesOutsideWorkingDirectories` key makes the `Write`, `Edit`, and `NotebookEdit` tools refuse
   paths outside the working directories, apart from some of Claude Code's own files; it doesn't limit the programs
   hooks run.
@@ -284,11 +298,13 @@ boundary, and reviewing a plugin's hooks before installing.
 - Always run `--dangerously-skip-permissions` sessions inside a container, a VM, or the sandbox runtime, so that file
   tools, MCP servers and hooks are also inside the boundary.
   [sandbox-environments › How isolation relates to permission modes](https://code.claude.com/docs/en/sandbox-environments#how-isolation-relates-to-permission-modes)
-- Inside the directories sandboxed commands can write to, the sandbox still denies writes to the files Claude Code
-  loads configuration and code from, because a command that could edit them could add a hook or MCP server that Claude
-  Code runs outside the sandbox. In your working directory and the directories above it, this includes the
-  `.claude/hooks` directories.
-  [sandboxing › Protected paths](https://code.claude.com/docs/en/sandboxing#protected-paths)
+- Under the sandbox runtime, your write grants include paths Claude Code loads configuration from beyond those the
+  runtime blocks on its own, so deny them with `denyWrite`. A sandboxed session that can write them can persist hooks
+  that run unsandboxed the next time you launch Claude Code.
+  [sandbox-environments › What the runtime blocks on its own](https://code.claude.com/docs/en/sandbox-environments#what-the-runtime-blocks-on-its-own)
+- A sandboxed command's writes to some configuration files, including `.claude` settings files and most of `~/.claude`,
+  can fail, even inside your working directories. Edit these files yourself, outside Claude Code.
+  [sandbox-reference › Configuration files that sandboxed writes can fail on](https://code.claude.com/docs/en/sandbox-reference#protected-paths)
 
 ## Reviewing a plugin's hooks
 
@@ -309,8 +325,8 @@ boundary, and reviewing a plugin's hooks before installing.
 ## Not stated by the documentation
 
 - Whether `disableAllHooks` also stops frontmatter hooks in skills and subagents: the documentation says it disables
-  "user, project, local, and plugin hooks" when set outside managed settings, and "every configured hook" in managed
-  settings.
+  "project and local hooks, and in most cases user and plugin hooks" when set outside managed settings, and "every
+  configured hook" in managed settings.
   [settings-reference › `disableAllHooks`](https://code.claude.com/docs/en/settings-reference#disableallhooks)
 - Whether `--bare` or `CLAUDE_CODE_SIMPLE` skips hooks from managed settings: the documentation says only that they skip
   auto-discovery of hooks and that hooks passed with `--settings` or in a plugin loaded with a flag don't run, and

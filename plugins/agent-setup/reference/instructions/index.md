@@ -21,19 +21,20 @@ key facts first; they are what models most often get wrong. Then read only the s
 - `claudeMd` is honoured in managed and policy settings only; setting it in user, project or local settings has no
   effect.
   See [placing.md › Organization-wide instructions](placing.md).
-- An import path containing spaces needs a backslash before each space; a path wrapped in quotes isn't imported.
+- An import path containing spaces needs a backslash before each space; a path wrapped in quotes isn't imported. On
+  Windows, separate folders with forward slashes; with backslashes the file isn't loaded.
   See [writing.md › Imports](writing.md).
 - Editing a project-root or user-level CLAUDE.md mid-session doesn't apply until the next `/clear`, `/compact` or
   restart.
   See [loading.md › Mid-session edits](loading.md).
-- A personal rule for every project goes in `~/.claude/rules/`, not the project's `.claude/rules/`.
+- A personal rule for every project goes in `~/.claude/rules/`, or `$CLAUDE_CONFIG_DIR/rules/` if you set
+  `CLAUDE_CONFIG_DIR`, not the project's `.claude/rules/`.
   See [placing.md › User-level rules](placing.md).
 - A `.claude/rules/` symlink whose target is outside the working directory is treated like an external import: its
-  rules don't load until external imports are approved, and then only the ones without `paths` load. Claude Code
-  asks once per project, in a dialog at the start of an interactive session.
+  rules don't load until external imports are approved, and then only the ones without `paths` load.
   See [sharing.md › Symlinks](sharing.md).
-- A literal `[` in a `paths` pattern must be escaped, as in `photos \[2024/**`; a `[` that can't be read as a
-  bracket expression makes the pattern invalid, so it matches nothing.
+- A literal `[` in a `paths` pattern must be escaped, inside single quotes, as in `'photos \[2024/**'`; a `[` that can't
+  be read as a bracket expression makes the pattern invalid, so it matches nothing.
   See [scoping.md › Invalid patterns](scoping.md).
 - A `paths` pattern is relative to the rule's base directory: `*.md` matches `.md` files anywhere under it, `/*.md`
   only those directly in it, and `src/components/*.tsx` only files directly in that folder, not in subfolders.
@@ -43,7 +44,8 @@ key facts first; they are what models most often get wrong. Then read only the s
   See [scoping.md › The frontmatter](scoping.md).
 - A rule without `paths` in the project's `.claude/rules/` loads at launch, with the same priority as
   `.claude/CLAUDE.md`; a path-scoped rule loads when Claude uses the Read, Write or Edit tool on a matching file, or
-  views it with a Bash command that counts as a read, such as `cat` or `head` on a single file.
+  views it with a Bash command that counts as a read, such as `cat` or `head` on a single file. A shell command that
+  changes a matching file, such as `sed -i`, doesn't load it.
   See [loading.md › At launch and on file access](loading.md).
 - A subdirectory CLAUDE.md or a rule that loads on demand, over its per-file limit (40,000 characters on a 200K
   context window), reaches Claude only as its start, with a note to read the rest; until Claude does, the later
@@ -58,12 +60,16 @@ key facts first; they are what models most often get wrong. Then read only the s
 - A `paths` list has one brace-expansion budget of 1,000 expanded patterns and 4 MiB; a pattern over it is used
   unexpanded and matches no files.
   See [scoping.md › Brace expansion budget](scoping.md).
-- Compaction summarises path-scoped rules and nested CLAUDE.md files away with the rest of the conversation; a rule
-  that must persist needs no `paths` or a place in the project-root CLAUDE.md.
+- The auto mode classifier reads the CLAUDE.md content that loads at launch, not files that load on demand, so put a
+  rule it must follow in the project-root CLAUDE.md.
+  See [loading.md › In the auto mode classifier](loading.md).
+- Compaction can summarise path-scoped rules and nested CLAUDE.md files away with the rest of the conversation; to keep
+  a rule, put it in the project root's `.claude/rules/` without `paths`, or in the project-root CLAUDE.md.
   See [loading.md › After compaction](loading.md).
 - A non-fork subagent starts with every level of CLAUDE.md files and project rules the main conversation loads; the
-  built-in Explore and Plan agents skip them, and a subagent with `omitClaudeMd` loads only managed policy files, or
-  none when its definition comes from managed settings; `omitClaudeMd` is ignored for an agent run with `--agent`.
+  built-in Explore, Plan and `web-fetch` agents skip them, and a subagent with `omitClaudeMd` loads only managed policy
+  files, or none when its definition comes from managed settings; `omitClaudeMd` is ignored for an agent run with
+  `--agent`.
   See [loading.md › In subagents](loading.md).
 - A subagent in its own worktree in the default location under `.claude/worktrees/` doesn't load the `CLAUDE.md` file or
   `.claude/rules/` directory at the worktree's root as it reads files there, even if those differ on the worktree's
@@ -165,7 +171,7 @@ key facts first; they are what models most often get wrong. Then read only the s
   - Not stated by the documentation
 
 - [creating.md](creating.md): starting or editing instruction files with Claude Code's commands (`/init`,
-  `CLAUDE_CODE_NEW_INIT`, migrating from other tools, `/import`, `/memory`, the VS Code Customize menu)
+  `CLAUDE_CODE_NEW_INIT`, migrating from other tools, `/import`, `/memory`, the VS Code command menu)
   - Commands
   - Generate a CLAUDE.md with `/init`
   - The interactive flow: `CLAUDE_CODE_NEW_INIT`

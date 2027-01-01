@@ -15,18 +15,17 @@ memory	How CLAUDE.md files load	included	writing.md	the paragraph on block-level
 memory	Write effective instructions	included	writing.md	the sentences that imports "don't reduce its context cost" and "if two instructions contradict each other, Claude may pick one arbitrarily"
 memory	My CLAUDE.md is too large	included	writing.md	the sentences "Files over 200 lines consume more context and may reduce adherence", "Claude Code skips a file over 4 MiB" and "Splitting into `@path` imports helps organization but doesn't reduce context, since imported files load with the CLAUDE.md importing them", and the Note on keeping each path-scoped rules file within its per-file size limit
 memory	Path-specific rules	included	scoping.md	all but the sentences handed to loading.md
+memory	Path-specific rules	included	loading.md	the sentences on when a path-scoped rule loads (the Read, Write or Edit tool, or a Bash command that counts as a read), and the sentences that it doesn't load when a shell command such as `sed -i` changes a matching file and what to do then
 memory	Rule frontmatter reference	included	scoping.md	all but the sentence on `claude --debug` showing the parse error
 glossary	Frontmatter	included	scoping.md	
 memory	How CLAUDE.md files load	included	loading.md	all but the paragraph on block-level HTML comments, handed to writing.md
-context-window	What survives compaction	included	loading.md	the opening sentence, the table header and the rows on project-root CLAUDE.md and unscoped rules, on rules with `paths:` frontmatter and on nested CLAUDE.md files, the first sentence of the paragraph on files re-read after compaction, as the premise of a Not-stated question, and the paragraph on path-scoped rules and nested CLAUDE.md files loading into message history
 context-window	What survives compaction	excluded		the rest is not about instruction files, or belongs to the skills, hooks and subagents references
+context-window	What survives compaction	included	loading.md	the opening sentence, the table header and the rows on project-root CLAUDE.md and unscoped rules, on rules with `paths:` frontmatter and on a subdirectory's CLAUDE.md and rules files, and the paragraph on path-scoped rules and nested CLAUDE.md files loading into the conversation history
 prompt-caching	Editing CLAUDE.md mid-session	included	loading.md	
 sub-agents	What loads at startup	included	loading.md	the CLAUDE.md files bullet, the paragraph on `omitClaudeMd` and on Explore, Plan and `omitClaudeMd` subagents loading a subdirectory's CLAUDE.md and path-scoped rules, and the paragraph on restating a rule in the delegation prompt
 worktrees	Isolate subagents with worktrees	included	loading.md	the paragraph on the instruction files a subagent in its own worktree takes
 prompt-caching	How the cache is organized	included	loading.md	the Project context row
-memory	Set up rules	included	loading.md	the sentence on rules without `paths` loading at launch with `.claude/CLAUDE.md` priority
 memory	User-level rules	included	loading.md	the sentences on user rules loading before project rules and neither overriding the other
-memory	Path-specific rules	included	loading.md	the sentences on when a path-scoped rule loads (the Read, Write or Edit tool, or a Bash command that counts as a read) and through symlinked paths
 memory	AGENTS.md	included	agents-md.md	
 memory	When Claude Code reads AGENTS.md	included	agents-md.md	all but the clause that `claudeMdExcludes` patterns apply inside each `AGENTS.md`, handed to excluding.md
 memory	Choose which instruction files load	included	agents-md.md	all but the `managed-only` row
@@ -36,8 +35,8 @@ memory	Remove an earlier AGENTS.md workaround	included	agents-md.md
 memory	Share one file with other coding tools	included	agents-md.md	
 settings-reference	`pluginConfigs`	included	agents-md.md	the sentence naming `pluginConfigs["cc-plugin-agents-md@builtin"].options.instructionFiles`
 claude-directory	What's not shown	included	agents-md.md	the `AGENTS.md` row
-plugins/mods/overview	Mods built into Claude Code	included	agents-md.md	the sentences on where `/plugin` lists built-in mods and that you can't update or uninstall one, the sentence that the `mods active` line omits built-in mods, the sentence introducing the table, the `cc-plugin-agents-md` row, and the sentence that what stops installed mods doesn't stop built-in mods
 plugins/mods/overview	Mods built into Claude Code	excluded		the other table rows and the rest belong to another tool type (mods)
+plugins/mods/overview	Mods built into Claude Code	included	agents-md.md	the sentence on where `/plugin` lists built-in mods, the sentence that the `mods active` line omits built-in mods, the sentence introducing the table, the `cc-plugin-agents-md` row, and the sentence that what stops installed mods doesn't stop built-in mods
 memory	Share rules across projects with symlinks	included	sharing.md	
 memory	Load from additional directories	included	sharing.md	
 large-codebases	Grant access across packages or repositories	included	sharing.md	all but the parts the excluded row for this section names
@@ -49,14 +48,15 @@ large-codebases	Exclude irrelevant CLAUDE.md files	included	excluding.md	all but
 large-codebases	Exclude irrelevant CLAUDE.md files	excluded		the sentences that Claude Code adds `.claude/settings.local.json` to your global gitignore and that a hand-created file needs your own entry repeat settings › Keep personal settings out of a repository (settings)
 settings-reference	`claudeMdExcludes`	included	excluding.md	
 memory	Set up rules	included	excluding.md	the sentence that project rules are skipped if you exclude `project` from `--setting-sources`, and the "Before v2.1.211" sentence, for current behaviour only
+memory	Set up rules	included	loading.md	the sentence on rules without `paths` loading at launch with `.claude/CLAUDE.md` priority, and the sentence that a subdirectory's `.claude/rules/` files load on demand
 memory	Choose which instruction files load	included	excluding.md	the `managed-only` row
-env-vars	Variables	included	excluding.md	the `CLAUDE_CODE_DISABLE_CLAUDE_MDS` row
+env-vars	Variables	included	excluding.md	the `CLAUDE_CODE_DISABLE_CLAUDE_MDS` row; the clause of the `CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT` row that either prompt keeps CLAUDE.md discovery; the sentence of the `CLAUDE_CODE_SIMPLE` row that it is equivalent to passing `--bare`
 headless	Start faster with bare mode	included	excluding.md	the clause that `--bare` skips auto-discovery of CLAUDE.md
 memory	Migrate instructions from other tools	included	creating.md	all but the clause that `/import` carries over commands and skills, which the skills reference takes
 memory	View and edit with `/memory`	included	creating.md	
 memory	Set up a project CLAUDE.md	included	creating.md	the `/init` Tip
+memory	Set up a project CLAUDE.md	included	troubleshooting.md	the sentence on confirming with `/context all` under **Memory files**
 commands	All commands	included	creating.md	the `/init` and `/import` rows, with the sentences on reading the table
-env-vars	Variables	included	creating.md	the `CLAUDE_CODE_NEW_INIT` row
 debug-your-config	See what loaded into context	included	troubleshooting.md	all but the clause on skill descriptions in the sentence to run `/context` first and the bundled-skills sentence, which the skills reference takes, the `/skills` and `/mcp` table rows, the subdirectory on-demand sentence, and the clause that `/context` lists custom subagents with the source each loaded from, which the subagents reference takes
 hooks	InstructionsLoaded	included	troubleshooting.md	
 hooks	InstructionsLoaded input	included	troubleshooting.md	
@@ -66,7 +66,6 @@ memory	My AGENTS.md isn't loading	included	troubleshooting.md
 memory	Audit your instruction files	included	troubleshooting.md	all but the clauses on skills and commands, which the skills reference takes; the audit's scope list keeps them as list items
 memory	My CLAUDE.md is too large	included	troubleshooting.md	all but the sentences handed to writing.md
 debug-your-config	Test against a clean configuration	included	troubleshooting.md	all but the hooks clauses, which the hooks reference takes, and the clause that custom agents are disabled, which the subagents reference takes
-memory	Set up a project CLAUDE.md	included	troubleshooting.md	the sentences on confirming with `/context all` under **Memory files** and on `/context` in fullscreen mode
 memory	Rule frontmatter reference	included	troubleshooting.md	the sentence on `claude --debug` showing the parse error
 hooks	Exit code 2 behavior per event	included	troubleshooting.md	the InstructionsLoaded row
 hooks	Prompt-based hooks	included	troubleshooting.md	the InstructionsLoaded entry in the list of events without prompt or agent hooks
@@ -129,32 +128,27 @@ costs	Move instructions from CLAUDE.md to skills	excluded		recommends skills ove
 output-styles	Choose between an output style and other features	excluded		compares tool types (guidance)
 desktop	Shared configuration	excluded		desktop app
 self-hosted-environments-configuration	How each session's config is assembled	excluded		web: cloud session runners
-communications-kit	Project memory	excluded		marketing
-champion-kit	Questions you are likely to hear	excluded		marketing
 claude-projects	Decide which repositories to add	excluded		web: Claude projects
 claude-projects	What threads pick up from your repositories	excluded		web: Claude projects
 claude-projects	Give a project standing context	excluded		web: Claude projects
 claude-projects	Write project instructions	excluded		web: Claude projects
 memory	Choose where to put CLAUDE.md files	included	loading.md	the sentences "CLAUDE.md and CLAUDE.local.md files in the directory hierarchy above the working directory are loaded at launch. Files in subdirectories load on demand." and the clause that scopes load "from broadest scope to most specific, so a project instruction appears in context after a user instruction"
-memory	How it works	included	writing.md	the sentences that Claude gets the whole of each CLAUDE.md that loads at launch if it is 4 MiB or smaller, that Claude Code skips a larger file and loads none of it, and that path-scoped rules and subdirectory CLAUDE.md files have a smaller per-file limit
 memory	How it works	excluded		auto memory, apart from the CLAUDE.md size sentences handed to writing.md
+memory	How it works	included	writing.md	the sentences that Claude Code skips a CLAUDE.md file over 4 MiB and that path-scoped rules and subdirectory CLAUDE.md files have a smaller per-file limit
 memory	Deploy organization-wide CLAUDE.md	excluded		the settings-versus-CLAUDE.md table and its enforcement conclusion, including "Use the file for guidance, and enforce rules with managed settings such as `permissions.deny`": comparison with settings: owned by guidance
-claude-directory	Explore the .claude directory	excluded		apart from the Windows and `CLAUDE_CONFIG_DIR` sentences, its AGENTS.md sentence repeats AGENTS.md
 context-window	Explore the context window	excluded		its AGENTS.md sentence repeats AGENTS.md
 how-claude-code-works	What Claude can access	excluded		its instruction-file mention repeats CLAUDE.md files and AGENTS.md
 overview	What you can do	excluded		its instruction-file mention repeats CLAUDE.md files and AGENTS.md
 plugins/mods/admin	Stop user-installed mods from loading	excluded		its built-in mods note repeats Mods built into Claude Code
 plugins/mods/admin	Choose how much to allow	excluded		its built-in mods note repeats Mods built into Claude Code
 commands	Commands across a typical workflow	excluded		repeats Set up a project CLAUDE.md and View and edit with `/memory`
-features-overview	Understand how features layer	included	writing.md	the sentence "When instructions conflict, Claude uses judgment to reconcile them", and the clause that CLAUDE.md files are additive across levels
-features-overview	Understand how features layer	excluded		apart from the conflict sentence and the CLAUDE.md "additive" clause, describes how features layer (guidance)
-debug-your-config	See what loaded into context	excluded		the sentence that subdirectory `CLAUDE.md` files load on demand and don't appear in the breakdown repeats Claude isn't following my CLAUDE.md
+commands	First session in a repo	excluded		repeats memory › Set up a project CLAUDE.md, View and edit with `/memory` and AGENTS.md
+debug-your-config	See what loaded into context	excluded		the sentence that subdirectory `CLAUDE.md` files load on demand and don't appear in the breakdown repeats Claude isn't following my CLAUDE.md; the `/skills` and `/mcp` table rows belong to other tool types
 agent-teams	Context and communication	included	loading.md	the first paragraph: teammates load CLAUDE.md like a regular session, and the restricted `--setting-sources` list, for current behaviour only
 agent-teams	Context and communication	excluded		apart from the first paragraph, about teammate messaging, not instruction files
-env-vars	Variables	included	excluding.md	the CLAUDE.md clause of the `CLAUDE_CODE_SIMPLE` row
-env-vars	Variables	included	troubleshooting.md	the CLAUDE.md and auto memory items of the `CLAUDE_CODE_SAFE_MODE` row's list of what does not load, with the other items it lists that no other type takes, and its sentence that directly spawned child processes inherit the variable; its skills, hooks, custom-agents and managed-policy clauses belong to the skills, hooks and subagents references
-env-vars	Variables	included	excluding.md	the clause of the `CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT` row that either prompt keeps CLAUDE.md discovery
-env-vars	Variables	excluded		the `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD` row repeats memory › Load from additional directories, without its `paths` exception; the rest is not about instruction files
+env-vars	Variables	excluded		the `CLAUDE_CODE_NEW_INIT` row repeats memory › Set up a project CLAUDE.md; the `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD` row repeats memory › Load from additional directories; the rest is not about instruction files
+env-vars	Variables	included	loading.md	the `CLAUDE_CODE_AUTOMOUNT_ROOTS` row
+env-vars	Variables	included	troubleshooting.md	the `CLAUDE_CODE_SAFE_MODE` row's sentences that `1` starts in safe mode and to pass `--safe-mode` with `--bg`
 cli-reference	CLI commands	included	creating.md	the `claude import [source]` row
 cli-reference	CLI commands	excluded		apart from the `claude import` row, not about instruction files
 errors	Refusing to read, write, or search a path	included	agents-md.md	the bullet with the message `it is a symbolic link. Write to the link's target path instead`
@@ -194,10 +188,6 @@ agent-sdk/typescript	`AgentDefinition`	excluded		Agent SDK
 agent-sdk/typescript	`prewarm()`	excluded		Agent SDK
 agent-sdk/typescript	Read (2)	excluded		Agent SDK
 agent-sdk/typescript	Why use settingSources	excluded		Agent SDK
-champion-kit	Quick-reference sheet	excluded		marketing
-champion-kit	Thirty-day playbook	excluded		marketing
-champion-kit	What is worth sharing	excluded		marketing
-champion-kit	Where to share it	excluded		marketing
 claude-projects	How a project is organized	excluded		web: Claude projects
 code-review	Code Review	excluded		web: Code Review runs on Anthropic's infrastructure
 code-review	Related resources	excluded		web: Code Review runs on Anthropic's infrastructure
@@ -219,6 +209,8 @@ permission-modes	How auto mode evaluates actions	excluded		its CLAUDE.md sentenc
 agent-view	How file edits are isolated	included	troubleshooting.md	the bullet "Your git instructions take precedence", with the sentence introducing its list (a background session that made code changes in a worktree Claude entered)
 agent-view	How file edits are isolated	excluded		apart from the git-instructions bullet and the sentence that introduces its list, about agent view isolation, not instruction files
 plugins/mods/admin	Know what happens by default	excluded		the rest belongs to another tool type (mods)
+plugins/mods/admin	Know what happens by default	included	placing.md	the sentences that the built-in guard blocks a user's mod from rewriting your managed `CLAUDE.md` and other managed instructions, with where the guard loads
+plugins/mods/admin	Install your organization's mods and set the order	included	placing.md	the sentence that setting `prependPlugins` in managed settings replaces the default, so name `sec-default@builtin` in it to keep the guard
 settings-reference	`permissions.blockReadsOutsideWorkingDirectories`	included	troubleshooting.md	the sentence that files Claude Code itself needs stay readable, such as rules and the `CLAUDE.md` memory file under `~/.claude/`
 settings-reference	`permissions.blockReadsOutsideWorkingDirectories`	excluded		the rest belongs to another tool type (settings)
 costs	Manage context proactively	included	writing.md	the sentence on customizing compaction behavior in the CLAUDE.md file at the root of your project, with its `# Compact instructions` example
@@ -261,12 +253,12 @@ memory	Related resources	excluded		only links to other pages
 context-window	Related resources	excluded		only links to other pages
 claude-directory	Related resources	excluded		only links to other pages
 features-overview	Learn more	excluded		only links to other pages
+features-overview	Precedence among personal, project, and organization features	included	writing.md	the clauses of the "CLAUDE.md files and hooks" bullet that all CLAUDE.md files apply and that Claude may follow either of two conflicting instructions
+features-overview	Precedence among personal, project, and organization features	excluded		the rest belongs to other tool types
 overview	Use Claude Code everywhere	excluded		only links to other pages
 overview	Next steps	excluded		only links to other pages
 third-party-integrations	Next steps	excluded		only links to other pages
 self-hosted-environments-configuration	Pass the system prompt flags through	excluded		web: cloud session runners
-vs-code	Use the prompt box	included	creating.md	the **Command menu** clause (click `/` or type `/` to open the command menu, with its Customize section) and the **Instructions** bullet: select **Instructions** to edit the CLAUDE.md files Claude reads; pick a file to open it; Claude Code creates it first if it doesn't exist yet
-vs-code	Use the prompt box	excluded		apart from the **Command menu** clause and the **Instructions** bullet, about the VS Code prompt box, not instruction files
 memory	Instructions seem lost after `/compact`	included	troubleshooting.md	the paragraph that diagnoses an instruction lost after compaction and its fix
 settings-reference	`attribution`	included	troubleshooting.md	the sentence that your own instructions about attribution take precedence over the commit and PR lines unless set in managed settings
 settings-reference	`attribution`	excluded		apart from the CLAUDE.md precedence sentence, about attribution settings, not instruction files
@@ -276,9 +268,8 @@ permissions	Move the session to another directory	included	loading.md	the clause
 permissions	Move the session to another directory	excluded		apart from the CLAUDE.md clause, about moving the session, not instruction files
 sub-agents	Frontmatter reference	included	loading.md	the `omitClaudeMd` row's conditions: managed policy files still load, except for managed subagents, and the field is ignored when the agent runs as the main session agent via `--agent` or the `agent` setting
 sub-agents	Frontmatter reference	excluded		apart from the omitClaudeMd condition, belongs to subagents
-auto-mode-config	Where the classifier reads configuration	included	loading.md	the sentence "The classifier reads the same CLAUDE.md content Claude itself loads, so an instruction like "never force push" in your project's CLAUDE.md steers both Claude and the classifier at the same time"
 auto-mode-config	Where the classifier reads configuration	excluded		apart from the CLAUDE.md sentence, belongs to auto mode
-claude-directory	Explore the .claude directory	included	placing.md	the sentence that `~/.claude` resolves to `%USERPROFILE%\.claude` on Windows, and the sentence that with `CLAUDE_CONFIG_DIR` set every `~/.claude` path lives under that directory instead
+auto-mode-config	Where the classifier reads configuration	included	loading.md	the sentences that the classifier reads the CLAUDE.md content that loads at launch, that files that load on demand aren't added to it, and to put an instruction such as "never force push" in the project-root CLAUDE.md
 plugins/components	Skills	included	placing.md	the sentence that to include instructions in a plugin you write them as a skill, because Claude Code doesn't load a `CLAUDE.md` at the plugin root and `claude plugin validate` warns `CLAUDE.md at the plugin root is not loaded as project context`
 plugins/components	Skills	excluded		apart from the plugin-root CLAUDE.md sentence, belongs to plugins
 server-managed-settings	Security approval dialogs	included	placing.md	the sentence that a managed CLAUDE.md delivered through the `claudeMd` key doesn't require approval, with the following sentence that Claude Code still checks permissions for the tools Claude uses
@@ -292,6 +283,7 @@ errors	Instruction file not loaded	included	troubleshooting.md
 errors	claude import is not yet available in this build	included	creating.md	
 tools-reference	Edit tool behavior	included	loading.md	the sentence listing the Bash commands that count as a read (one file, no pipes or redirects), and the sentence that viewing a file this way loads its subdirectory CLAUDE.md and path-scoped rules, and the sentence that a command which printed none of the file's text leaves the read-before-edit check in place, as the premise of a Not-stated question
 tools-reference	Edit tool behavior	excluded		the rest is about the Edit tool, not this type
+tools-reference	Rules, hooks, and CLAUDE.md with the web-fetch subagent	included	loading.md	the CLAUDE.md row, with the table header
 worktrees	Ask Claude to create a worktree	included	loading.md	the clause that entering a path outside `.claude/worktrees/` takes project configuration such as `CLAUDE.md` to that location
 worktrees	Ask Claude to create a worktree	excluded		the rest belongs to another tool type (worktrees, hooks)
 errors	Safeguards flagged a request for Claude's reasoning	included	troubleshooting.md	the lead sentence with the `reasoning_extraction` category and its `Details` line, the `claude --safe-mode` bullet, and the bullet "After you change a customization, start a new session"
@@ -302,7 +294,6 @@ skills	Check your setup with `/doctor`	excluded		the rest belongs to other types
 feature-availability	Features available on every provider	included	placing.md	the clause that CLAUDE.md memory works on every provider
 feature-availability	Features available on every provider	included	creating.md	the clause that `/import` and `claude import` are unavailable on Amazon Bedrock, Google Cloud's Agent Platform, Microsoft Foundry, Claude Platform on AWS and through a Claude apps gateway
 feature-availability	Features available on every provider	excluded		the rest is not about this type
-best-practices	Keep CLAUDE.md short	excluded		recommends what to write (guidance)
 best-practices	Scope rules to one part of the codebase	excluded		recommends a tool type (guidance); its example repeats Path-specific rules
 best-practices	Deterministic and non-deterministic instructions	excluded		compares tool types (guidance)
 best-practices	Enforce the rules that can't have exceptions	excluded		compares tool types (guidance)
@@ -314,17 +305,16 @@ best-practices	Run sessions in parallel	excluded		recommends (guidance)
 best-practices	What you can stop doing	excluded		recommends what to leave out (guidance)
 code-review	Set up and use Code Review	excluded		web: Code Review runs on Anthropic's infrastructure
 code-review-customize	Customize Code Review	excluded		web: Code Review runs on Anthropic's infrastructure
-code-review-customize	Use CLAUDE.md for project-wide rules	excluded		web: Code Review runs on Anthropic's infrastructure
-code-review-customize	Use REVIEW\.md for review-only rules	excluded		web: Code Review runs on Anthropic's infrastructure
-code-review-customize	Choose what to write in REVIEW\.md	excluded		web: Code Review runs on Anthropic's infrastructure
-code-review-customize	Include other files in REVIEW\.md	excluded		web: Code Review runs on Anthropic's infrastructure
 code-review-customize	Related resources	excluded		only introduces or links
+code-review-customize	Use CLAUDE.md or AGENTS.md for project-wide rules	excluded		web: Code Review runs on Anthropic's infrastructure
+code-review-customize	Choose what to write in REVIEW.md	excluded		web: Code Review runs on Anthropic's infrastructure
 code-review-setup	What developers can change	excluded		web: Code Review runs on Anthropic's infrastructure
 code-review-setup	Related resources	excluded		only introduces or links
 code-review-pull-requests	Related resources	excluded		only introduces or links
 code-review-local	What the review reads and edits	excluded		repeats How CLAUDE.md files load: a local review is a Claude Code session; `REVIEW.md` belongs to the Code Review service (web)
 code-review-local	Change or build on the review	excluded		repeats How CLAUDE.md files load: a local review follows CLAUDE.md like any session
-errors	Find your error	excluded		its `Instruction file not loaded` row repeats Instruction file not loaded
+errors	Find your error	excluded		its `Instruction file not loaded` row repeats Instruction file not loaded; the rest is not about instruction files
+errors	Find your error	included	troubleshooting.md	the row on `~/.claude` instructions no longer loading with `CLAUDE_CONFIG_DIR` set
 plugins/mods/overview	Read the source of built-in mods	excluded		only links to the mods' source
 plugin-evals	How runs are isolated	excluded		the rest belongs to another tool type (plugins)
 plugins/relevance	`relevance.signals`	excluded		belongs to another tool type (plugins)
@@ -334,6 +324,11 @@ memory	Audit and edit your memory	excluded		belongs to another tool type (auto m
 sub-agents	Enable persistent memory	excluded		belongs to another tool type (subagent memory)
 claude-directory	Application data	excluded		belongs to another tool type (session data)
 claude-directory	Cleaned up automatically	excluded		belongs to another tool type (auto memory, session data)
+claude-directory	Explore the .claude directory	excluded		not about instruction files
+claude-directory	Directory locations	included	placing.md	the sentence that `~/.claude` is `%USERPROFILE%\.claude` on Windows
+claude-directory	Directory locations	excluded		the rest is not about instruction files, including the `CLAUDE_CONFIG_DIR` sentence on settings, history, plugins and `.claude.json`
+claude-directory	Explore the directory	excluded		the rest repeats memory › Choose where to put CLAUDE.md files and › Organize rules with `.claude/rules/`
+claude-directory	Explore the directory	included	loading.md	the sentence that unscoped rules in `~/.claude/rules/` load at session start
 auto-mode-config	What `/auto-mode-setup` reads	excluded		belongs to another tool type (auto mode)
 costs	Plan usage breakdown	excluded		belongs to another tool type (usage)
 costs	Apply recommendations with the fix shortcut	excluded		belongs to another tool type (usage)
@@ -349,13 +344,13 @@ artifacts	Improve the visual design	excluded		web
 cloud-environments	Add personal preferences without committing to the repo	excluded		web
 self-hosted-environments-configuration	Fix `Argument list too long` at session start	excluded		web: cloud session runners
 self-hosted-environments-configuration	Repository settings in sessions with several repositories	excluded		web: cloud session runners
+self-hosted-environments-configuration	Seed from a Kubernetes ConfigMap or Secret	excluded		web: cloud session runners
 settings	Settings in cloud sessions	excluded		web
-worktrees	What worktrees share with the main checkout	included	loading.md	the clause that project configuration such as settings is read from the main checkout's root in a worktree session started from the desktop app, as the premise of the `CLAUDE.md` exception, and the sentence that `CLAUDE.md` files and `.claude/rules/` still load from the worktree
 worktrees	What worktrees share with the main checkout	excluded		the rest belongs to other tool types (sandbox, plugins, permissions, skills, subagents, hooks)
 desktop	Coming from the CLI?	excluded		desktop
+desktop	View or edit instructions and memory	excluded		desktop app: the panel's Instructions and Memory editor
 agent-sdk/typescript	`SDKContextUsage`	excluded		Agent SDK
 agent-sdk/typescript	`SDKControlGetContextUsageResponse`	excluded		Agent SDK
-communications-kit	The announcement	excluded		marketing
 gitlab-ci-cd	Why use Claude Code with GitLab?	excluded		marketing
 claude-projects	Project settings reference	excluded		web: Claude projects
 claude-projects	Review a thread's pull request	excluded		web: Claude projects
@@ -380,21 +375,27 @@ debug-your-config	Check resolved settings	excluded		belongs to another tool type
 debug-your-config	Check MCP servers	excluded		belongs to another tool type (settings, MCP, hooks)
 debug-your-config	Check hooks	excluded		belongs to another tool type (settings, MCP, hooks)
 debug-your-config	Related resources	excluded		only introduces or links
-debug-your-config	See what loaded into context	excluded		the `/skills` and `/mcp` table rows: belong to other tool types
 large-codebases	Layer CLAUDE.md files by directory	included	loading.md	the sentence that Claude Code loads every CLAUDE.md file from your working directory and every parent directory at launch, then loads each subdirectory's file on demand
 large-codebases	Layer CLAUDE.md files by directory	included	troubleshooting.md	the sentence to confirm which files loaded with `/context all` under **Memory files**, and the sentence on trimming a checked-in file with the `/doctor` checkup
 memory	When Claude Code reads AGENTS.md	included	excluding.md	the clause that `claudeMdExcludes` patterns apply inside each `AGENTS.md`
 plugin-evals	How runs are isolated	included	loading.md	the clauses that your user settings and `CLAUDE.md` files are absent in a run, and that no `.claude/` directory or `CLAUDE.md` loads from above the workspace or inside it, even one a `scaffold_script` wrote
-plugins/mods/admin	Know what happens by default	included	placing.md	the sentence that a user's mod can't change your managed `CLAUDE.md` and other managed instructions, with where the guard loads
 model-config	Check what triggered fallback	included	troubleshooting.md	
-code-review-troubleshooting	The check run mentions REVIEW\.md	excluded		web: Code Review runs on Anthropic's infrastructure
+model-config	Sessions that run past 400K by default	included	troubleshooting.md	the lead sentence, the first table row and the sentence on the `Raised this conversation's auto-compact window` notice
+model-config	Sessions that run past 400K by default	excluded		the rest is not about instruction files
 code-review	Who controls a review	excluded		web: Code Review runs on Anthropic's infrastructure
 best-practices	Tell Claude what it can't see	excluded		recommends (guidance)
-memory	Claude ignores the end of my subdirectory CLAUDE.md	included	loading.md	the lead-in clause "which load on demand" as it applies to the item "Rules files in a subdirectory's `.claude/rules/`", also stated in writing.md's copy of the list
+best-practices	Keep CLAUDE.md short	included	troubleshooting.md	the sentences on confirming with `/context all` in a new session with Remote Control off and the **Memory files** list
+best-practices	Keep CLAUDE.md short	excluded		the rest repeats the memory page or belongs to guidance
 env-vars	Features that need feature-flag fetching	included	creating.md	the third-party-provider item's exception for `CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST`
 env-vars	Features that need feature-flag fetching	excluded		the rest: the `claude import` and `/import` item and the sessions that set a variable or use a provider repeat errors › claude import is not yet available in this build, and the clause that each variable's row says which values turn fetching off only links to the variables table; the other items are not about this type
 worktrees	Isolate subagents with worktrees	excluded		the rest belongs to another tool type (subagents)
-plugins/mods/reference	Settings and environment variables	included	placing.md	the sentence that if managed `prependPlugins` is set, the guard loads only when that list names it
-plugins/mods/reference	Settings and environment variables	excluded		the rest belongs to another tool type (mods)
-env-vars	First session after an install or upgrade	included	agents-md.md	the sentence that a flag-gated feature can be missing in the first session after an install or upgrade, and the two setups that start without freshly fetched flags, as the premise of a Not-stated question
+worktrees	Worktree sessions from the desktop app	included	loading.md	the clause that project configuration such as settings is read from the main checkout's root in a worktree session started from the desktop app, as the premise of the `CLAUDE.md` exception, the sentence that `CLAUDE.md` files and `.claude/rules/` still load from the worktree, and the sentence on sessions that read project configuration in the worktree instead
 env-vars	First session after an install or upgrade	excluded		the rest is not about instruction files
+env-vars	First session after an install or upgrade	included	agents-md.md	the sentence that a flag-gated feature can be missing in the first session after an install or upgrade, the sentence that the same holds after Anthropic turns a feature on, and the two setups that start without freshly fetched flags, as the premise of a Not-stated question
+vs-code-settings	Use the prompt box's command menu	included	creating.md	the **Instructions** row and the lead sentence on opening the command menu
+vs-code-settings	Use the prompt box's command menu	excluded		the rest belongs to other tool types or is not about instruction files
+approvals-policy	Protected files	excluded		Claude Approvals review protection for `CLAUDE.md` and `.claude`, not how the files behave
+approvals-classifiers	What a classifier run can read and change	excluded		Claude Approvals: what a classifier run reads, not Claude Code loading of `CLAUDE.md`
+pr-steward-pull-requests	Save PR Steward instructions for everyone in a repository	excluded		web: PR Steward is a managed service that runs in a cloud session; the sentences on the instruction files it reads
+pr-steward-setup	Run PR Steward in a self-hosted environment	excluded		web: PR Steward is a managed service that runs in a cloud session, including on self-hosted runners
+platforms	Where to run Claude Code	excluded		compares surfaces; that local surfaces share CLAUDE.md repeats what the reference already has

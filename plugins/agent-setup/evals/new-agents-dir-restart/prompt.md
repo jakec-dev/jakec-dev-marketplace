@@ -1,5 +1,5 @@
 ---
-description: A first subagent file in a new agents directory, which needs a restart to load.
+description: A first subagent file in a new agents directory, which Claude cannot find until a restart.
 tags: [subagents]
 max_turns: 20
 timeout_seconds: 600

@@ -49,8 +49,9 @@ clear them, and what rewinding restores.
   and report the results.
   ```
 
-- Each subagent gets a temporary worktree that Claude Code removes automatically when the subagent finishes without
-  changes. A worktree with changes stays on disk until the periodic sweep can remove it without losing work.
+- When a subagent finishes, Claude Code checks with git each worktree that a `WorktreeCreate` hook didn't create. With
+  changed files, untracked files or new commits, the worktree stays until it qualifies for the periodic sweep. With a
+  clean `git status` and no new commits, Claude Code can remove it right away.
   [worktrees › Isolate subagents with worktrees](https://code.claude.com/docs/en/worktrees#isolate-subagents-with-worktrees)
 - Subagent worktrees use the same base branch as `--worktree`.
   [worktrees › Isolate subagents with worktrees](https://code.claude.com/docs/en/worktrees#isolate-subagents-with-worktrees)
@@ -62,11 +63,10 @@ clear them, and what rewinding restores.
 
 ## Enforcement checks
 
-- While a session is isolated in a worktree, Claude Code blocks the tool calls the four checks below define. The same
-  rules apply whether you started the session with `--worktree`, Claude entered a worktree with `EnterWorktree`, or you
-  resumed a worktree session. The same enforcement covers every subagent Claude spawns from the isolated session. It
-  applies whether the session is interactive or runs in the background. Subagents that run in their own worktree carry
-  the same checks.
+- While a session is isolated in a worktree, Claude Code blocks the tool calls the checks below define. A session
+  becomes isolated when you start it with `--worktree` but not `--tmux`, or Claude moves it with `EnterWorktree`. The
+  same enforcement covers every subagent Claude spawns from the isolated session. It applies whether the session is
+  interactive or started in the background. Subagents that run in their own worktree carry the same checks.
   [worktrees › How Claude Code enforces isolation](https://code.claude.com/docs/en/worktrees#how-claude-code-enforces-isolation)
 - **File edits**: Claude Code blocks an `Edit`, `Write`, or `NotebookEdit` that targets a path in the main checkout. To
   change a file in the main checkout, edit it yourself or start an interactive session there.
@@ -74,20 +74,13 @@ clear them, and what rewinding restores.
 - **Command working directory**: Claude Code blocks a Bash, PowerShell, or Monitor command whose working directory
   resolves to the main checkout, or whose working directory it can't verify stays outside it.
   [worktrees › How Claude Code enforces isolation](https://code.claude.com/docs/en/worktrees#how-claude-code-enforces-isolation)
-- **Git redirects**: Claude Code blocks a Bash or Monitor command that redirects git into the main checkout. The
-  redirect can come through `git -C`, `--git-dir`, a `GIT_DIR` or `GIT_WORK_TREE` variable, or a `cd` into the main
-  checkout before running git.
+- **Git redirects**: Claude Code blocks a Bash or Monitor command when it can tell from the command's text that the
+  command redirects git into the main checkout. The redirect can come through `git -C`, `--git-dir`, a `GIT_DIR` or
+  `GIT_WORK_TREE` variable, or a `cd` into the main checkout before running git.
   [worktrees › How Claude Code enforces isolation](https://code.claude.com/docs/en/worktrees#how-claude-code-enforces-isolation)
-- **Command shape**: Claude Code blocks a Bash or Monitor command when it can't verify from the command text that any
-  git the command runs stays inside the worktree. That happens, for example, when the command name is computed at
-  runtime, when the syntax can't be parsed, or when an expansion such as `${!name}` or `${ command; }` could run a
-  command the text doesn't spell out. Claude Code tells Claude how to rewrite the refused command, such as splitting it
-  into plain, separate commands. You can't turn this check off.
-  [worktrees › How Claude Code enforces isolation](https://code.claude.com/docs/en/worktrees#how-claude-code-enforces-isolation)
-- These checks read the path an edit targets, the directory a command runs in, and the text of the command. None of
-  them tracks which files a shell command writes, so a command that writes into the main checkout without running git
-  there, such as `cp` or a shell redirect, isn't refused by them. Claude Code treats that command like any other shell
-  command under your permissions and sandboxing settings.
+- A command can still reach the main checkout, for example by writing files there without git, such as with `cp` or a
+  shell redirect, or by running git where Claude Code can't tell from the text, such as inside a script or through a
+  path the command works out as it runs. Your permissions and sandboxing settings still apply to those commands.
   [worktrees › How Claude Code enforces isolation](https://code.claude.com/docs/en/worktrees#how-claude-code-enforces-isolation)
 - The checks apply to the repository you launched Claude Code from. They also cover the main checkout a linked worktree
   is linked from. For PowerShell commands, Claude Code applies only the working-directory check.
@@ -97,26 +90,24 @@ clear them, and what rewinding restores.
 
 ## Blocked commands
 
-- Claude Code refuses a Bash, PowerShell, or Monitor command in a session isolated in a worktree for one of these
-  reasons: the command would run in the main checkout or in another worktree (the message says its working directory
-  `resolved to the shared checkout` or `is in a different worktree`); a Bash or Monitor command points git at the main
-  checkout; or Claude Code can't verify from a Bash or Monitor command's text that any git the command runs stays inside
-  the worktree. A command that never names git can still be refused for the last reason, because expanding a variable
-  indirection such as `${!name}` or running a Bash function substitution such as `${ command; }` produces a value at
-  runtime that can itself be a command.
+- Claude Code can refuse a Bash, PowerShell, or Monitor command in a session isolated in a worktree. The reasons
+  include: the command would run in the main checkout, or in another worktree inside the main checkout (the message says
+  its working directory `resolved to the shared checkout` or `is in a different worktree`); or a Bash or Monitor command
+  points git at one of those (the message says the command `runs git outside it`).
   [errors › Command blocked by the worktree isolation checks](https://code.claude.com/docs/en/errors#command-blocked-by-the-worktree-isolation-checks)
-- The message says `is isolated in the worktree <path>, but this command`, followed by the reason, such as a command
-  whose text Claude Code couldn't verify:
+- The message says `is isolated in the worktree <path>, but`, followed by the reason, such as git pointed at the main
+  checkout, which the message calls the shared checkout:
   [errors › Command blocked by the worktree isolation checks](https://code.claude.com/docs/en/errors#command-blocked-by-the-worktree-isolation-checks)
 
   ```text
-  This session is isolated in the worktree /path/to/worktree, but this command evaluates ${!x@P} arithmetically inside a construct too complex to verify, which can run a command hidden in a variable's value. Refusing to run it — a worktree-isolated session's git operations must target its own worktree. Split it into plain, separate commands and run them from /path/to/worktree.
+  This session is isolated in the worktree /path/to/worktree, but this command runs git outside it, in the shared checkout or another worktree (/path/to/main-checkout). Refusing to run it — a worktree-isolated session's git commands must stay in its own worktree. Run the equivalent there, without that path.
   ```
 
-- When git is pointed at the main checkout or the command text can't be verified, you do nothing: Claude reads the
-  message and rewrites the command the way its final sentence asks. If a command you asked for keeps being refused over
-  an expansion in its text, spell the flagged value literally and run git as its own plain command from inside the
-  worktree. To act on the main checkout on purpose, run the command yourself in a terminal outside the session.
+- For a command that would run in the main checkout, or points git there, you do nothing: the message tells Claude how
+  to proceed. To act on the main checkout on purpose, run the command yourself in a terminal outside the session.
+  [errors › Command blocked by the worktree isolation checks](https://code.claude.com/docs/en/errors#command-blocked-by-the-worktree-isolation-checks)
+- If the message contains `verify`, `verified`, `computed at runtime`, or `hands text naming git to a shell`, update
+  Claude Code, which no longer refuses a command only because it can't tell from its text where git would run.
   [errors › Command blocked by the worktree isolation checks](https://code.claude.com/docs/en/errors#command-blocked-by-the-worktree-isolation-checks)
 
 ## Paths that cannot be safely resolved
@@ -163,9 +154,7 @@ clear them, and what rewinding restores.
 - `worktree.baseRef` in settings sets where new worktrees branch from. It accepts two values: `"fresh"` (default)
   branches from the repository's default branch on the remote, usually `main`, so the worktree starts from a
   clean tree matching the remote. `"head"` branches from your current local `HEAD`, so the worktree carries your
-  unpushed commits and feature-branch state. Use `"head"` when isolating subagents that need to operate on in-progress
-  work. Inside a worktree, `"head"` resolves to that
-  worktree's `HEAD`, not the main checkout's.
+  unpushed commits. Inside a worktree, `"head"` resolves to that worktree's `HEAD`.
   [worktrees › Choose the base branch](https://code.claude.com/docs/en/worktrees#choose-the-base-branch)
 - You can't set `worktree.baseRef` to a branch name. To start a worktree from a specific existing branch, create it
   with git directly.
@@ -185,7 +174,7 @@ clear them, and what rewinding restores.
   }
   ```
 
-  This makes every new worktree branch from your current work.
+  This sets new worktrees to branch from your local `HEAD`.
 
 ## Files and directories in the worktree
 
@@ -209,6 +198,10 @@ clear them, and what rewinding restores.
   `sparsePaths`, so if one subagent needs `packages/api/` and another needs `packages/web/`, list both.
   [large-codebases › Check out only the directories you need](https://code.claude.com/docs/en/large-codebases#check-out-only-the-directories-you-need)
 
+- The `worktree.symlinkDirectories` setting symlinks directories from the main repository into isolated subagents'
+  worktrees, so large directories aren't duplicated on disk.
+  [settings-reference › `worktree.symlinkDirectories`](https://code.claude.com/docs/en/settings-reference#worktree-symlinkdirectories)
+
 ## Cleanup
 
 - Claude Code runs a periodic sweep that removes worktrees that Claude created for subagents and background sessions
@@ -217,21 +210,18 @@ clear them, and what rewinding restores.
   [worktrees › Clean up subagent and background-session worktrees](https://code.claude.com/docs/en/worktrees#clean-up-subagent-and-background-session-worktrees),
   [claude-directory › Cleaned up automatically](https://code.claude.com/docs/en/claude-directory#cleaned-up-automatically)
 - The sweep leaves a worktree in place when it still holds work (changed or untracked files, or unpushed commits).
+  Gitignored files don't count, so copy out any you need.
   [worktrees › Clean up subagent and background-session worktrees](https://code.claude.com/docs/en/worktrees#clean-up-subagent-and-background-session-worktrees)
 - The sweep also leaves a worktree in place when a checked-out submodule in it holds changed or untracked files, or
   Claude Code can't inspect the worktree's submodules.
   [worktrees › Clean up subagent and background-session worktrees](https://code.claude.com/docs/en/worktrees#clean-up-subagent-and-background-session-worktrees)
-- The sweep also leaves a worktree in place when Claude Code can't determine which filter drivers the repository config
-  defines, or finds a setting there it can't switch off: the cases that also block worktree creation when Git LFS
-  content is missing.
+- The sweep also leaves a worktree in place when one of the git config errors that block worktree creation applies.
   [worktrees › Clean up subagent and background-session worktrees](https://code.claude.com/docs/en/worktrees#clean-up-subagent-and-background-session-worktrees)
-- Claude Code writes a marker into the git metadata of every worktree it creates with git, and the sweep keeps any
-  worktree without one.
+- The sweep also leaves in place a worktree you created with `git worktree add` outside `.claude/worktrees/`.
   [worktrees › Clean up subagent and background-session worktrees](https://code.claude.com/docs/en/worktrees#clean-up-subagent-and-background-session-worktrees)
-- While an agent is running, Claude Code holds a `git worktree lock` on its worktree so that concurrent cleanup can't
-  remove it, and releases the lock when the agent finishes. Claude Code holds the same lock on the worktree it created
-  for a backgrounded session while the session runs, so the sweep leaves the worktree in place and `git worktree remove`
-  refuses to remove it.
+- Claude Code takes a `git worktree lock` on the worktree it creates for an agent, so that concurrent cleanup can't
+  remove it during the agent's first run, before any resume. The worktree Claude Code created for a backgrounded session
+  has the same lock while the session runs, so the sweep keeps the worktree and `git worktree remove` refuses it.
   [worktrees › Worktree locks and manual removal](https://code.claude.com/docs/en/worktrees#worktree-locks-and-manual-removal)
 - The sweep also releases a lock Claude Code set for a session whose process has exited, so a killed background
   session doesn't leave its worktree permanently locked. The sweep never releases a lock you set yourself with
@@ -271,8 +261,8 @@ clear them, and what rewinding restores.
     worktree's. Don't delete the worktree, and ignore the message's trailing advice to recreate it, which doesn't apply
     to these two endings. Repair the main checkout, for example a permissions problem or a git `dubious ownership`
     refusal on its `.git`, and retry.
-  - `its recorded path has a network spelling`: Claude Code never resumes into a worktree at a network path. Recreate
-    the worktree at a local path.
+  - `its recorded path`: if you can't open a folder on that path, restore your access to it. Otherwise recreate the
+    worktree at a local path. Claude Code doesn't resume into a worktree at a network path.
   - Any other ending: the message names the problem and its fix, such as removing a `core.worktree` redirect or
     recreating the worktree; follow it. Before deleting a directory whose message says its git identity could not be
     verified, address the named cause first, for example a symbolic link in the worktree's path or git itself failing to

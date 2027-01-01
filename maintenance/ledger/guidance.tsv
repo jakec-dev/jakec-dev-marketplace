@@ -2,9 +2,8 @@ page	heading	decision	file	reason
 features-overview	Build your setup over time	included	discover.md	
 features-overview	Match features to your goal	included	choose.md	the sentence on when to use plugins
 features-overview	Compare similar features	included	choose.md	
-features-overview	Compare similar features	included	compose.md	the paragraph "Hook output lands in context"
+features-overview	Compare similar features	included	compose.md	the paragraph "Pair a hook with a skill"
 features-overview	Combine features	included	compose.md	
-features-overview	Understand how features layer	included	compose.md	the CLAUDE.md bullet
 features-overview	Understand context costs	included	compose.md	
 features-overview	Context cost by feature	included	compose.md	
 memory	When to add to CLAUDE.md	included	discover.md	
@@ -19,17 +18,14 @@ memory	Claude isn't following my CLAUDE.md	included	choose.md	the first sentence
 memory	Claude isn't following my CLAUDE.md	included	write.md	the bullet on competing built-in instructions
 memory	Claude isn't following my CLAUDE.md	included	verify.md	the tip on the InstructionsLoaded hook
 memory	My CLAUDE.md is too large	included	discover.md	the paragraph on /doctor trims
-memory	My CLAUDE.md is too large	included	write.md	the paragraph on length warnings
+memory	My CLAUDE.md is too large	included	write.md	the paragraph on length warnings, and the Note on the size limit for path-scoped rules
 large-codebases	Choose between per-directory CLAUDE.md and path-scoped rules	included	choose.md	
 large-codebases	Layer CLAUDE.md files by directory	included	maintain.md	the bullets on keeping files current
-auto-mode-config	Add a human checkpoint	included	choose.md	the first paragraph's `permissions.ask` sentences and example, used in A standing checkpoint before an action: an ask rule; the boundaries table's Never run the action row and the one-off row's sentence on a durable guarantee, used in Never-rules are deny rules or hooks, not auto mode
-permissions	Precedence among rules, hooks, and mods	included	choose.md	the lead-in and the deny-rule clause of the first paragraph's second sentence; the sentence that a mod answers after the `PreToolUse` hooks; the deny-rule and `PreToolUse`-block outcomes with managed settings, a `managed-mcp.json` file or a Team or Enterprise `/login`; the first two sentences of the paragraph on a setup without them, and the sentence on an API key or `CLAUDE_CODE_OAUTH_TOKEN`; and the clause that a hook exiting with code 2 stops the call before permission rules are evaluated; used in Must happen every time, with a mention in Never-rules are deny rules or hooks, not auto mode
-permissions	Precedence among rules, hooks, and mods	excluded		the rest: the ask-rule clause, the plugin-hooks sentence, the prompt outcomes for ask rules, hooks and `blockReadsOutsideWorkingDirectories` in both setups, the prompt-tool outcomes, the outcomes by permission mode, the interaction-tool paragraph, the allow-rule consequence and allow-list example are reference facts (hooks tool-events.md); the version sentence is history
+permissions	Precedence among rules, hooks, and mods	included	choose.md	the lead-in and the deny-rule clause of the first paragraph's second sentence; the sentence that a mod answers after the `PreToolUse` hooks; the deny-rule and `PreToolUse`-block outcomes with managed settings, a `managed-mcp.json` file or a Team or Enterprise `/login`; the first two sentences of the paragraph on a setup without them, and the sentence on an API key or `CLAUDE_CODE_OAUTH_TOKEN`; and the clause that a hook exiting with code 2 stops the call before permission rules are evaluated; used in Must happen every time, with a mention in Never-rules are deny rules or hooks, not auto mode; and the sentence that a mod's approval can skip the prompt from an ask rule or a hook, used in the durable checkpoint
+permissions	Precedence among rules, hooks, and mods	excluded		the rest: the ask-rule clause, the plugin-hooks sentence, the other prompt outcomes for ask rules, hooks and `blockReadsOutsideWorkingDirectories` in both setups, the prompt-tool outcomes, the outcomes by permission mode, the interaction-tool paragraph, the allow-rule consequence and allow-list example are reference facts (hooks tool-events.md); the version sentence is history
 memory	AGENTS.md	included	choose.md	the opening sentence and the table
 memory	When Claude Code reads AGENTS.md	included	choose.md	the bullets on which files count, the note on CLAUDE.local.md, and the `claude-md-and-agents-md` setting that keeps `AGENTS.md` read
-memory	When Claude Code reads AGENTS.md	included	verify.md	the session-start line
 memory	Share one file with other coding tools	included	choose.md	the import and its example
-memory	Where AGENTS.md differs from CLAUDE.md	included	verify.md	the InstructionsLoaded row
 memory	My AGENTS.md isn't loading	included	verify.md	the sentence on checking with /memory
 memory	Deploy organization-wide CLAUDE.md	included	choose.md	the sentences comparing settings rules with CLAUDE.md instructions, and "Use the file for guidance, and enforce rules with managed settings such as `permissions.deny`"
 skills	Evaluate and iterate on a skill	included	verify.md	
@@ -42,7 +38,6 @@ plugins/components	Skills	included	choose.md	the sentence that instructions in a
 platform.claude.com/agents-and-tools/agent-skills/best-practices	Build evaluations first	included	discover.md	the sentence "Create evaluations BEFORE writing extensive documentation" and the first step, run Claude on representative tasks without a skill, for a skill meant to fix a failure or missing context
 features-overview	Understand how features load	included	compose.md	the "How Claude chooses skills" sentences on vague or overlapping descriptions and invoking a skill with /<name>, and the sentence that user-only skills load nothing until invoked
 skills	Find unused skills	included	maintain.md	the sentences on every listed skill costing context each turn, /skill-doctor flagging never-invoked skills, starting with the highest context cost, the report leaving out bundled and enterprise skills, and /skill-doctor being unavailable in sessions that skip feature-flag fetching
-skills	Pre-approve tools for a skill	included	maintain.md	the sentences that workspace trust doesn't gate allowed-tools, so a project skill's allowed-tools applies even in a -p run in a never-trusted folder, and that a skill can grant itself broad tool access, so review the allowed-tools of checked-in skills
 platform.claude.com/agents-and-tools/agent-skills/best-practices	Writing effective descriptions	included	write-skills.md	used for three guidelines: what and when; the words a user would say; third person, without the system-prompt claim
 skills	Frontmatter reference	included	write-skills.md	the `description` row's first sentence and its "Put the key use case first" sentence
 skills	Skill not triggering	included	write-skills.md	the sentence to check the description includes keywords users would naturally say
@@ -61,13 +56,10 @@ platform.claude.com/agents-and-tools/agent-skills/best-practices	Implement feedb
 platform.claude.com/agents-and-tools/agent-skills/best-practices	Develop Skills iteratively with Claude	included	verify.md	the Use the Skill in real workflows step and the Gathering team feedback list
 platform.claude.com/agents-and-tools/agent-skills/best-practices	Checklist for effective Skills	included	verify.md	the Testing items on real usage scenarios and team feedback
 hooks	Stop input	included	verify.md	the cap on consecutive blocks, the reset when Claude calls a tool, and `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP`
-goal	How evaluation works	included	verify.md	the sentence that Claude Code stops a stalled run with the goal still set
 skills	Frontmatter reference	included	choose.md	the `disable-model-invocation` and `user-invocable` rows
 scheduled-tasks	Run a prompt repeatedly with /loop	included	choose.md	the sentence that a scheduled fire only runs skills Claude can invoke on its own, and its `disable-model-invocation: true` entry
 skills	Run your checks before each commit	included	choose.md	the condition that Claude can invoke the `verify` or `simplify` skill
 costs	Offload processing to hooks and skills	included	choose.md	the skill paragraph on the "codebase-overview" example
-skills	Available string substitutions	included	write-skills.md	the `${CLAUDE_SKILL_DIR}` and `${CLAUDE_PLUGIN_ROOT}` rows, for a script's path
-skills	Generate visual output	included	write-skills.md	the sentence that the script path uses `${CLAUDE_SKILL_DIR}` so it resolves at personal, project or plugin level
 platform.claude.com/agents-and-tools/agent-skills/best-practices	Template pattern	included	write-skills.md	
 platform.claude.com/agents-and-tools/agent-skills/best-practices	Conditional workflow pattern	included	write-skills.md	the Tip only
 platform.claude.com/agents-and-tools/agent-skills/best-practices	Avoid assuming tools are installed	included	write-skills.md	
@@ -118,7 +110,6 @@ skills	Inject dynamic context	excluded		facts owned by the reference
 skills	Restrict Claude's skill access	excluded		facts owned by the reference
 skills	Override skill visibility from settings	excluded		facts owned by the reference
 skills	Share skills	excluded		facts owned by the reference
-skills	Generate visual output	excluded		the example repeats a reference example (writing.md › Bundled scripts)
 skills	Skill triggers too often	excluded		repeats reference troubleshooting.md
 skills	Claude stops following a skill	excluded		repeats reference key facts; its hook rule is already in guidance (choose.md)
 skills	Skill descriptions are cut short	excluded		repeats reference loading.md
@@ -130,14 +121,12 @@ costs	Move instructions from CLAUDE.md to skills	excluded		already in guidance (
 plugins/mods/overview	Compare mods, settings hooks, skills, and MCP servers	excluded		about mods; its skill column repeats discover.md and its settings-hook column repeats choose.md
 platform.claude.com/agents-and-tools/agent-skills/best-practices	Create verifiable intermediate outputs	excluded		the worked example repeats the guideline
 goal	How evaluation works	excluded		the rest is not about verifying a tool
+goal	How evaluation works	included	verify.md	the sentence that Claude Code stops the loop, with the goal still set, when Claude answers the evaluator several turns in a row without using a tool
 scheduled-tasks	Run a prompt repeatedly with /loop	excluded		the rest belongs to the reference, not guidance
 hooks-guide	Automate actions with hooks	included	write-hooks.md	the sentence on deterministic control
 hooks-guide	Prompt-based hooks	included	write-hooks.md	the first sentence only
 goal	Compare ways to keep a session running	included	write-hooks.md	the sentence that a Stop hook can run a script for deterministic checks or a prompt for model-evaluated ones
 hooks-guide	Agent-based hooks	included	write-hooks.md	the Warning only
-hooks	PostToolUse decision control	included	write-hooks.md	the first paragraph of the `updatedToolOutput` Warning, and the sentence on stripping error details Claude needs
-hooks	PreToolUse	included	write-hooks.md	the FileChanged paragraph and the Warning on `@` references
-hooks	How `if` patterns match Bash commands	included	write-hooks.md	the sentences that a hook runs regardless when Claude Code can't determine the Bash commands, and that the `if` filter is best-effort
 hooks-guide	Limitations	included	write-hooks.md	the `updatedInput` bullet only
 costs	Offload processing to hooks and skills	included	write-hooks.md	the hook paragraph and the PreToolUse filter-test-output example
 features-overview	Understand how features load	included	write-hooks.md	the Hooks tab's Tip on side effects; its context-cost line repeats compose.md
@@ -150,16 +139,13 @@ hooks	Security best practices	included	write-hooks.md
 hooks	Disclaimer	included	write-hooks.md	the sentences that command hooks run with full user permissions and can modify, delete or access any file
 hooks	Run hooks in the background	included	write-hooks.md	
 permissions	What a Bash rule doesn't match	included	choose.md	
-auto-mode-config	Add a human checkpoint	included	choose.md	the sentence that a push written another way doesn't match the rule, and the sentence to add a PreToolUse hook for a checkpoint on the full command text
+auto-mode-config	Add a human checkpoint	included	choose.md	the sentence that a push written another way doesn't match the rule, and the sentence to add a PreToolUse hook for a checkpoint on the full command text; the first paragraph's `permissions.ask` sentences and example, and the sentence of the boundaries table's Prompt before the action row that the classifier cannot auto-approve a matching action, used in A standing checkpoint before an action: an ask rule; the table's Never run the action row and the one-off row's sentence to use an ask or deny rule instead, used in Never-rules are deny rules or hooks, not auto mode
 permissions	Read-only commands	included	choose.md	the Warning on fragile Bash argument patterns, with its options and closing note on WebFetch
-hooks	How `if` patterns match Bash commands	included	choose.md	a mention of the sentence to use the permission system rather than a hook for a hard allow or deny
 hooks	Add context for Claude	included	choose.md	the sentences to prefer CLAUDE.md for instructions that never change, and to use `additionalContext` for current state
 hooks-guide	Re-inject context after compaction	included	choose.md	the sentence on re-injecting context with a `compact` matcher, the sentence on dynamic output and the sentence to consider CLAUDE.md for every session start
 costs	Offload processing to hooks and skills	included	verify.md	the final paragraph, on `/hooks`, `--debug-file` and the `modified tool input keys` line
 hooks	Disclaimer	included	verify.md	the sentence to review and test all hook commands before adding them
 hooks-guide	Filter by tool name and arguments with the `if` field	excluded		its best-effort sentence repeats hooks › How `if` patterns match Bash commands (write-hooks.md); the rest is reference
-champion-kit	Quick-reference sheet	excluded		its Stop-hook notification row is marketing
-communications-kit	Automate your workflows	excluded		marketing for a Stop-hook notification
 features-overview	Overview	excluded		introduces and links only
 goal	Compare ways to keep a session running	excluded		the rest compares /goal with /loop and auto mode
 large-codebases	Recommend the right plugin at session start	excluded		one use of a SessionStart hook; its facts are in the hooks reference
@@ -171,26 +157,29 @@ plugins/components	Skills	excluded		the rest; its hook-or-skill sentence repeats
 plugins/create	Decide when to use a plugin	excluded		repeats choose.md › The same setup in another repository: a plugin
 plugins/overview	Decide whether you need a plugin	excluded		repeats choose.md › The same setup in another repository: a plugin
 plugins/mods/overview	What a mod can do	excluded		about mods; states no hook guideline
-sandbox-environments	Compare sandboxing approaches	excluded		the rest: the table's isolation column for the sandboxed Bash tool and the runtime is stated in the sandboxed Bash tool paragraph, and its Requires Docker and Setup effort columns are facts the Choose an approach table already turns into a choice (write-settings.md); the Warning's pointer to the security limitations is followed in write-settings.md › A sandbox relied on as a control keeps its exceptions narrow; the hooks-run-on-host fact is also in the hooks reference (excluding.md › The sandbox boundary)
 security-guidance	Add guidance for the model-backed reviews	excluded		its hard-enforcement sentence repeats choose.md › Must happen every time
 hooks	Stop input	excluded		the rest states input fields, including what `background_tasks` and `session_crons` are for, with no advice; owned by the hooks reference
 hooks	Run tests after file changes	excluded		an example of an async hook; no advice on hook speed beyond Run hooks in the background
 skills	Check your setup with `/doctor`	excluded		the rest: the clause that `/doctor` flags slow hooks is a fact, not advice on hook speed, owned by the hooks reference; the rest of its Extensions bullet and its CLAUDE.md bullet are reference facts; its Installation health and Usage bullets and the `claude doctor` paragraph are facts with no tool advice; its prompt-audit sentence repeats memory › Audit your instruction files (maintain.md)
 hooks	Prompt-based hooks	included	write-hooks.md	a mention of the events without prompt hooks
 hooks	Configure an async hook	included	write-hooks.md	the sentence that `async` is only available on command hooks
-hooks	SessionStart	included	write-hooks.md	the sentence to keep SessionStart hooks fast
 hooks	UserPromptSubmit	included	write-hooks.md	the sentence that a stuck hook stalls the session
 hooks	MessageDisplay	included	write-hooks.md	the sentence to keep the hook fast
 hooks	How async hooks execute	included	write-hooks.md	the sentence that `additionalContext` and `systemMessage` reach Claude on the next turn, with its exception for repeated `SessionStart` output
 hooks	Limitations	included	write-hooks.md	the sentences on when Claude Code skips an async `SessionStart` hook's output and when it delivers it again
+hooks	How `if` patterns match Bash commands	included	choose.md	a mention of the sentence to use the permission system rather than a hook to enforce an allow or deny
+hooks	How `if` patterns match Bash commands	included	write-hooks.md	the sentences that a hook runs without applying the pattern when Claude Code can't split the Bash input into subcommands, and that the `if` filter is best-effort
+hooks	InstructionsLoaded	included	verify.md	the sentence that the event also fires when Claude reads `AGENTS.md` directly
+hooks	InstructionsLoaded	excluded		the rest: when the event fires, its matcher, input and lack of decision control are reference facts (hooks events.md)
+hooks	PostToolUse decision control	included	write-hooks.md	the first paragraph of the `updatedToolOutput` Warning
+hooks	PreToolUse	included	write-hooks.md	the FileChanged paragraph, and the Warning on injected commands and `@` references
+hooks	Commands that reach a PreSkillShellCommand hook	included	write-hooks.md	the sentences that Claude can run the command afterwards as a tool call, so keep a blocking script on both events
+hooks	SessionStart	included	write-hooks.md	the sentence that Claude Code sends the prompt once the synchronous SessionStart hooks finish
 context-window	What survives compaction	included	choose.md	the rows on project-root CLAUDE.md and unscoped rules, and on context that hooks added earlier
 best-practices	Enforce the rules that can't have exceptions	included	choose.md	the Tip
-best-practices	Limit access with permission rules and the sandbox	included	choose.md	the sentence that `deny` rules hold in every permission mode, the auto mode Warning, and the sentences that rules match tool calls, not intent, on the `Read` rule and the sandbox
-best-practices	Change the permission mode	included	choose.md	the sentence that deny and ask rules and `PreToolUse` hooks apply before the classifier, and the Note on a boundary stated in conversation
 best-practices	Deterministic and non-deterministic instructions	included	choose.md	the paragraph "Most of the time, you want Claude to decide" and the sentence on what the deterministic kind is for
 best-practices	Deterministic and non-deterministic instructions	included	maintain.md	the Tip's sentence on deleting hooks for things that are only preferences
 best-practices	Enforce steps with hooks	included	choose.md	the sentence that a hook is for a rule with zero exceptions
-best-practices	Enforce steps with hooks	included	write-hooks.md	the sentences that a `prompt` or `agent` hook isn't deterministic and to use a `command` or `http` hook for real enforcement, with `onFailure: "block"` where a failure must stop the action
 best-practices	Enforce steps with hooks	included	verify.md	the sentences on checking the formatter hook
 best-practices	Enforce the check with a Stop hook	included	verify.md	the sentence on seeing the Stop hook work
 best-practices	Put team procedures in skills	included	choose.md	the sentences that team knowledge goes in a skill and that a long procedure in a skill doesn't weigh on unrelated work, with the condition that Claude can start the skill, and a mention of the Note that the CLAUDE.md rule applies to skills
@@ -207,7 +196,6 @@ best-practices	Keep CLAUDE.md short	included	write.md	the sentence that every li
 best-practices	Keep CLAUDE.md short	included	maintain.md	the Note on a line Claude keeps ignoring
 best-practices	Tell Claude what it can't see	included	discover.md	the Tip and the two-question test
 best-practices	Tell Claude what it can't see	included	choose.md	a mention of the two-question test and the sentence on information that takes digging to find every session
-best-practices	Give Claude a check to run	included	verify.md	the first Tip, the sentence on the check command in CLAUDE.md, the four options and the sentence on evidence
 best-practices	Choose who a rule applies to	included	maintain.md	the paragraph on keeping the enforced set small
 best-practices	Best practices for Claude Code	excluded		introduces the page; its symptom list points to its own sections
 best-practices	Write a specific prompt	excluded		about prompting, not a tool
@@ -217,9 +205,11 @@ best-practices	Scope rules to one part of the codebase	excluded		repeats choose.
 best-practices	Put team procedures in skills	excluded		the rest: its `disable-model-invocation` sentence repeats choose.md › A skill with side effects is user-only; its loading sentence and example repeat skills reference facts
 best-practices	Connect the tools Claude needs	excluded		the rest: its code intelligence sentence repeats discover.md › Add a tool when a trigger appears; adding a server and seeing it under `/mcp` are commands with no tool advice
 best-practices	Give Claude a check to run	excluded		the rest: its `/verify` tip repeats the skills reference (Run and verify your app); its list of checks is examples
+best-practices	Give Claude a check to run	included	verify.md	the first Tip, the sentence on the check command in CLAUDE.md, the four options, with the Stop hook's exceptions, and the sentence on evidence
 best-practices	Enforce the check with a Stop hook	excluded		the rest repeats hooks › Stop input (verify.md) and the hooks reference
 best-practices	Enforce the rules that can't have exceptions	excluded		the rest repeats the Tip
 best-practices	Enforce steps with hooks	excluded		the rest: its handler list repeats the hooks reference; its example and "works as a prompt" line are a tutorial
+best-practices	Enforce steps with hooks	included	write-hooks.md	the sentences that a `prompt` or `agent` hook isn't deterministic and to use a `command`, `http` or `mcp_tool` hook to enforce a rule, with `onFailure: "block"` so a crash or timeout also stops the action
 best-practices	Limit access with permission rules and the sandbox	excluded		the rest: its example shows rule syntax the settings reference states (permissions.md) and the `.env` deny rule choose.md › Never-rules states; its `WebFetch` edge repeats permissions › Read-only commands (choose.md)
 best-practices	Choose who a rule applies to	excluded		the rest: the hooks clauses of its scope bullets are in the hooks reference (placing.md, excluding.md)
 best-practices	Change a default	excluded		describes Claude Code's defaults; states no tool guideline
@@ -231,7 +221,7 @@ best-practices	Let Claude run without you	excluded		about unattended runs; belon
 best-practices	Run Claude from a script	excluded		its `--allowedTools` and `dontAsk` bullet repeats permission-modes › Common setups (write-settings.md); the fact that hooks passed with `--settings` don't run under `--bare` is in the hooks reference (excluding.md); the rest, its advice not to use `--bare` for a run that needs them, auto mode with `-p` included, is about unattended runs and belongs to the patterns guidance, not yet built
 best-practices	Start runs on a schedule or an event	excluded		about scheduling runs; belongs to the patterns guidance, not yet built
 best-practices	Run sessions in parallel	excluded		worktree setup, including keeping the install command in CLAUDE.md; belongs to the patterns guidance, not yet built
-best-practices	What you can stop doing	excluded		the rest: its context-window and think-hard rows are about sessions and prompting; the rest of the IMPORTANT row repeats Keep CLAUDE.md short (maintain.md); its intro repeats large-codebases (maintain.md)
+best-practices	What you can stop doing	excluded		the rest: its context-window and think-hard rows are about sessions and prompting; the rest of the IMPORTANT row repeats Keep CLAUDE.md short (maintain.md); its intro repeats large-codebases (maintain.md); the better-answer row repeats Know what subagents cost (choose.md)
 best-practices	Related resources	excluded		links only
 best-practices	Deterministic and non-deterministic instructions	excluded		the rest: its definitions of the two kinds, its examples and the sentence that following a line is still Claude's call restate the request-versus-enforcement point choose.md › Must happen every time makes from features-overview; its "which skills only you can start" cell repeats choose.md › A skill with side effects is user-only; its table's spend and last-word rows belong to the patterns guidance, not yet built (see Let Claude run without you), its strict-sandbox cell is in write-settings.md, and its other rows repeat choose.md › Must happen every time and verify.md › Work the tool does has a check; the first half of its Tip repeats Keep CLAUDE.md short (maintain.md)
 best-practices	Tell Claude what it can't see	excluded		the rest: its list of what Claude can't find repeats Keep CLAUDE.md short (discover.md)
@@ -239,12 +229,13 @@ output-styles	Output styles	excluded		its note repeats choose.md › Must happen
 memory	Organize rules with `.claude/rules/`	excluded		its note repeats choose.md › Needed sometimes, or a procedure: a skill
 glossary	Output style	excluded		repeats choose.md › About the response, not the project
 features-overview	Extend Claude Code	excluded		its "New to Claude Code?" line repeats discover.md › Add a tool when a trigger appears
+features-overview	Precedence among personal, project, and organization features	included	compose.md	the CLAUDE.md clauses of the "CLAUDE.md files and hooks" bullet
+features-overview	Precedence among personal, project, and organization features	excluded		the rest: the hooks clause and which same-name skill, subagent or MCP server applies are reference facts
 third-party-integrations	Invest in documentation and memory	excluded		introduces and links only
 settings	Change a setting	excluded		its standing-instructions sentence repeats choose.md › Every session needs it: CLAUDE.md and the instructions reference (troubleshooting.md)
 code-review	Compare ways to get a review	excluded		compares review services; belongs to the patterns guidance, not yet built
 admin-setup	Decide what to enforce	excluded		the rest: its managed CLAUDE.md row repeats memory › Deploy organization-wide CLAUDE.md (choose.md); its other table rows, the claude.ai Enterprise model controls and the sentence on providers they don't reach belong to their features (MCP, plugins, claude.ai sync, login, providers, models, effort, versions, telemetry, agent view, the corporate launcher), as the settings ledger rules; its cloud sessions admin surfaces are the claude.ai admin console (web); its WebFetch and `curl` sentence repeats choose.md › A rule on a command's text
 memory	Claude isn't following my CLAUDE.md	excluded		the rest: the opening paragraph, the bullet on testing a subdirectory CLAUDE.md and the `--append-system-prompt` paragraph repeat the instructions reference (troubleshooting.md); the second sentence of the hook paragraph restates choose.md › Must happen every time; the specificity and conflict bullets repeat write.md; the other debugging bullets are reference facts
-memory	My CLAUDE.md is too large	excluded		its Note on the size limit for path-scoped rules repeats the instructions reference (writing.md)
 memory	When AGENTS.md support is unavailable	included	choose.md	the CLAUDE.md-only condition for the disabled built-in plugin and the first session after an upgrade, and the import sentence
 memory	When AGENTS.md support is unavailable	excluded		the rest: the version sentences are history, and the `/config` panel detail is a symptom with no tool advice
 sub-agents	Create custom subagents	included	choose.md	the sentence "Use one when a side task would flood your main conversation…"
@@ -254,9 +245,9 @@ sub-agents	Create custom subagents	excluded		the rest: reference facts (subagent
 sub-agents	Choose between subagents and main conversation	included	choose.md	
 sub-agents	Isolate high-volume operations	excluded		the rest: the first paragraph repeats Create custom subagents (choose.md › Side work that returns a summary)
 sub-agents	Isolate high-volume operations	included	write-subagents.md	the example prompt
-sub-agents	Run parallel research	included	choose.md	the sentence that it works best when the research paths don't depend on each other
 sub-agents	Run parallel research	included	write-subagents.md	the Warning
 sub-agents	Run parallel research	excluded		the rest: the separate-sessions sentence belongs to the patterns guidance, not yet built
+sub-agents	Run parallel research	included	choose.md	the first sentence, and the sentence that each subagent explores its area independently
 sub-agents	Chain subagents	excluded		about prompting a session: its example and the sentence that Claude passes relevant context from one subagent to the next describe a request, with no rule for building a tool
 costs	Delegate verbose operations to subagents	excluded		the first paragraph repeats Create custom subagents (choose.md); the second repeats Know what subagents cost (write-subagents.md)
 costs	Choose the right model	included	write-subagents.md	the sentence that a switch to Opus also applies to subagents that inherit the session's model
@@ -277,73 +268,76 @@ agent-teams	When to use agent teams	included	choose.md
 agent-teams	Compare with subagents	included	choose.md	the table and the closing sentence
 agent-teams	Compare with subagents	excluded		the rest: the cross-session sentence and the diagram belong to the patterns guidance, not yet built
 workflows	When to use a workflow	included	choose.md	
-sub-agents	Example subagents	included	write-subagents.md	the Design focused subagents, Write descriptions that single out one subagent and Limit tool access tips
 sub-agents	Example subagents	excluded		the rest: the Check into version control tip repeats the subagents reference (placing.md › Project and user directories)
+sub-agents	Example subagents	included	write-subagents.md	the sentence that the examples demonstrate effective patterns, and the Design focused subagents, Write descriptions that single out one subagent and Limit tool access tips
 sub-agents	Code reviewer	included	write-subagents.md	the intro sentence, a shortened prompt excerpt and its `tools` line
-sub-agents	Debugger	included	write-subagents.md	the sentence on a workflow from diagnosis to verification, its description and its inclusion of Edit
 sub-agents	Data scientist	excluded		states no guideline: an example definition whose only advice is its own `model: sonnet` choice
-sub-agents	Database query validator	included	write-subagents.md	the intro sentence, a shortened frontmatter excerpt and the last paragraph (the hook is a backstop)
 sub-agents	Database query validator	excluded		the rest: the script, chmod, PowerShell and exit-code paragraphs are hooks reference facts
+sub-agents	Database query validator	included	write-subagents.md	the intro paragraph, a shortened frontmatter excerpt and the Note (the hook is a backstop)
 sub-agents	Understand automatic delegation	included	write-subagents.md	the first two paragraphs, including use proactively
 sub-agents	Understand automatic delegation	included	verify.md	the paragraph on measuring a plugin subagent's delegation with `claude plugin eval`
 errors	Agent descriptions are over the 15.0k-token limit	included	write-subagents.md	that every agent still loads, and the What to do list
 best-practices	Know what subagents cost	included	write-subagents.md	the `model: haiku`, short-summaries and `tools: Read, Grep, Glob` bullets, the reviewer file example and the sentence after it
-best-practices	Know what subagents cost	included	maintain.md	the bullet on `/usage` showing each subagent type's share
 best-practices	Know what subagents cost	excluded		the rest: its delegation bullets state defaults, with no advice
 best-practices	Review against your spec	included	write-subagents.md	
-best-practices	What you can stop doing	excluded		the better-answer row repeats Know what subagents cost (choose.md › Side work that returns a summary)
 best-practices	Change the model and effort	excluded		its Haiku sentence repeats Know what subagents cost (write-subagents.md); the effort bullets and session-model sentence are about `/effort` and `/model`, with no advice on a subagent's `effort` field
 sub-agents	Let subagents spawn their own subagents	included	write-subagents.md	the default of three layers and the sentence on omitting Agent from tools or adding it to disallowedTools
 sub-agents	Restrict which subagents can be spawned	included	write-subagents.md	the sentences that `Agent(type)` restricts spawning only for an agent run with `--agent`
-sub-agents	Scope MCP servers to a subagent	included	write-subagents.md	the paragraph on keeping a server out of the main conversation, and the shortened inline example
 sub-agents	Trust required for inline MCP servers	included	write-subagents.md	the folder-trust condition for project and `--add-dir` agent files, that `~/.claude/agents/` files load without it, and that a parent folder's trust and `-p` or SDK automatic trust don't count
 sub-agents	Frontmatter reference	included	write-subagents.md	the `omitClaudeMd` row's first and advice sentences and its managed-policy clause, the `isolation` row's branching sentence, and the `mcpServers` row's plugin clause
 sub-agents	What loads at startup	included	write-subagents.md	the paragraph on restating a rule in the delegation prompt, with the subject of the paragraph before it (Explore, Plan and `omitClaudeMd` subagents)
 plugins/components	Frontmatter fields in plugin agents	included	write-subagents.md	the clause that plugin agents ignore `hooks`
-sub-agents	Choose a model	included	write-subagents.md	the per-invocation precedence and that `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` ignores the `model` field
 sub-agents	Persistent memory tips	included	write-subagents.md	the project-scope bullet and the bullet on memory instructions in the markdown file, with its example
 sub-agents	Persistent memory tips	excluded		the rest: the consult and update bullets are prompts a user types
 sub-agents	Enable persistent memory	included	write-subagents.md	the scope table's user and local rows, that `memory` has no effect with auto memory off, and the sentence on Read, Write and Edit
 sub-agents	Subagent names	included	write-subagents.md	the sentence that frontmatter `isolation` doesn't prevent a teammate launch, which runs in the main session's working directory
 memory	Choose which instruction files load	included	choose.md	the sentence that the setting is read from `~/.claude/settings.json`, a `--settings` file or managed settings, and ignored in project and local settings files
-sub-agents	Restrict which tools a subagent can use	included	write-subagents.md	the `safe-researcher` example's sentence that a `tools` allowlist excludes MCP tools, the `mcp__<server>__*` entry, and the Bash deny-rule sentences
 sub-agents	Subagent names	included	choose.md	the sentence that with agent teams enabled Claude can name a subagent, and the sentence that a named subagent launches as a teammate unless the call is a fork or passes `isolation`
-worktrees	Choose the base branch	included	write-subagents.md	the `"head"` value for subagents that need in-progress work
+sub-agents	Debugger	included	write-subagents.md	its description, the numbered steps of its prompt and its inclusion of Edit
+sub-agents	Scope MCP servers to a subagent	included	write-subagents.md	the sentence on keeping a server out of the main conversation, and the shortened inline example
+sub-agents	Choose a model	included	write-subagents.md	the per-invocation precedence
+sub-agents	Run every subagent on one model	included	write-subagents.md	the sentence that `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` ignores the `model` field in subagent definitions
+sub-agents	Restrict which tools a subagent can use	included	write-subagents.md	the `mcp__<server>__*` entry for `tools`, and the Bash deny-rule sentences
 worktrees	Copy gitignored files into worktrees	included	write-subagents.md	the sentences that a worktree is a fresh checkout and `.worktreeinclude` copies gitignored files
+worktrees	Choose the base branch	included	write-subagents.md	the `"head"` value
 permission-modes	Common setups	included	write-settings.md	
 permission-modes	Which mode a session starts in	included	write-settings.md	the order of flag, `defaultMode` and built-in default, and the paragraph on `"auto"` and `"bypassPermissions"` in the two project files
 permission-modes	Which mode a session starts in	excluded		the rest: the built-in default table, the notices and the version sentences are settings reference facts (modes.md) or history
 permission-modes	Available modes	included	write-settings.md	the table and the sentence that Manual mode appears under its config value
 permission-modes	Available modes	excluded		the rest: the Manual naming paragraph, protected paths and rule layering are settings reference facts (modes.md)
-permission-modes	Skip all checks with bypassPermissions mode	included	write-settings.md	the isolated-environments Warning, the root check and its skip inside a recognized sandbox, and the prompt-injection Warning
 permission-modes	Skip all checks with bypassPermissions mode	excluded		the rest: settings reference facts (modes.md); the managed key to block the mode is in write-settings.md › Organisation policy uses the managed control that covers it
+permission-modes	Skip all checks with bypassPermissions mode	included	write-settings.md	the isolated-environments Warning, the root and `sudo` message with its fix, and the prompt-injection Warning
+permission-modes	Eliminate permission prompts with auto mode	included	write-settings.md	the Warning, and the Note on keeping auto mode working from February 16, 2027
+permission-modes	Eliminate permission prompts with auto mode	excluded		the rest: settings reference facts (auto-mode.md)
 sandbox-environments	Choose a sandbox environment	included	write-settings.md	the sentence on what isolating limits and when it matters most
 sandbox-environments	Choose a sandbox environment	excluded		the rest only introduces or links
 sandbox-environments	Compare sandboxing approaches	included	write-settings.md	the sandboxed Bash tool paragraph and the first Warning's sentences on egress, writable mounts and what is sent to the model
+sandbox-environments	Compare sandboxing approaches	excluded		the rest: the table's isolation column for the sandboxed Bash tool and the runtime is stated in the sandboxed Bash tool paragraph, and its Requires Docker and Setup effort columns are facts the Choose an approach table already turns into a choice (write-settings.md); the Warning's first sentence repeats sandboxing › Bash sandboxing overview (write-settings.md › Isolation matches what the run is exposed to); the hooks-run-on-host fact is also in the hooks reference (excluding.md › The sandbox boundary)
 sandbox-environments	Choose an approach	included	write-settings.md	the table without its row on a device with no local setup
 sandbox-environments	Choose an approach	excluded		the row on using Claude Code from a device with no local setup is about cloud sessions (web)
 sandbox-environments	How isolation relates to permission modes	included	write-settings.md	the paragraphs on `--dangerously-skip-permissions`, auto mode and the sandboxed Bash tool
 sandbox-environments	How isolation relates to permission modes	excluded		the rest: what permission modes and isolation each decide, and that the actions no mode auto-approves still apply, are settings reference facts (sandbox.md, modes.md)
-sandbox-environments	Sandboxed Bash tool	excluded		only repeats sandboxing › What runs outside the sandbox (settings reference sandbox.md)
+sandbox-environments	Sandboxed Bash tool	excluded		only repeats sandbox-reference › What runs outside the sandbox (settings reference sandbox.md)
 sandbox-environments	Sandbox runtime	excluded		facts with no guideline (a beta research preview, its configuration may change); the Agent SDK pointer only links
 sandbox-environments	Set up and launch the runtime	included	write-settings.md	the "at least" list of write grants with the runtime-directory sub-bullets, the network domains list, the sentences that on Linux and WSL2 write grants apply only to paths that exist and to create the configuration paths first, and the sentence to install the runtime under a prefix outside every path you allow writes to
 sandbox-environments	Set up and launch the runtime	excluded		the rest: setup steps (packages, the settings file location, the commands to create paths, install and launch), facts with no guideline
 sandbox-environments	What the runtime blocks on its own	included	write-settings.md	the `denyWrite` precedence bullet, the bullet on Linux and WSL2 building the deny list at launch, the bullet on starting with no settings file, and the closing paragraph on denying other configuration paths with `denyWrite`
 sandbox-environments	What the runtime blocks on its own	excluded		the rest: the paths the runtime denies by itself and its refusals on a bad settings file, facts with no guideline
 sandbox-environments	After unattended runs	included	write-settings.md	
-sandbox-environments	Dev containers	included	write-settings.md	the sentence that the firewall makes a configuration like this support `--dangerously-skip-permissions`
-sandbox-environments	Dev containers	excluded		the rest describes the example dev container
 sandbox-environments	Custom container	included	write-settings.md	the checklist sentence
 sandbox-environments	Custom container	excluded		the rest: the layering sentence repeats How isolation relates to permission modes; `enableWeakerNestedSandbox` is a settings reference fact (sandbox.md)
 sandbox-environments	Virtual machine	included	write-settings.md	the sentence on when to use a VM
 sandbox-environments	Virtual machine	excluded		the rest describes VM options and Docker Sandboxes
 sandbox-environments	Cloud sessions	excluded		about cloud sessions (web)
-sandbox-environments	Enforce isolation across an organization	included	write-settings.md	the dev container bullet and the custom containers and VMs bullet
-sandbox-environments	Enforce isolation across an organization	excluded		the rest: the Bash sandbox bullet repeats sandboxing › Enforce sandboxing with managed settings (write-settings.md), and its clause that this is the only approach Claude Code enforces is in settings reference sandbox.md
 sandbox-environments	See also	excluded		only links
+sandbox-environments	Dev containers	excluded		describes the example dev container
+sandbox-environments	Enforce isolation across an organization	included	write-settings.md	the three bullets, without the clause that the built-in Bash sandbox is the only approach Claude Code enforces itself
+sandbox-environments	Enforce isolation across an organization	excluded		the rest: the clause that the built-in Bash sandbox is the only approach Claude Code enforces is in settings reference sandbox.md; the lead sentence only introduces the bullets
 best-practices	Limit access with permission rules and the sandbox	included	write-settings.md	the sentences on the retry outside the sandbox and strict sandbox mode
+best-practices	Limit access with permission rules and the sandbox	included	choose.md	the sentence that `deny` rules hold in every permission mode, the auto mode Warning, and the sentences that rules match tool calls, not intent, on the `Read` rule, the `WebFetch` deny rule and the sandbox
 best-practices	Deterministic and non-deterministic instructions	included	write-settings.md	the table cell listing the sandbox in strict mode as deterministic
 best-practices	Change the permission mode	included	write-settings.md	the Manual-mode and `bypassPermissions` bullets, the paragraph on `autoMode.allow`, `environment` and `/auto-mode-setup` with its example and Warning, and the `/fewer-permission-prompts` sentence
+best-practices	Change the permission mode	included	choose.md	the Note on a boundary stated in conversation
 best-practices	Choose who a rule applies to	included	write-settings.md	the lead sentence and the scope bullets' permission clauses
 devcontainer	Development containers	included	write-settings.md	the Warning's sentences on exfiltration with `--dangerously-skip-permissions`, trusted repositories and not mounting host secrets
 devcontainer	Development containers	excluded		the rest: the intro describes dev containers; the Warning's first sentence states no guideline
@@ -351,29 +345,21 @@ devcontainer	Run without permission prompts	included	write-settings.md	the parag
 devcontainer	Run without permission prompts	excluded		the rest: the non-root sentence repeats permission-modes › Skip all checks with bypassPermissions mode; the auto mode and `disableBypassPermissionsMode` sentences repeat that section and admin-setup › Decide what to enforce (write-settings.md)
 devcontainer	Restrict network egress	included	write-settings.md	the clause that the firewall script and capabilities are not required and you can rely on your own network controls
 devcontainer	Restrict network egress	excluded		the rest describes the reference firewall and the domain lists
-devcontainer	Enforce organization policy	included	write-settings.md	the sentences that a Dockerfile step in the repository can be changed, and to deliver policy through server-managed settings or MDM instead
 devcontainer	Enforce organization policy	excluded		the rest: settings reference facts (managed.md), `containerEnv`, version pinning and MCP servers (not settings guidance)
-sandboxing	Turn off the retry with strict sandbox mode	included	write-settings.md	the first paragraph, the sentence that a `false` in user settings, `--settings` or managed settings holds against a project's `true`, and the paragraph on commands typed at `!`
-sandboxing	Turn off the retry with strict sandbox mode	excluded		the rest: the user-settings and admin-required sentences are settings reference facts (sandbox.md); history
-sandboxing	Enforce sandboxing with managed settings	included	write-settings.md	the lead sentence, the configuration as a mention, the two additions, and the native Windows sentence with its two options
-sandboxing	Enforce sandboxing with managed settings	excluded		the rest: the two-keys bullets repeat Turn off the retry with strict sandbox mode; the `!` paragraph repeats it too
-sandboxing	Keep developers from widening the policy	included	write-settings.md	the merge paragraph, the weakening keys, `allowManagedReadPathsOnly`, `allowManagedDomainsOnly` and the first sentence of the `filesystem.disabled` paragraph
-sandboxing	Keep developers from widening the policy	excluded		the rest: the proxy-port clause and the `mask` and pointer sentences of the `filesystem.disabled` paragraph are settings reference facts (sandbox.md)
-sandboxing	Security limitations	included	write-settings.md	the broad-domains Warning and the Unix sockets, filesystem write, `enableWeakerNestedSandbox`, Apple Events and user namespaces bullets, and the Mach and XPC bullet
-sandboxing	Security limitations	excluded		the rest: the network filtering bullet is a settings reference fact (sandbox.md), and its sentence on allowing only trusted domains is what the broad-domains Warning says
-sandboxing	Scope	included	write-settings.md	the closing Warning
-sandboxing	Scope	excluded		the rest: what the sandbox covers is a settings reference fact (sandbox.md)
+devcontainer	Enforce organization policy	included	write-settings.md	the sentences that a Dockerfile step in the repository can be changed, and to deliver managed settings through server-managed settings instead
 auto-mode-config	Fix a denial with an allow rule, an environment entry, or a retry	included	write-settings.md	the sentence that a `Blocked by auto mode` line means the classifier judged the call unsafe, and the three fixes
 auto-mode-config	Fix a denial with an allow rule, an environment entry, or a retry	excluded		the rest: reading a denial is a settings reference fact (auto-mode.md); the hook bullet is the hooks reference
 auto-mode-config	Define trusted infrastructure	included	write-settings.md	the sentence that `environment` is the only field most organisations need, and the rollout sentence
 auto-mode-config	Define trusted infrastructure	excluded		the rest: how to write entries, the coverage list and Host containment are settings reference facts (auto-mode.md)
-auto-mode-config	Where the classifier reads configuration	included	write-settings.md	the CLAUDE.md sentence, the scope table, the sentence that neither project file is read, and the sentence that a developer `allow` can override an organisation `soft_deny`
 auto-mode-config	Where the classifier reads configuration	excluded		the rest: the Note on `permissions.deny` in managed settings repeats choose.md › Never-rules are deny rules or hooks, not auto mode; the sentence to move a local-file `autoMode` block and the sentence on combining scopes are settings reference facts (auto-mode.md)
-auto-mode-config	Override the block and allow rules	included	write-settings.md	the `hard_deny` bullet, and the sentences on omitting `"$defaults"` to take full ownership and how to do it safely
+auto-mode-config	Where the classifier reads configuration	included	write-settings.md	the CLAUDE.md paragraph, the scope table, the sentence that neither project file is read, and the sentence that a developer `allow` can override an organisation `soft_deny`
 auto-mode-config	Override the block and allow rules	excluded		the rest: the tighten sentence (`soft_deny` and `hard_deny`) is a settings reference fact (auto-mode.md), and a never-rule is a deny rule (choose.md › Never-rules are deny rules or hooks, not auto mode); the other rule facts are in auto-mode.md
+auto-mode-config	Override the block and allow rules	included	write-settings.md	the `hard_deny` bullet and the Caution to include `"$defaults"` in every list you set
 auto-mode-config	Review and save the draft	included	write-settings.md	the bullet on adding to or replacing the `environment` list and its `"$defaults"` entry
 auto-mode-config	Review and save the draft	excluded		the rest: settings reference facts (auto-mode.md)
 skills	Check your setup with `/doctor`	included	write-settings.md	the Permissions bullet
+skills	Pre-approve tools for a skill	included	maintain.md	the sentences that a project skill's allowed-tools applies even in a -p run in a never-trusted folder, and that a skill can grant itself broad tool access, so review the allowed-tools of checked-in skills
+skills	Available string substitutions	included	write-skills.md	the `${CLAUDE_SKILL_DIR}` and `${CLAUDE_PLUGIN_ROOT}` rows and the `render-chart` example's body line, for a script's path
 security	Additional safeguards	included	write-settings.md	list item 4 of the practices for untrusted content
 security	Additional safeguards	excluded		the rest: its other items are advice to the person; its trust, command-injection and WebDAV sentences are settings reference facts (permissions.md); its other protections are facts with no guideline
 security	Working with sensitive code	included	write-settings.md	the project-specific permission settings bullet and the isolation bullet
@@ -388,28 +374,65 @@ server-managed-settings	Choose between server-managed and endpoint-managed setti
 server-managed-settings	Choose between server-managed and endpoint-managed settings	excluded		the rest: the definitions, the security model column and the self-hosted sentence are settings reference facts (managed.md)
 server-managed-settings	Security considerations	included	write-settings.md	the client-side control paragraph, the third-party provider row and the stronger-enforcement sentence
 server-managed-settings	Security considerations	excluded		the rest: the other bypass rows are settings reference facts (managed.md); the `ConfigChange` sentence is the hooks reference
-hipaa-setup	Deploy managed settings	included	write-settings.md	the lead paragraph, the recommended-sample paragraph and the sample
 hipaa-setup	Deploy managed settings	excluded		the rest: the pointer to the settings examples repository only links
+hipaa-setup	Deploy managed settings	included	write-settings.md	the lead paragraph, the recommended-sample paragraph, the sample and the paragraph on cloud sessions
 hipaa-setup	What each key does	included	write-settings.md	
 hipaa-setup	Confirm the settings loaded	excluded		a settings reference fact (managed.md)
 hipaa-setup	Sessions the managed settings keys don't block	included	write-settings.md	the bullets on Console and federation sign-ins and on server-managed settings
 hipaa-setup	Sessions the managed settings keys don't block	excluded		the rest: the older-versions bullet is history; the BAA pointer only links
+hipaa-setup	Restrict what Claude Code can reach from a developer's computer	included	write-settings.md	the first sentence with its list of programs, the paragraph and table on what managed settings restrict, the two gaps and the closing sentence
+hipaa-setup	Restrict what Claude Code can reach from a developer's computer	excluded		the rest: the paragraph on blocked connectors and WebFetch with its Slack example is about connectors, not settings
 managed-mcp	Choose a pattern	excluded		compares MCP restriction patterns; MCP is not settings guidance
 auto-mode-config	Add a human checkpoint	excluded		the rest: the clause that ask rules are evaluated before the classifier repeats best-practices › Change the permission mode (choose.md › Never-rules are deny rules or hooks, not auto mode); the Prompt before the action row repeats the first paragraph
-permissions	Project allow rules and workspace trust	included	write-settings.md	the sentence that the trust dialog shows in interactive sessions only and never in a `claude -p` run or an SDK session
 managed-settings	When an admin document counts as present	included	write-settings.md	the sentence that on WSL `/etc/claude-code` is user-writable
-sandboxing	Repository settings under an admin-required sandbox	included	write-settings.md	the closing paragraph on adding approved tools' entries to managed settings, and the In a repository's files bullet
-sandboxing	Repository settings under an admin-required sandbox	excluded		the rest: when the sandbox is admin-required and what it ignores are settings reference facts (sandbox.md); history
 permissions	What runs before you trust a folder	included	write-settings.md	the table row on `permissions.allow` rules and `additionalDirectories`, its never-trusted cell
-sandboxing	Locks that apply without an admin-required sandbox	excluded		settings reference facts (sandbox.md)
-auto-mode-config	Route all shell commands through the classifier	excluded		a settings reference fact (auto-mode.md, `autoMode.classifyAllShell`)
 permissions	Project allow rules and workspace trust	excluded		the rest: when allow rules apply, how trust is keyed and background sessions are settings reference facts (permissions.md)
+permissions	Project allow rules and workspace trust	included	write-settings.md	the sentence that the trust dialog shows in interactive terminal sessions, but not in `claude -p` or SDK sessions
 managed-settings	When an admin document counts as present	excluded		the rest: when a document is present is a settings reference fact (managed.md)
 permissions	What runs before you trust a folder	excluded		the rest: the other table rows and the parent-folder column are settings reference facts (permissions.md) or another type's (hooks, subagents, MCP); trusting a folder by hand is in permissions.md; of the list before running `claude -p` in a repository you didn't write, the `--bare`, `disableAllHooks` and `--setting-sources user` items are the hooks and skills references' (hooks excluding.md and index.md, skills excluding.md), and the `disabledMcpjsonServers` item belongs to MCP, which has no reference yet
 permissions	When your local settings file needs trust	included	write-settings.md	the first paragraph, and the second paragraph with its Anywhere else bullet
 permissions	When your local settings file needs trust	excluded		the rest: the configuration-home bullet and the Note on `~/.claude/settings.local.json` are settings reference facts (permissions.md, placing.md)
 interactive-mode	Side questions with /btw	included	choose.md	the closing paragraph's first sentence up to "but has no tools" (its no-tools clause repeats sub-agents), and its last sentence
 interactive-mode	Side questions with /btw	excluded		the rest describes `/btw` and states no guideline; the closing paragraph's subagent and fork sentences repeat sub-agents
-sandboxing	Configure sandboxing	included	write-settings.md	the sentence recommending `allowWrite` over `excludedCommands`
-sandboxing	Configure sandboxing	excluded		the rest: settings reference facts (sandbox.md)
 errors	Request rejected (429)	excluded		its tips to avoid running many parallel subagents or to switch to a smaller model are fixes for rate-limit errors, not a guideline on when to use a tool
+mcp	Choose between plugin skills and MCP skills	included	choose.md	all but the Availability bullet
+mcp	Choose between plugin skills and MCP skills	excluded		the Availability bullet is a reference fact about MCP skills
+sandbox-admin-config	Choose a rollout option for Windows computers	included	write-settings.md	the first paragraph, the two options, and the sentence that with `failIfUnavailable` `false` or removed Claude Code starts on native Windows with Bash tool commands unsandboxed
+sandbox-admin-config	Choose a rollout option for Windows computers	excluded		the rest: what the PowerShell tool does with `failIfUnavailable` off is a settings reference fact (sandbox.md)
+sandbox-admin-config	Deploy a Bash sandboxing policy	included	write-settings.md	the example policy as a mention, the table rows on `failIfUnavailable`, `allowUnsandboxedCommands` and `credentials`, the sentence on removing `failIfUnavailable`, and the paragraph on keeping `allowedDomains` narrow
+sandbox-admin-config	Deploy a Bash sandboxing policy	excluded		the rest: the policy's JSON and the other table rows are settings reference facts (sandbox.md); the Warning's point that Bash sandboxing isn't a security boundary is stated from sandboxing › Bash sandboxing overview (write-settings.md); the test-computer pointer only links
+sandbox-admin-config	Limit which sandbox settings developers can change	included	write-settings.md	
+sandbox-admin-config	Limit how a repository can loosen Bash sandboxing	included	write-settings.md	the two managed changes as a mention, and the sentences on moving a needed entry to managed settings and on the repository entries that still apply
+sandbox-admin-config	Limit how a repository can loosen Bash sandboxing	excluded		the rest: the table of repository entries Claude Code ignores is a settings reference fact (sandbox.md); history
+sandbox-reference	Git data written inside the sandbox	included	write-settings.md	
+sandbox-setup	Allow writes to another folder	included	write-settings.md	the Warning
+sandbox-setup	Allow writes to another folder	excluded		the rest: settings reference facts (sandbox.md)
+sandbox-setup	Allow a website or server	included	write-settings.md	the Warning
+sandbox-setup	Allow a website or server	excluded		the rest: settings reference facts (sandbox.md)
+sandbox-setup	Run a program outside the sandbox	included	write-settings.md	the sentence on first allowing the folders and hosts the program needs, and the Warning's last two sentences
+sandbox-setup	Run a program outside the sandbox	excluded		the rest: settings reference facts (sandbox.md)
+sandbox-setup	Turn off unsandboxed retries	included	write-settings.md	the strict sandbox mode paragraph
+sandbox-setup	Turn off unsandboxed retries	excluded		the rest: when a retry prompts is a settings reference fact (sandbox.md)
+sandboxing	Bash sandboxing overview	included	write-settings.md	the Warning
+sandboxing	Bash sandboxing overview	excluded		the rest: what Bash sandboxing is, its default access and where it runs are settings reference facts (sandbox.md)
+settings-reference	`sandbox.allowUnsandboxedCommands`	included	write-settings.md	the Scope bullet's sentence that a `false` in user settings, `--settings` or managed settings overrides a project's `true`, and the `false` bullet's sentence that commands are then sandboxed unless they match an `excludedCommands` entry
+settings-reference	`sandbox.allowUnsandboxedCommands`	excluded		the rest: settings reference facts (sandbox.md, keys.md)
+settings-reference	`sandbox.enableWeakerNestedSandbox`	included	write-settings.md	the sentence that it reduces security and when to use it
+settings-reference	`sandbox.enableWeakerNestedSandbox`	excluded		the rest: settings reference facts (sandbox.md, keys.md)
+settings-reference	`sandbox.allowAppleEvents`	included	write-settings.md	the sentence that sandboxed commands can launch other applications unsandboxed with no user prompt
+settings-reference	`sandbox.allowAppleEvents`	excluded		the rest: settings reference facts (sandbox.md, keys.md)
+settings-reference	`sandbox.allowNestedUserNamespaces`	included	write-settings.md	the sentence that `true` loosens Bash sandboxing
+settings-reference	`sandbox.allowNestedUserNamespaces`	excluded		the rest: settings reference facts (sandbox.md, keys.md)
+settings-reference	`sandbox.network.allowUnixSockets`	included	write-settings.md	the closing sentence that a socket path can grant broad access, and the clauses that the list is for macOS
+settings-reference	`sandbox.network.allowUnixSockets`	excluded		the rest: settings reference facts (sandbox.md, keys.md)
+settings-reference	`sandbox.network.allowMachLookup`	included	write-settings.md	the sentences on tools that communicate over XPC and on services reached outside the sandbox
+settings-reference	`sandbox.network.allowMachLookup`	excluded		the rest: settings reference facts (sandbox.md, keys.md)
+hooks	PreSkillShellCommand	included	write-hooks.md	that a skill's own frontmatter hooks miss its injected commands on first load and in subagents, and that prompt and agent hooks can't run on the event
+hooks	Block the action when a hook fails	included	write-hooks.md	the hooks on which `onFailure` has no effect
+best-practices	Keep CLAUDE.md short	included	verify.md	the clause that `/context all` runs with Remote Control off
+auto-mode-config	Suspend shell allow rules	included	write-settings.md	all but the Code Mode sentence and the clause on plan mode
+auto-mode-config	Suspend shell allow rules	excluded		the rest: settings reference facts (auto-mode.md)
+sandbox-setup	Require a working sandbox	included	write-settings.md	all but the `/status` sentences
+sandbox-setup	Require a working sandbox	excluded		the `/status` sentences are a settings reference fact (sandbox.md)
+settings-reference	`sandbox.network.allowAllUnixSockets`	included	write-settings.md	the first sentence
+settings-reference	`sandbox.network.allowAllUnixSockets`	excluded		the rest: settings reference facts (sandbox.md, keys.md)

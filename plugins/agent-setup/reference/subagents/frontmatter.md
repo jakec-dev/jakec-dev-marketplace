@@ -15,8 +15,8 @@ Writing a subagent definition: the file format, every frontmatter field, plugin 
 
 - A subagent file uses YAML frontmatter for configuration, followed by the system prompt in Markdown. The frontmatter
   defines the subagent's metadata and configuration; the body becomes the system prompt that guides the subagent's
-  behavior. Subagents receive only this system prompt plus basic environment details like the working directory, not
-  the Claude Code system prompt. [sub-agents › Write subagent files](https://code.claude.com/docs/en/sub-agents#write-subagent-files)
+  behavior. Subagents receive this system prompt plus basic environment details like the working directory, not the
+  Claude Code system prompt. [sub-agents › Write subagent files](https://code.claude.com/docs/en/sub-agents#write-subagent-files)
 
   ```markdown
   ---
@@ -44,10 +44,8 @@ Writing a subagent definition: the file format, every frontmatter field, plugin 
   `disallowedTools`, and must match the table exactly: Claude Code ignores a field it doesn't recognize without
   reporting an error.
   [sub-agents › Frontmatter reference](https://code.claude.com/docs/en/sub-agents#supported-frontmatter-fields)
-- To find a misspelled field in a subagent that loaded, run `claude --debug` in your shell and search the debug log at
-  `~/.claude/debug/<session-id>.txt` for `does not recognize or apply`. The debug log names up to five top-level
-  fields in the subagent's file that Claude Code doesn't recognize, with the likely intended name when a supported
-  field is close.
+- To find a misspelled top-level field in a subagent that loaded, run `claude --debug` in your shell and search the
+  debug log at `~/.claude/debug/<session-id>.txt` for `does not recognize or apply`.
   [sub-agents › Frontmatter reference](https://code.claude.com/docs/en/sub-agents#supported-frontmatter-fields)
 - The fields, copied from the documentation's table:
   [sub-agents › Frontmatter reference](https://code.claude.com/docs/en/sub-agents#supported-frontmatter-fields)
@@ -61,14 +59,14 @@ Writing a subagent definition: the file format, every frontmatter field, plugin 
   | `model` | No | [Model](https://code.claude.com/docs/en/sub-agents#choose-a-model) to use: `sonnet`, `opus`, `haiku`, `fable`, a full model ID such as `claude-opus-5-5`, or `inherit`. When you omit it, Claude Code picks the model in the [subagent model order](https://code.claude.com/docs/en/sub-agents#choose-a-model) |
   | `permissionMode` | No | [Permission mode](https://code.claude.com/docs/en/sub-agents#permission-modes): `default`, `acceptEdits`, `auto`, `dontAsk`, `bypassPermissions`, `plan`, or `manual` as an alias for `default`. Ignored for [plugin subagents](https://code.claude.com/docs/en/sub-agents#choose-the-subagent-scope) |
   | `maxTurns` | No | Maximum number of agentic turns before the subagent stops. When the subagent reaches the limit, Claude Code returns its output marked as partial, and Claude can [resume it](https://code.claude.com/docs/en/sub-agents#resume-subagents) to continue |
-  | `autoCompactWindow` | No | Lower the [auto-compact window](https://code.claude.com/docs/en/sub-agents#subagent-auto-compact-window) for this subagent to a token count from `100000` to `1000000` |
+  | `autoCompactWindow` | No | Lower the [auto-compact window](https://code.claude.com/docs/en/sub-agents#subagent-auto-compact-window) for this subagent to a token count of `100000` or more |
   | `skills` | No | [Skills](https://code.claude.com/docs/en/skills) to preload into the subagent's context at startup. The full skill content is injected, not only the description. Subagents can still invoke unlisted project, user, and plugin skills through the Skill tool |
-  | `mcpServers` | No | [MCP servers](https://code.claude.com/docs/en/mcp) available to this subagent. Each entry is either a server name referencing an already-configured server (e.g., `"slack"`) or an inline definition with the server name as key and a full [MCP server config](https://code.claude.com/docs/en/mcp#installing-mcp-servers) as value. Ignored for [plugin subagents](https://code.claude.com/docs/en/sub-agents#choose-the-subagent-scope) |
+  | `mcpServers` | No | [MCP servers](https://code.claude.com/docs/en/mcp) to add to any that this subagent inherits. Each entry is the name of an already-configured server, such as `"slack"`, or an inline definition with the server name as key and a full [MCP server config](https://code.claude.com/docs/en/mcp#installing-mcp-servers) as value. Ignored for [plugin subagents](https://code.claude.com/docs/en/sub-agents#choose-the-subagent-scope) |
   | `memory` | No | [Persistent memory scope](https://code.claude.com/docs/en/sub-agents#enable-persistent-memory): `user`, `project`, or `local`. Enables cross-session learning |
-  | `background` | No | Set to `true` to keep this subagent in the background even when Claude asks to wait for it. By default, subagents Claude spawns from the main conversation already [start in the background](https://code.claude.com/docs/en/sub-agents#run-subagents-in-foreground-or-background) |
+  | `background` | No | Set to `true` to keep this subagent in the background even when Claude asks to wait for it. By default, custom subagents Claude spawns from the main conversation already [start in the background](https://code.claude.com/docs/en/sub-agents#run-subagents-in-foreground-or-background) |
   | `omitClaudeMd` | No | Set to `true` to start this subagent without the user, project, and local CLAUDE.md files in its [initial context](https://code.claude.com/docs/en/sub-agents#what-loads-at-startup). Use it for subagents that take everything they need from the delegation prompt |
   | `effort` | No | Effort level when this subagent is active. Overrides the session effort level, but not the [`CLAUDE_CODE_EFFORT_LEVEL`](https://code.claude.com/docs/en/env-vars#variables) environment variable. Options: `low`, `medium`, `high`, `xhigh`, `max`; available levels depend on the model. See [Choose an effort level](https://code.claude.com/docs/en/sub-agents#choose-an-effort-level) |
-  | `isolation` | No | Set to `worktree` to run the subagent in a temporary [git worktree](https://code.claude.com/docs/en/worktrees), giving it an isolated copy of the repository branched by default from your [default branch](https://code.claude.com/docs/en/worktrees#choose-the-base-branch) rather than the parent session's `HEAD`. The worktree is automatically cleaned up if the subagent makes no changes |
+  | `isolation` | No | Set to `worktree` to run the subagent in a temporary [git worktree](https://code.claude.com/docs/en/worktrees), giving it an isolated copy of the repository. By default, the copy branches from your [default branch](https://code.claude.com/docs/en/worktrees#choose-the-base-branch) rather than the parent session's `HEAD`. Claude Code [can remove the worktree](https://code.claude.com/docs/en/worktrees#isolate-subagents-with-worktrees) if the subagent makes no changes |
   | `color` | No | Display color for the subagent in the task list and transcript. Accepts `red`, `blue`, `green`, `yellow`, `purple`, `orange`, `pink`, or `cyan` |
   | `initialPrompt` | No | Auto-submitted as the first user turn when this agent runs as the main session agent (via `--agent` or the `agent` setting). Prepended to any user-provided prompt. Ignored for [plugin subagents](https://code.claude.com/docs/en/sub-agents#choose-the-subagent-scope) |
   | `experimental` | No | Map of experimental options. Set its `cacheTtl` key to `5m` or `1h` to choose the [prompt cache lifetime](https://code.claude.com/docs/en/prompt-caching#choose-the-ttl-yourself) for this subagent's requests, at the frontmatter's place in the [cache lifetime precedence](https://code.claude.com/docs/en/prompt-caching#choose-the-ttl-yourself). Claude Code ignores any other value, ignores `1h` while your Claude subscription is using usage credits, and reads the field only from subagent files |
@@ -97,8 +95,8 @@ Writing a subagent definition: the file format, every frontmatter field, plugin 
 - For a plugin agent, a `name` longer than 256 characters is ignored and Claude Code names the agent after its file,
   as it does when the field is missing.
   [plugins/components › Frontmatter fields in plugin agents](https://code.claude.com/docs/en/plugins/components#frontmatter-fields-in-plugin-agents)
-- For a plugin agent, frontmatter that doesn't parse still loads the agent with every field ignored. It's named after
-  the file, and its description reads `Agent from my-plugin plugin`. Run `claude plugin validate` in your shell to
+- For a plugin agent, frontmatter that doesn't parse can still load the agent, with every field ignored. It's then named
+  after the file, and its description reads `Agent from my-plugin plugin`. Run `claude plugin validate` in your shell to
   find these files.
   [plugins/components › Frontmatter fields in plugin agents](https://code.claude.com/docs/en/plugins/components#frontmatter-fields-in-plugin-agents)
 - Plugin variables such as `CLAUDE_PLUGIN_ROOT` and `CLAUDE_PLUGIN_DATA` aren't present in the environment of commands

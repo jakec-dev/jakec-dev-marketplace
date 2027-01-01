@@ -22,9 +22,9 @@ and how to turn them off or find out why one isn't working.
 - By default the listing gets 1% of the context window; over it, the least-used skills lose their descriptions and
   keep only their names, so Claude is less likely to choose them.
   See [loading.md › The listing's budget](loading.md).
-- `disable-model-invocation: true` keeps the description out of context and stops Claude invoking the skill; it also
-  stops the skill being preloaded into a subagent or run when a session-scoped scheduled task fires with it as the
-  prompt.
+- `disable-model-invocation: true` keeps the description out of context and stops Claude invoking the skill on its own;
+  it also stops the skill being preloaded into a subagent or run when a session-scoped scheduled task fires with it as
+  the prompt.
   See [invoking.md › Who can invoke](invoking.md) and [frontmatter.md › Fields](frontmatter.md).
 - With `user-invocable: false` you can't run the skill with `/name`, but Claude can still invoke it.
   See [invoking.md › Who can invoke](invoking.md).
@@ -32,11 +32,15 @@ and how to turn them off or find out why one isn't working.
   it while responding, and judges from your wording whether you asked it to.
   See [invoking.md › Where the name goes](invoking.md).
 - Claude is told to run a `verify` or `simplify` skill before each commit, except for docs or tests, when at session
-  start the skill loads from an enterprise, personal, project or added-directory location or `.claude/commands/`,
+  start the skill, or a `.claude/commands/` file of that name, loads from the enterprise, personal or project location,
   Claude can invoke it, and `includeGitInstructions` is on. Plugin, bundled and claude.ai skills don't count.
   See [invoking.md › Checks before each commit](invoking.md).
-- `allowed-tools` pre-approves tools for the invoking turn only and restricts nothing.
+- `allowed-tools` restricts nothing; it pre-approves tools, and in the main conversation the grant clears at your next
+  message after the invoking turn.
   See [permissions.md › Pre-approving tools with `allowed-tools`](permissions.md).
+- A skill's `model` sets the turn's model when you run the skill with `/name`; when Claude runs it, the session keeps
+  its model. With `context: fork`, it is the forked subagent's model.
+  See [frontmatter.md › Fields](frontmatter.md).
 - An indexed placeholder such as `$2` with no argument stays in the content unchanged and doesn't count as receiving
   one, so if no other placeholder receives an argument, `ARGUMENTS: <value>` is appended. Write `\$1.00` for a literal
   dollar amount.
@@ -51,9 +55,12 @@ and how to turn them off or find out why one isn't working.
   recently invoked; older skills can drop out. Put the most important instructions near the top.
   See [loading.md › After compaction](loading.md).
 - A `.claude/skills/` below the start directory loads when Claude reads or edits a file there, or on `/add-dir`, and
-  stays for the rest of the session.
+  stays for the rest of the session. While the sandbox is on, and until you restart after turning it off, a file there
+  doesn't load it.
   See [loading.md › Skills found during a session](loading.md).
-- A top-level skills directory created mid-session isn't watched; run `/reload-skills` after each change there.
+- Outside bare mode, an edit to a skill on disk applies in the current session; if a new skill doesn't appear, run
+  `/reload-skills`. A skill from a directory added with `--add-dir` is watched too, but that directory's commands and
+  agents aren't.
   See [loading.md › Changes on disk](loading.md).
 - Inline `` !`command` `` runs only at the start of a line or after whitespace; after any other character, as in
   `` KEY=!`cmd` ``, it stays literal text and the command doesn't run.
@@ -67,20 +74,23 @@ and how to turn them off or find out why one isn't working.
   See [dynamic-context.md › Permission checks](dynamic-context.md).
 - A `context: fork` skill's subagent doesn't see the conversation, so its content must be a task that stands alone.
   See [forking.md › What `context: fork` does](forking.md).
-- A `context: fork` skill runs in the background unless it sets `background: false`, or runs with `-p` or the SDK,
-  with `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1`, while an earlier run of it is going, or when a session-scoped
-  scheduled task fires with it as the prompt. An agent in a dynamic workflow that invokes one waits for its result.
+- A `context: fork` skill runs in the background unless it sets `background: false`, or runs in the VS Code chat panel,
+  with `-p` or with the SDK, with `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1`, while an earlier run of it is going, or when
+  a session-scoped scheduled task fires with it as the prompt. An agent in a dynamic workflow that invokes one waits for
+  its result.
   See [forking.md › Background or foreground](forking.md).
 - A backgrounded fork runs with the narrower tool set that applies to background subagents, because the exemption
   for forks of the conversation doesn't cover it; `background: false` keeps the full tool set.
   See [forking.md › Tools in a background fork](forking.md).
-- `paths` patterns are relative to Claude's current working directory; a skill with `paths` doesn't activate for
-  files outside it, such as a sibling worktree, even one added with `/add-dir`.
+- `paths` patterns are relative to the session's primary working directory, so a skill doesn't activate for files
+  outside it, such as a sibling worktree: start or `/cd` there, or after `/add-dir` have Claude `cd` there too. For a
+  subagent's work, or outside a Git repository, they are relative to Claude's current directory.
   See [frontmatter.md › Fields](frontmatter.md) and [troubleshooting.md › Skill not triggering](troubleshooting.md).
-- Stacked skills at the start of a message all load only at the terminal prompt; through `claude -p` or the Agent SDK,
-  only the first loads and the rest of the line becomes its arguments.
+- Skills stack at the start of a message only at the terminal prompt, the first and up to five more; through `claude -p`
+  or the Agent SDK, only the first loads and the rest of the line becomes its arguments.
   See [invoking.md › Where the name goes](invoking.md).
-- Same name: enterprise beats personal beats project; your skill replaces a bundled command, but not its aliases.
+- Same name: enterprise beats personal beats project; your skill replaces a bundled command, but not its aliases,
+  and not a command whose name is reserved, such as `ship`, `ship-local` or `steward` where `/ship` is available.
   See [placing.md › Skills that share a name](placing.md).
 
 ## Topics
@@ -97,6 +107,7 @@ and how to turn them off or find out why one isn't working.
   - Run a same-named skill from an added directory
   - Synced skills that share a name
   - Command names
+  - Skills from MCP servers
   - Plugin skill layout
   - Recorded run and verify recipes
   - Not stated by the documentation
@@ -157,6 +168,7 @@ and how to turn them off or find out why one isn't working.
   - When only managed permission rules apply
   - When managed settings lock hooks to plugins
   - Allowing and denying skills with `Skill(...)` rules
+  - Approvals and rules for MCP skills
   - Hooks on skill invocation
   - Not stated by the documentation
 
@@ -185,17 +197,22 @@ and how to turn them off or find out why one isn't working.
   `--add-dir`, skills synced from claude.ai)
   - Scopes for sharing
   - Added directories
+  - Directories listed in settings
   - Skills synced from claude.ai
   - What a synced skill can do
+  - Skills from MCP servers
   - Not stated by the documentation
 
 - [excluding.md](excluding.md): stopping skills from loading or being seen (`skillOverrides`, `disableBundledSkills`,
   `CLAUDE_CODE_DISABLE_POLICY_SKILLS`, `strictPluginOnlyCustomization`, skills-directory plugins blocked by managed
-  settings, `syncClaudeAiSkills`, removal, `--bare`, `--safe-mode`, `--disable-slash-commands`)
+  settings, `syncClaudeAiSkills`, MCP skills, `/ship` and `/steward`, removal, `--bare`, `--safe-mode`,
+  `--disable-slash-commands`)
   - `skillOverrides`
   - Bundled skills
+  - `/ship` and `/steward`
   - Managed policy skills
   - `strictPluginOnlyCustomization`
+  - Skills from MCP servers
   - `syncClaudeAiSkills`
   - Removing a skill
   - Skills-directory plugins
@@ -208,6 +225,7 @@ and how to turn them off or find out why one isn't working.
   - Check that the skill loaded
   - Validate skill files
   - Skill not triggering
+  - Skills from MCP servers
   - Skill triggers too often
   - Claude stops following a skill
   - Measure a skill with evals

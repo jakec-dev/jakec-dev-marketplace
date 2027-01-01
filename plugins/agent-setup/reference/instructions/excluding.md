@@ -80,15 +80,14 @@ Stopping instruction files from loading: `claudeMdExcludes`, `--setting-sources`
 
   | Value | What Claude reads |
   | :- | :- |
-  | `managed-only` | Only your organization's managed `CLAUDE.md` and [auto memory](https://code.claude.com/docs/en/memory#auto-memory) at launch. Your project, local, and user `CLAUDE.md` files, your `.claude/rules/` files, and every `AGENTS.md` are left out. A subdirectory's `CLAUDE.md` and `.claude/rules/` files, and [path-scoped rules](https://code.claude.com/docs/en/memory#path-specific-rules), still load on demand |
+  | `managed-only` | Only the managed `CLAUDE.md` and [auto memory](https://code.claude.com/docs/en/memory#auto-memory) at launch. Your project, local, and user `CLAUDE.md` files, your `.claude/rules/` files, and every `AGENTS.md` are excluded. A subdirectory's `CLAUDE.md` and `.claude/rules/` files, and [path-scoped rules](https://code.claude.com/docs/en/memory#path-specific-rules), still load on demand |
 
 ## `--bare`
 
-- `--bare` skips auto-discovery of hooks, skills, custom commands, subagents, installed plugins, MCP servers, auto
-  memory, and CLAUDE.md, to reduce startup time.
+- `--bare` skips auto-discovery of your hooks, skills, custom commands, subagents, MCP servers, auto memory, and
+  CLAUDE.md, to reduce startup time.
   [headless › Start faster with bare mode](https://code.claude.com/docs/en/headless#start-faster-with-bare-mode)
-- Setting `CLAUDE_CODE_SIMPLE` to `1` is equivalent to passing `--bare`; it disables auto-discovery of CLAUDE.md,
-  among others.
+- Setting `CLAUDE_CODE_SIMPLE` to `1` is equivalent to passing `--bare`.
   [env-vars › Variables](https://code.claude.com/docs/en/env-vars#variables)
 - `CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT`, which picks Claude Code's full or shorter system prompt, doesn't stop CLAUDE.md
   discovery: either prompt keeps it.

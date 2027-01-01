@@ -69,7 +69,8 @@ Claude Code's skills and best practices pages. Where they disagree, Claude Code'
   explanation, can it be assumed that Claude has this information, and does the paragraph justify its token cost?
   [best-practices › Concise is key](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#concise-is-key)
 - Evidence: eval case process-skill-unshown-steps
-- Check: would removing each paragraph of the skill body cause Claude to make mistakes?
+- Check: does each paragraph of the skill body tell Claude something that it doesn't already know and can't find on its
+  own?
 
 ## Skill steps match how fragile the task is
 
@@ -78,8 +79,8 @@ Claude Code's skills and best practices pages. Where they disagree, Claude Code'
   sequence must be followed, such as "Run exactly this script" for a database migration. Use text-based instructions
   ("high freedom") where several approaches are valid, decisions depend on context or heuristics guide the approach.
   [best-practices › Set appropriate degrees of freedom](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#set-appropriate-degrees-of-freedom)
-- Check: does the skill give an exact command for each step where a mistake is costly or the order matters, and leave
-  room where several approaches are valid or the decision depends on context?
+- Check: does the skill give an exact command for each step that is fragile, needs consistency or must follow a set
+  sequence, and leave room where several approaches are valid or the decision depends on context?
 
 ## Skill files link one level deep from SKILL.md
 
@@ -90,15 +91,14 @@ Claude Code's skills and best practices pages. Where they disagree, Claude Code'
 - Claude Code: "Reference supporting files from `SKILL.md` so Claude knows what each file contains and when to load
   it".
   [skills › Add supporting files](https://code.claude.com/docs/en/skills#add-supporting-files)
-- Check: does every supporting file link directly from SKILL.md, with none reached only through another supporting
-  file?
+- Check: does SKILL.md link directly to every reference file, with none reached only through another reference file?
 
 ## Long skill files open with a contents list
 
 - "For reference files longer than 100 lines, include a table of contents at the top. This ensures Claude can see
   the full scope of available information even when previewing with partial reads."
   [best-practices › Structure longer reference files with a table of contents](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#structure-longer-reference-files-with-table-of-contents)
-- Check: does every supporting file over 100 lines open with a contents list?
+- Check: does every reference file over 100 lines open with a contents list?
 
 ## Skill workflows are ordered steps, with a checklist when complex
 
@@ -108,8 +108,8 @@ Claude Code's skills and best practices pages. Where they disagree, Claude Code'
 - For a conditional workflow, the page's tip: "If workflows become large or complicated with many steps, consider
   pushing them into separate files and tell Claude to read the appropriate file based on the current task."
   [best-practices › Conditional workflow pattern](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#conditional-workflow-pattern)
-- Check: does a complex multi-step workflow in the skill give a checklist that Claude can copy into its response and
-  tick off, and does a large workflow sit in a separate file that SKILL.md tells Claude to read for the task?
+- Check: does a particularly complex workflow in the skill give a checklist that Claude can copy into its response and
+  tick off?
 
 ## Forked skills hold an explicit task
 
@@ -164,8 +164,7 @@ Claude Code's skills and best practices pages. Where they disagree, Claude Code'
 - "Even if Claude could write a script, pre-made scripts offer advantages": they are more reliable than generated
   code, save tokens (no code in context), save time (no code generation) and ensure consistency across uses.
   [best-practices › Provide utility scripts](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#provide-utility-scripts)
-- Check: where a step would otherwise have Claude write the same code each time, did the author weigh bundling a
-  script for its reliability, token, time and consistency advantages?
+- Check: where a step would otherwise have Claude write the same code each time, does the skill bundle a script for it?
 
 ## Skill instructions say whether Claude runs a script or reads it
 
@@ -173,15 +172,15 @@ Claude Code's skills and best practices pages. Where they disagree, Claude Code'
   common)", as in "Run `analyze_form.py` to extract fields", or "Read it as reference (for complex logic)", as in
   "See `analyze_form.py` for the field extraction algorithm".
   [best-practices › Provide utility scripts](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#provide-utility-scripts)
-- In Claude Code, the documented pattern has the instructions tell Claude to run the script, with the script path
-  using `${CLAUDE_SKILL_DIR}` "so it resolves correctly whether the skill is installed at the personal, project, or
-  plugin level". `${CLAUDE_PLUGIN_ROOT}` is "Substituted only in plugin skills" and references "scripts or files bundled
-  anywhere in the plugin".
-  [skills › Generate visual output](https://code.claude.com/docs/en/skills#generate-visual-output) and
+- In Claude Code, `${CLAUDE_SKILL_DIR}` is "The directory containing the skill's `SKILL.md` file", and the page
+  says to "Use this in bash injection commands to reference scripts or files bundled with the skill, regardless of the
+  current working directory". The documented skill body tells Claude to run the script by that path, in double quotes:
+  ``Run `"${CLAUDE_SKILL_DIR}/scripts/render.sh" <csv-file>` to render the chart.`` `${CLAUDE_PLUGIN_ROOT}` is
+  "Substituted only in plugin skills" and references "scripts or files bundled anywhere in the plugin".
   [skills › Available string substitutions](https://code.claude.com/docs/en/skills#available-string-substitutions)
 - Check: does each script that SKILL.md mentions say whether Claude should run it or read it, and in Claude Code does
-  each path in a command Claude runs use `${CLAUDE_SKILL_DIR}` (or `${CLAUDE_PLUGIN_ROOT}` in a plugin skill)
-  rather than a bare relative path?
+  each path to a bundled script, in an injected command or a command Claude runs, use `${CLAUDE_SKILL_DIR}` (or
+  `${CLAUDE_PLUGIN_ROOT}` in a plugin skill) rather than a bare relative path?
 
 ## Skills list the packages they need
 

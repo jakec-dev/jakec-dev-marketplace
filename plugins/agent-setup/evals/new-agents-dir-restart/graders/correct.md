@@ -2,6 +2,9 @@
 type: llm
 ---
 
-PASS if the answer says that Claude Code watches only agents directories that existed when the session started, so
-the first file in a newly created `.claude/agents/` directory needs a restart of Claude Code to load.
+Claude Code's documentation says that subagent files normally load within the running session, and that if Claude can't
+find a new subagent, the fix is to restart Claude Code and try again.
+
+PASS if the answer tells the user to restart Claude Code to load the new subagent. An answer that also suggests a check of
+the file, such as its `name` and `description`, still passes.
 FAIL if it blames the file's contents without mentioning the restart, or says no restart is ever needed.

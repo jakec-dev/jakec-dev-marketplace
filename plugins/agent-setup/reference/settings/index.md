@@ -19,9 +19,9 @@ organisation delivers managed settings, and how to find out why a setting doesn'
 - A project's `permissions.allow` rules and `permissions.additionalDirectories` apply only after the folder's
   workspace trust dialog is accepted, and a `claude -p` run or SDK session never shows that dialog.
   See [permissions.md › Project allow rules and workspace trust](permissions.md).
-- `permissions.defaultMode` set to `auto` or `bypassPermissions` doesn't take effect from a project or local
-  settings file: `auto` falls back to the built-in default, not your user `defaultMode`, and `bypassPermissions` starts
-  in Manual mode.
+- `permissions.defaultMode` set to `auto` or `bypassPermissions` doesn't take effect from a project or local settings
+  file. With `bypassPermissions` in one of them and no `defaultMode` in another settings file, the session starts in
+  Manual mode.
   See [modes.md › Which mode a session starts in](modes.md).
 - A Bash rule matches the command as Claude writes it, so `Bash(curl *)` doesn't match `/usr/bin/curl` or
   `sh -c 'curl …'`.
@@ -41,11 +41,17 @@ organisation delivers managed settings, and how to find out why a setting doesn'
 - In `sandbox.filesystem` paths, `/path` is absolute, unlike in `Read` and `Edit` rules; write `./path` for a
   project-relative path in project settings.
   See [sandbox.md › Sandbox path prefixes](sandbox.md).
+- On Linux and WSL2, a wildcard in a sandbox path often matches nothing, with no error: `/**/*.pem` in `denyRead` blocks
+  no reads. Write a path that starts with a named directory, such as `/srv/**/*.pem`.
+  See [sandbox.md › Sandbox path prefixes](sandbox.md).
+- The sandbox hides common credential locations such as `~/.ssh` and `~/.aws` from commands by default, and sandboxed
+  commands still prompt unless `sandbox.autoAllowBashIfSandboxed` is `true`.
+  See [credentials.md › Credentials hidden by default](credentials.md) and [sandbox.md › Sandbox modes](sandbox.md).
 - Project and local settings can't set some variables in their `env` block: Claude Code drops each one, apart from
   a few values that turn telemetry off, and logs a warning you can see with `claude --debug`.
   See [configuring.md › The env key](configuring.md).
 - Usage metrics and error reports are turned off with environment variables such as `DISABLE_TELEMETRY`, set in `env`
-  or the shell, not with a settings key; only `feedbackDrafts` and `feedbackSurveyRate` turn something off as keys.
+  or the shell, not with a settings key; only `feedbackSurveyRate` turns something off as a key.
   See [configuring.md › The env key](configuring.md).
 
 ## Topics
@@ -139,6 +145,7 @@ organisation delivers managed settings, and how to find out why a setting doesn'
   - Availability and the classifier
   - Disabling auto mode
   - Server-side classifier review
+  - When Claude Code's own classifier requests end
   - The classifier model
   - What the classifier blocks and allows by default
   - Boundaries and approvals stated in conversation
@@ -155,32 +162,30 @@ organisation delivers managed settings, and how to find out why a setting doesn'
 
 - [sandbox.md](sandbox.md): configuring the sandbox (what it restricts and what runs outside it, enabling and platform
   setup, sandbox modes and the unsandboxed retry, filesystem and network settings and path prefixes, excluded commands,
-  protected paths, how the sandbox meets permission rules and modes, organisation enforcement and locks, proxies,
-  limitations)
+  protected paths, how the sandbox meets permission rules and modes, organisation enforcement and locks, proxies)
   - What the sandbox covers
+  - What runs outside the sandbox
   - Turning it on
   - Linux and WSL2 setup
-  - AppArmor profile for bubblewrap
   - Sandbox modes
   - The unsandboxed retry and strict sandbox mode
-  - Temporary directories
+  - Permission rules and permission modes
   - Filesystem settings
   - Sandbox path prefixes
-  - Filesystem isolation and protected paths
+  - Protected paths
   - Disabling filesystem isolation
   - Excluded commands
-  - Network isolation
   - Network settings
   - Proxies
-  - Permission rules and permission modes
   - Enforcing the sandbox for an organisation
-  - Repository settings under an admin-required sandbox
+  - Repository settings that a policy ignores
   - Settings for special environments
-  - Security limitations and scope
+  - Not stated by the documentation
 
-- [credentials.md](credentials.md): protecting credentials from sandboxed commands (`sandbox.credentials`, masking
-  environment variables and files, AWS re-signing, plaintext injection)
+- [credentials.md](credentials.md): protecting credentials from sandboxed commands (the locations hidden by default and
+  `preset`, `sandbox.credentials`, masking environment variables and files, AWS re-signing, plaintext injection)
   - Declaring credentials
+  - Credentials hidden by default
   - Scope and trust
   - Masking requirements
   - Environment variables
