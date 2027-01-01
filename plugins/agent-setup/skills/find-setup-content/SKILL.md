@@ -102,9 +102,10 @@ A question about one part only, such as what to put in `CLAUDE.md`, needs only t
    - Keep a proposal only where the with-arm passes clearly more often than the without-arm. Cut an existing item
      whose arms show no difference only if it is always loaded. When the arms are close, read the trials' diffs
      before judging, since a check can miss what it was meant to catch.
-8. **Report** in five groups: **Fix** (broken, stale or unsafe), **Cut or move**, **Improve** (weak, with the
-   rewrite), **Add**, **Test before deciding**. Each item gives the evidence, the proposed tool and file, and, for
-   what was tested, the result per arm, copied from the script's summary for that spec, with the spec's path, so the
-   user can rerun it. For a broken item, say what it was meant to do and what happens instead. **Test before deciding** holds
-   what could not be tested here, such as a task that needs dependencies installed or an MCP server, with why. Say
-   which types were checked and found sound, in one line, and end with what was not checked, such as history beyond the commits read, or sessions the user did not share.
+8. **Report** in five groups: **Fix** (broken, stale or unsafe), **Cut or move**, **Improve** (weak, with the rewrite),
+   **Add**, **Test before deciding**. Each item gives the evidence, the proposed tool and file, and, for what was
+   tested, the result per arm, copied from the script's summary for that spec, with the spec's path, so the user can
+   rerun it. For a broken item, say what it was meant to do and what happens instead. **Test before deciding** holds
+   what could not be tested here, such as a task that needs dependencies installed or an MCP server, with why. Say which
+   types were checked and found sound, in one line, and end with what was not checked, such as history beyond the
+   commits read, or sessions the user did not share.
