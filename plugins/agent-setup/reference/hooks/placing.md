@@ -26,7 +26,7 @@ Deciding where a hook is defined and what it applies to.
   | `.claude/settings.local.json` | Single project | No, gitignored when Claude Code saves a setting to it |
   | Managed policy settings | Organization-wide | Yes, admin-controlled |
   | [Plugin](https://code.claude.com/docs/en/plugins/overview) `hooks/hooks.json` | When plugin is enabled | Yes, bundled with the plugin |
-  | [Skill](https://code.claude.com/docs/en/skills) frontmatter | The rest of the session once the skill is invoked | Yes, defined in the skill file |
+  | [Skill](https://code.claude.com/docs/en/skills) frontmatter | See [Hooks in skills and agents](https://code.claude.com/docs/en/hooks#hooks-in-skills-and-agents) | Yes, defined in the skill file |
   | [Subagent](https://code.claude.com/docs/en/sub-agents) frontmatter | While that subagent is running | Yes, defined in the subagent file |
 
 - Hook entries merge across settings levels rather than replacing each other: user, project, and local settings add
@@ -42,7 +42,7 @@ Deciding where a hook is defined and what it applies to.
 - Hooks from settings files, managed policy settings, and plugins also run inside subagents. When a subagent calls a
   tool, tool events such as `PreToolUse` and `PostToolUse` fire the same configured hooks as in the main
   conversation, and the input carries the `agent_id` and `agent_type` common input fields that identify the
-  subagent. `SubagentStart` and `SubagentStop` fire when a subagent starts or finishes.
+  subagent.
   [hooks › Hook locations](https://code.claude.com/docs/en/hooks#hook-locations),
   [sub-agents › Define hooks for subagents](https://code.claude.com/docs/en/sub-agents#define-hooks-for-subagents)
 - Hooks in a project's `.claude/settings.json` load from the current working directory's `.claude/` folder with no
@@ -60,10 +60,9 @@ Deciding where a hook is defined and what it applies to.
   [commands › All commands](https://code.claude.com/docs/en/commands#all-commands)
 - Hooks work on every provider.
   [feature-availability › Features available on every provider](https://code.claude.com/docs/en/feature-availability#features-available-on-every-provider)
-- Claude Code fires the same hook events wherever it runs: sessions in the terminal, IDE extensions, the Desktop app
-  and cloud sessions. A plugin can also register hooks as JavaScript functions that Claude Code calls in its own
-  process; a plugin that does is a mod, and the settings hooks the hooks reference covers keep working alongside
-  mods.
+- Hooks run in the terminal, IDE extensions, the Desktop app and cloud sessions. A plugin can also register hooks as
+  JavaScript functions that Claude Code calls in its own process; a plugin that does is a mod, and the settings hooks
+  the hooks reference covers keep working alongside mods.
   [hooks › Hooks reference](https://code.claude.com/docs/en/hooks)
 - Claude Code's existing hooks also run on events, for example as a shell command, HTTP request, or prompt you
   configure in a settings file. A mod's handlers are functions that run inside Claude Code instead; in the mods pages
@@ -94,11 +93,18 @@ Deciding where a hook is defined and what it applies to.
   }
   ```
 
-- Because hooks execute shell commands, users in interactive sessions see a security approval dialog before Claude
-  Code applies server-managed hooks: any hook definition needs approval, and rejecting it exits Claude Code.
+- Because hooks execute shell commands, users approve server-managed hooks when Claude Code asks: in a session that
+  asks, any hook definition needs approval, and rejecting it exits Claude Code.
   [server-managed-settings › Configure server-managed settings](https://code.claude.com/docs/en/server-managed-settings#configure-server-managed-settings),
   [server-managed-settings › Security approval dialogs](https://code.claude.com/docs/en/server-managed-settings#security-approval-dialogs)
-- A server-managed change to a hook waits for the developer to accept the approval dialog in an interactive session.
+- In an interactive session that can show the dialog, Claude Code applies delivered settings without asking when all of
+  these apply: it fetches them from `api.anthropic.com` with a Team or Enterprise claude.ai login saved by `/login` or
+  `claude auth login`; the machine's `forceLoginOrgUUID` setting is unset or includes the login's organization; and, if
+  the machine doesn't set `forceLoginOrgUUID`, its `allowedAdminConsoleOrgUUIDs` setting is unset or includes that
+  organization. Other interactive sessions that can show the dialog, such as ones that fetch the settings with an API
+  key, `CLAUDE_CODE_OAUTH_TOKEN` or a Claude apps gateway sign-in, ask first.
+  [server-managed-settings › Security approval dialogs](https://code.claude.com/docs/en/server-managed-settings#security-approval-dialogs)
+- A server-managed change to a hook that needs approval waits for the developer's approval when Claude Code asks for it.
   [managed-settings › Where and when a policy applies](https://code.claude.com/docs/en/managed-settings#where-and-when-a-policy-applies)
 - With `managedSourcesBehavior` set to `"merge"` in the highest-ranked source you deploy, Claude Code adds a lower
   source's hooks to the policy, combining the entries from every source.
@@ -246,11 +252,11 @@ Deciding where a hook is defined and what it applies to.
   declares merges into it. This differs from `commands`, `agents`, `outputStyles`, `workflows`,
   `experimental.themes` and `experimental.monitors`, which replace their default.
   [plugins/manifest-reference › How each key combines with its default location](https://code.claude.com/docs/en/plugins/manifest-reference#how-each-key-combines-with-its-default-location)
-- Write a marketplace entry's `hooks` as an inline object that maps hook event names to matcher arrays; entry `hooks`
-  loads only in that form. If you write a file path or an array instead, `claude plugin validate` passes it, but those
-  hooks never run, and Claude Code reports a `not yet supported in a marketplace entry` error for the plugin. When the
-  entry has no `plugin.json`, the entry is the manifest regardless of `strict`, and the `/plugin` **Errors** tab shows
-  that error. Put file-based hooks in the plugin's own `hooks/hooks.json` or `plugin.json`.
+- Write a marketplace entry's `hooks` field as an inline object that maps hook event names to matcher arrays. If you
+  write a file path or an array instead, Claude Code reports an error for the plugin, such as
+  `not yet supported in a marketplace entry`. When the entry has no `plugin.json`, the entry is the manifest regardless
+  of `strict`, and the `/plugin` **Errors** tab shows that error. Put file-based hooks in the plugin's own
+  `hooks/hooks.json` or `plugin.json`.
   [plugins/marketplace-reference › Hooks in an entry](https://code.claude.com/docs/en/plugins/marketplace-reference#hooks-in-an-entry),
   [plugins/manifest-reference › How entry fields combine with `plugin.json`](https://code.claude.com/docs/en/plugins/manifest-reference#how-entry-fields-combine-with-plugin-json)
 - When `plugin.json` is present and `strict` is unset or `true`, the entry's matchers for an event replace the
@@ -273,7 +279,7 @@ Deciding where a hook is defined and what it applies to.
   [plugins/loading › In-place and copied plugins](https://code.claude.com/docs/en/plugins/loading#in-place-and-copied-plugins)
 - When a copied plugin updates mid-session, hook commands keep using the previous version's path. Run
   `/reload-plugins` to switch hooks to the new path.
-  [plugins/loading › Which marketplaces and plugins auto-update](https://code.claude.com/docs/en/plugins/loading#which-marketplaces-and-plugins-auto-update)
+  [plugins/loading › Updates during a running session](https://code.claude.com/docs/en/plugins/loading#updates-during-a-running-session)
 - For a marketplace-installed plugin, Claude Code installs eligible Node.js package dependencies automatically when
   it caches the plugin, so you may not need to install them yourself. When you do, this `SessionStart` hook installs
   `node_modules` into `${CLAUDE_PLUGIN_DATA}` on first run and again after an update changes `package.json`. After the
@@ -310,8 +316,8 @@ Deciding where a hook is defined and what it applies to.
 - Hooks can be defined in subagents using frontmatter, in the same configuration format as settings-based hooks, and
   subagents use the same format in their YAML frontmatter as skills do. Claude Code runs a subagent's hooks only
   while that subagent is running and removes them when it finishes. It converts a `Stop` hook there to
-  `SubagentStop`, the event it fires when a subagent completes. In frontmatter, this happens when the agent is
-  invoked as a subagent.
+  `SubagentStop`, the event it fires when a subagent completes. A skill's hooks don't run before the skill is invoked,
+  and are removed when you exit or leave the conversation with a command such as `/clear` or `/resume`.
   [hooks › Hooks in skills and agents](https://code.claude.com/docs/en/hooks#hooks-in-skills-and-agents),
   [sub-agents › Define hooks for subagents](https://code.claude.com/docs/en/sub-agents#define-hooks-for-subagents)
 - A subagent defined with `--agents` JSON for the session accepts a `hooks` field.
@@ -320,7 +326,7 @@ Deciding where a hook is defined and what it applies to.
   agent runs as the main session via `--agent` or the `agent` setting. In the main-session case they run alongside any
   hooks defined in `settings.json`.
   [sub-agents › Hooks in subagent frontmatter](https://code.claude.com/docs/en/sub-agents#hooks-in-subagent-frontmatter)
-- In subagent frontmatter, all hook events are supported. The most common are:
+- The most common hook events for subagents are:
   [sub-agents › Hooks in subagent frontmatter](https://code.claude.com/docs/en/sub-agents#hooks-in-subagent-frontmatter)
 
   | Event | Matcher input | When it fires |
@@ -328,8 +334,6 @@ Deciding where a hook is defined and what it applies to.
   | `PreToolUse` | Tool name | Before the subagent uses a tool |
   | `PostToolUse` | Tool name | After the subagent uses a tool |
   | `Stop` | (none) | When the subagent finishes (converted to `SubagentStop` at runtime) |
-
-  The `Stop` conversion applies when the agent is invoked as a subagent.
 
 - This subagent validates Bash commands with a `PreToolUse` hook and runs a linter after file edits with
   `PostToolUse`:
@@ -359,8 +363,9 @@ Deciding where a hook is defined and what it applies to.
 - Use these placeholders to reference hook scripts relative to the project or plugin root, regardless of the working
   directory when the hook runs:
   [hooks › Reference scripts by path](https://code.claude.com/docs/en/hooks#reference-scripts-by-path)
-  - `${CLAUDE_PROJECT_DIR}`: the project root where the session started. Claude Code also sets this variable in the
-    environment of stdio MCP servers and plugin LSP servers.
+  - `${CLAUDE_PROJECT_DIR}`: the directory the session started in, which is the worktree when you start with the
+    `--worktree` flag. Claude Code also sets this variable in the environment of stdio MCP servers and plugin LSP
+    servers.
   - `${CLAUDE_PLUGIN_ROOT}`: the plugin's installation directory, for scripts bundled with a plugin.
   - `${CLAUDE_PLUGIN_DATA}`: the plugin's persistent data directory, for dependencies and state that should survive
     plugin updates.
@@ -388,20 +393,24 @@ Deciding where a hook is defined and what it applies to.
   }
   ```
 
-- If Claude enters a worktree during the session, `${CLAUDE_PROJECT_DIR}` stays put: it still points at the project
-  root where the session started, so `${CLAUDE_PROJECT_DIR}/.claude/hooks/check-style.sh` still runs the script in
-  the main checkout. The `cwd` field in the hook's input JSON follows Claude: it is the worktree root after Claude
+- If Claude enters a worktree during the session, `${CLAUDE_PROJECT_DIR}` remains the same: it still points at the
+  directory the session started in, so `${CLAUDE_PROJECT_DIR}/.claude/hooks/check-style.sh` still runs the script
+  there. The `cwd` field in the hook's input JSON follows Claude: it is the worktree root after Claude
   enters a worktree, and the new directory after Claude runs `cd`.
   [hooks › Reference scripts by path](https://code.claude.com/docs/en/hooks#reference-scripts-by-path)
 - In a worktree session you start from the desktop app, Claude Code reads project hooks from the main checkout's root,
-  runs hook commands in that root, and points `${CLAUDE_PROJECT_DIR}` at it. To reach the files Claude is working on,
-  read the worktree's path from the hook's `cwd` input field.
-  [worktrees › What worktrees share with the main checkout](https://code.claude.com/docs/en/worktrees#what-worktrees-share-with-the-main-checkout),
-  [hooks › Reference scripts by path](https://code.claude.com/docs/en/hooks#reference-scripts-by-path)
+  runs hook commands in it, and points `${CLAUDE_PROJECT_DIR}` at it. To reach the files Claude is working on, read the
+  worktree's path from the hook's `cwd` input field.
+  [worktrees › Worktree sessions from the desktop app](https://code.claude.com/docs/en/worktrees#worktree-sessions-from-the-desktop-app)
+- Some of those sessions read project configuration and run hook commands in the worktree instead, such as an SSH
+  session opened on a subfolder of the repository; `${CLAUDE_PROJECT_DIR}` then points at the worktree.
+  [worktrees › Worktree sessions from the desktop app](https://code.claude.com/docs/en/worktrees#worktree-sessions-from-the-desktop-app)
 - `/cd <path>` moves the session to a different primary working directory. As soon as you move, Claude Code applies
-  the new directory's project settings, including their hooks. Hooks the move activates still receive
-  `${CLAUDE_PROJECT_DIR}` set to the project root where the session started.
+  the new directory's project settings, including their hooks.
   [permissions › Move the session to another directory](https://code.claude.com/docs/en/permissions#move-the-session-to-another-directory)
+- After `/cd`, command hooks defined only in the new directory's settings get that directory as
+  `${CLAUDE_PROJECT_DIR}`.
+  [hooks › Reference scripts by path](https://code.claude.com/docs/en/hooks#reference-scripts-by-path)
 - When the `/cd` directory isn't trusted yet, its trust prompt lists the hooks the directory's settings would activate.
   [permissions › Move the session to another directory](https://code.claude.com/docs/en/permissions#move-the-session-to-another-directory)
 
@@ -414,8 +423,8 @@ Deciding where a hook is defined and what it applies to.
 
 ## Not stated by the documentation
 
-- Stated for an agent invoked as a subagent; the documentation does not say whether a `Stop` hook in frontmatter is
-  converted to `SubagentStop` when the agent runs as the main session via `--agent` or the `agent` setting.
+- Stated for subagent hooks; the documentation does not say whether a `Stop` hook in frontmatter is converted
+  to `SubagentStop` when the agent runs as the main session via `--agent` or the `agent` setting.
   [sub-agents › Hooks in subagent frontmatter](https://code.claude.com/docs/en/sub-agents#hooks-in-subagent-frontmatter)
 - Stated for hooks in a project skill's frontmatter; the documentation does not say whether a plugin skill's
   frontmatter hooks behave differently.

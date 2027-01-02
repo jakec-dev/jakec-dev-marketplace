@@ -60,16 +60,16 @@ how `model` and `effort` interact with the session, and frontmatter `hooks`.
 | `arguments` | No | Named positional arguments for [`$name` substitution](https://code.claude.com/docs/en/skills#available-string-substitutions) in the skill content. Accepts a space-separated string or a YAML list. Names map to argument positions in order. |
 | `disable-model-invocation` | No | Set to `true` to prevent Claude from automatically loading this skill. Use for workflows you want to trigger manually with `/name`. Also prevents the skill from being [preloaded into subagents](https://code.claude.com/docs/en/sub-agents#preload-skills-into-subagents) and from running when a [session-scoped scheduled task](https://code.claude.com/docs/en/scheduled-tasks) fires with the skill as its prompt. Default: `false`. |
 | `user-invocable` | No | Set to `false` when only Claude should invoke the skill: Claude Code hides it from the `/` menu and doesn't run it when you type `/name`. Use for background knowledge users shouldn't invoke directly. Default: `true`. |
-| `allowed-tools` | No | Tools Claude can use without asking permission during the turn that invokes this skill. The grant clears when you send your next message. Accepts a space- or comma-separated string, or a YAML list. See [Pre-approve tools for a skill](https://code.claude.com/docs/en/skills#pre-approve-tools-for-a-skill). |
-| `disallowed-tools` | No | Tools removed from Claude's available pool while this skill is active. Use for autonomous skills that should never call certain tools, such as `AskUserQuestion` for a background loop. Accepts a space- or comma-separated string, or a YAML list. The restriction clears when you send your next message. Like deny rules, the field can't remove [`EndConversation`](https://code.claude.com/docs/en/tools-reference#endconversation-tool-behavior) while any other tool remains. |
-| `model` | No | Model to use when this skill is active. The override applies for the rest of the current turn and isn't saved to settings. The session model resumes when you send your next prompt. Accepts the same values as [`/model`](https://code.claude.com/docs/en/model-config), or `inherit` to keep the active model. A value excluded by your organization's [`availableModels`](https://code.claude.com/docs/en/model-config#restrict-model-selection) allowlist isn't used, and the session keeps its current model. In [auto mode](https://code.claude.com/docs/en/permission-modes#eliminate-prompts-with-auto-mode), and in [plan mode while the classifier reviews commands](https://code.claude.com/docs/en/permission-modes#analyze-before-you-edit-with-plan-mode), a model that auto mode doesn't support also isn't used, and the session keeps its current model. With `context: fork`, the value sets the [forked subagent's model](https://code.claude.com/docs/en/skills#run-skills-in-a-subagent) instead, and an excluded value follows the [same rules as a subagent model override](https://code.claude.com/docs/en/model-config#restrict-model-selection). |
-| `effort` | No | [Effort level](https://code.claude.com/docs/en/model-config#adjust-effort-level) for the rest of the current turn. Overrides the session effort level, but not the [`CLAUDE_CODE_EFFORT_LEVEL`](https://code.claude.com/docs/en/env-vars#variables) environment variable. With `context: fork`, the value sets the forked subagent's effort level instead. When you omit it, the level comes from the [effort resolution order](https://code.claude.com/docs/en/model-config#adjust-effort-level). For a fork on another model, see [Effort level of subagents and teammates](https://code.claude.com/docs/en/model-config#effort-level-of-subagents-and-teammates). Options: `low`, `medium`, `high`, `xhigh`, `max`; available levels depend on the model. |
+| `allowed-tools` | No | Tools Claude can temporarily use without asking permission once this skill is invoked. Accepts a space- or comma-separated string, or a YAML list. See [Pre-approve tools for a skill](https://code.claude.com/docs/en/skills#pre-approve-tools-for-a-skill). |
+| `disallowed-tools` | No | Tools whose calls Claude Code denies while this skill is active, such as the `AskUserQuestion` tool for a background loop. Accepts a space- or comma-separated string, or a YAML list. Without `context: fork`, the restriction applies to calls Claude makes after you or Claude invoke the skill, for the rest of that [turn](https://code.claude.com/docs/en/glossary#turn). Like deny rules, the field can't block the [`EndConversation`](https://code.claude.com/docs/en/tools-reference#endconversation-tool-behavior) tool while any other tool remains. |
+| `model` | No | Model for the turn when you [run this skill with `/name`](https://code.claude.com/docs/en/skills#where-you-write-the-skills-name). Accepts [`/model`](https://code.claude.com/docs/en/model-config) values, or `inherit` for the active model. When Claude runs the skill, the session keeps its model. The same can happen in plan mode, in [auto mode](https://code.claude.com/docs/en/permission-modes#eliminate-prompts-with-auto-mode), or under [model restrictions](https://code.claude.com/docs/en/model-config#restrict-model-selection). With `context: fork`, the value is the forked subagent's [per-invocation model](https://code.claude.com/docs/en/sub-agents#choose-a-model). |
+| `effort` | No | [Effort level](https://code.claude.com/docs/en/model-config#adjust-effort-level) for the rest of the current turn. Overrides the session effort level, but not the [`CLAUDE_CODE_EFFORT_LEVEL`](https://code.claude.com/docs/en/env-vars#variables) environment variable. With `context: fork`, the value sets the forked subagent's effort level instead. For a fork on another model, see [Effort level of subagents and teammates](https://code.claude.com/docs/en/model-config#effort-level-of-subagents-and-teammates). Options: `low`, `medium`, `high`, `xhigh`, `max`; available levels depend on the model. |
 | `context` | No | Set to `fork` to run in a forked subagent context. See [Run skills in a subagent](https://code.claude.com/docs/en/skills#run-skills-in-a-subagent). |
 | `agent` | No | Which subagent type to use when `context: fork` is set. |
 | `background` | No | Only applies with `context: fork`. Set to `false` to wait for the forked subagent's result in the turn that invoked the skill, instead of [running it in the background](https://code.claude.com/docs/en/skills#run-skills-in-a-subagent). Default: `true`. |
-| `hooks` | No | Hooks that Claude Code registers when the skill is invoked and keeps running for the rest of the session. See [Hooks in skills and agents](https://code.claude.com/docs/en/hooks#hooks-in-skills-and-agents) for the configuration format, the `once` option, and the [limits on skill hooks](https://code.claude.com/docs/en/hooks#limits-on-skill-hooks). |
-| `paths` | No | Glob patterns that limit when this skill is activated. Accepts a comma-separated string or a YAML list. When set, Claude loads the skill automatically only when working with files matching the patterns. Patterns are relative to Claude's current working directory, and files outside that directory don't match. Uses the same glob format as [path-specific rules](https://code.claude.com/docs/en/memory#path-specific-rules). |
-| `shell` | No | Shell to use for `` !`command` `` and ` ```! ` blocks in this skill. Accepts `bash` (default) or `powershell`. Setting `powershell` runs inline shell commands via PowerShell when the [PowerShell tool](https://code.claude.com/docs/en/tools-reference#powershell-tool) is enabled: it's on by default on Windows without Git Bash, on by default with Git Bash for claude.ai and Console accounts, and needs `CLAUDE_CODE_USE_POWERSHELL_TOOL=1` in Amazon Bedrock, Google Cloud's Agent Platform, and Microsoft Foundry sessions and on macOS, Linux, and WSL. Set it to `0` to turn the tool off. |
+| `hooks` | No | Hook definitions as a YAML map keyed by event name, such as `PreToolUse`. See [Hooks in skills and agents](https://code.claude.com/docs/en/hooks#hooks-in-skills-and-agents) for the configuration format, the `once` option, and the [limits on skill hooks](https://code.claude.com/docs/en/hooks#limits-on-skill-hooks). |
+| `paths` | No | Glob patterns for the files that activate this skill, as a comma-separated string or a YAML list. Write them in the same format as [path-specific rules](https://code.claude.com/docs/en/memory#path-specific-rules), relative to your [primary working directory](https://code.claude.com/docs/en/permissions#working-directories). [Some cases](https://code.claude.com/docs/en/skills#skill-paths-dont-match) use Claude's current directory instead. |
+| `shell` | No | Shell to use for `` !`command` `` and ` ```! ` blocks in this skill. Accepts `bash` or `powershell`. Defaults to `bash`, or to `powershell` on Windows without Git Bash. Setting `powershell` runs these commands via PowerShell when the [PowerShell tool](https://code.claude.com/docs/en/tools-reference#powershell-tool) is enabled. See [How injected commands run](https://code.claude.com/docs/en/skills#how-injected-commands-run). |
 | `metadata` | No | Free-form YAML map for your own key-value data, such as entitlement or catalog fields, read by your own tooling from `SKILL.md`. Claude Code doesn't act on its contents, and drops a value that isn't a map. Don't reuse frontmatter field names such as `paths` as keys. |
 | `license` | No | License covering the skill. Part of the [Agent Skills](https://agentskills.io/home) spec; see [Using skill frontmatter outside Claude Code](https://code.claude.com/docs/en/skills#using-skill-frontmatter-outside-claude-code). Claude Code accepts the field but doesn't act on it. |
 | `compatibility` | No | Environment requirements for the skill, such as intended products or system prerequisites, as defined by the [Agent Skills](https://agentskills.io/home) spec; see [Using skill frontmatter outside Claude Code](https://code.claude.com/docs/en/skills#using-skill-frontmatter-outside-claude-code). Accepts a string of up to 500 characters. Claude Code accepts the field but doesn't act on it. |
@@ -80,27 +80,41 @@ how `model` and `effort` interact with the session, and frontmatter `hooks`.
   Skills API, check whether `argument-hint` is accepted there first.
   [skills › Angle brackets in a skill description show as `&lt;` and `&gt;`](https://code.claude.com/docs/en/skills#angle-brackets-in-a-skill-description)
 
+- In a skill from an MCP server, the server supplies the content, so you can't use these features of local skills:
+  [skills › Features Claude Code ignores in MCP skills](https://code.claude.com/docs/en/skills#features-claude-code-ignores-in-mcp-skills)
+  - The frontmatter fields `allowed-tools`, `disallowed-tools`, `hooks`, `model`, `effort`, `context`, `agent`,
+    `background`, `shell`, `paths`, and `metadata`
+  - `!` commands and `@` file references
+  - `${CLAUDE_PROJECT_DIR}` and `${CLAUDE_SESSION_ID}` substitution
+
 ## Model
 
-- When `availableModels` blocks a skill's or command's `model`, Claude Code ignores even a blocked family alias. A skill
-  or command that runs in a subagent follows the subagent behaviour instead: the subagent runs on a fallback model
-  rather than failing the request, and in interactive sessions Claude Code warns you, naming the requested and
-  substituted models. Where the newest-permitted-version substitution operates, a blocked family alias follows it
-  instead of the fallback: on the Anthropic API and Claude Platform on AWS, when the allowlist blocks the alias's usual
-  model, Claude Code substitutes the newest version of the family that the allowlist permits and shows a notice naming
-  the requested and substituted models.
+- When a skill's or command's `model` stays blocked by `availableModels`, Claude Code ignores it and the skill or
+  command runs on the session model. A skill or command that runs in a subagent follows the subagent behaviour instead:
+  the subagent runs on a fallback model rather than failing the request. In interactive sessions, Claude Code warns you
+  when it substitutes a top-level subagent's model.
   [model-config › Restrict model selection](https://code.claude.com/docs/en/model-config#restrict-model-selection)
-- A "restricted by your organization's settings" notice prefixed with a skill or command name means the restriction
-  applied to that subagent's requested model, not your session's.
+- On the Anthropic API and Claude Platform on AWS, when the allowlist blocks a family alias's usual model, Claude Code
+  substitutes the newest version of the family that the allowlist permits and shows a notice naming the requested and
+  substituted models.
+  [model-config › Restrict model selection](https://code.claude.com/docs/en/model-config#restrict-model-selection)
+- To stop a skill or command from running on a Default model that your `availableModels` list excludes, also set
+  `enforceAvailableModels`.
+  [model-config › Restrict model selection](https://code.claude.com/docs/en/model-config#restrict-model-selection)
+- The errors page says that when a "restricted by your organization's settings" notice starts with a skill or command
+  name, only that one runs on the replacement model and your session keeps its model.
   [errors › Model is restricted by your organization's settings](https://code.claude.com/docs/en/errors#model-is-restricted-by-your-organizations-settings)
+  The model configuration page says a blocked override outside a subagent is ignored and runs on the session model.
+  [model-config › Restrict model selection](https://code.claude.com/docs/en/model-config#restrict-model-selection)
 - If the restricted model was set in the `model` frontmatter of a skill or command, remove or update that value so
   the notice doesn't recur.
   [errors › Model is restricted by your organization's settings](https://code.claude.com/docs/en/errors#model-is-restricted-by-your-organizations-settings)
-- When a skill or command's frontmatter names a `model` other than the session's current model, that turn is also a
-  model switch: the next request reads the entire conversation history with no cache hits.
-  [prompt-caching › Switching models](https://code.claude.com/docs/en/prompt-caching#switching-models)
+- When a skill or command's `model` value applies and differs from the session's current model, that turn is a model
+  switch: the next request reads the entire conversation history with no cache hits. The session model resumes on your
+  next prompt. With `context: fork`, the value goes to a subagent with its own cache instead.
+  [prompt-caching › Skills and commands that set a model](https://code.claude.com/docs/en/prompt-caching#skills-and-commands-that-set-a-model)
 - While `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` forces one model onto subagents, a skill that runs in a subagent with
-  `model: inherit` still runs on the main conversation's model.
+  `model: inherit` still runs on its parent conversation's model.
   [sub-agents › Run every subagent on one model](https://code.claude.com/docs/en/sub-agents#run-every-subagent-on-one-model)
 
 ## Effort
@@ -137,10 +151,13 @@ how `model` and `effort` interact with the session, and frontmatter `hooks`.
       - matcher: "Bash"
         hooks:
           - type: command
-            command: "./scripts/security-check.sh"
+            command: '"${CLAUDE_PROJECT_DIR}"/scripts/security-check.sh'
   ---
   ```
 
+- Skill hooks don't run before you or Claude invoke the skill. They're removed when you exit or leave the conversation
+  with a command such as `/clear` or `/resume`; to remove one sooner, use `once`.
+  [hooks › Hooks in skills and agents](https://code.claude.com/docs/en/hooks#hooks-in-skills-and-agents)
 - The `once` hook field, from the common fields table:
   [hooks › Common fields](https://code.claude.com/docs/en/hooks#common-fields)
 
@@ -149,8 +166,8 @@ how `model` and `effort` interact with the session, and frontmatter `hooks`.
 | `once` | no | If `true`, Claude Code removes the hook after its first successful run. A run that fails, blocks with exit code 2, or times out leaves the hook in place, so it runs again on the next matching event. Only honored for hooks declared in [skill frontmatter](https://code.claude.com/docs/en/hooks#hooks-in-skills-and-agents); ignored in settings files and agent frontmatter |
 
 - Frontmatter hooks in a project skill follow the same
-  [workspace trust rule as hooks in settings files](https://code.claude.com/docs/en/hooks#workspace-trust). Claude Code
-  registers them when you or Claude invoke the skill, including in a `-p` run in a folder you haven't trusted.
+  [workspace trust rule as hooks in settings files](https://code.claude.com/docs/en/hooks#workspace-trust), so they can
+  run under `-p` in a folder you haven't trusted.
   [hooks › Hooks in skills and agents](https://code.claude.com/docs/en/hooks#hooks-in-skills-and-agents)
 - The workspace trust rule for settings-file hooks: in an interactive session, Claude Code holds back hooks from every
   settings file until you accept the workspace trust dialog for the folder, or for a parent directory whose trust
@@ -175,8 +192,8 @@ how `model` and `effort` interact with the session, and frontmatter `hooks`.
   [managed settings directory](https://code.claude.com/docs/en/managed-settings#delivery-mechanisms); the hooks in
   your own settings files don't run either.
   [hooks › Limits on skill hooks](https://code.claude.com/docs/en/hooks#limits-on-skill-hooks)
-- The `hooks` lock stops frontmatter hooks in skills and custom commands from the sources that a `skills` lock would
-  block, and those skills and commands still load while their own surface isn't locked.
+- The `hooks` lock stops frontmatter hooks in personal and project skills and custom commands, and in those under
+  `--add-dir` directories, and those skills and commands still load while their own surface isn't locked.
   [settings-reference › `strictPluginOnlyCustomization.hooks`](https://code.claude.com/docs/en/settings-reference#strictpluginonlycustomization-hooks)
 - To check for the lock, type `/status`: if the `Setting sources` line includes `Enterprise managed settings`, ask your
   administrator whether `strictPluginOnlyCustomization` locks hooks. To fix it, move the skill into a
@@ -189,10 +206,11 @@ how `model` and `effort` interact with the session, and frontmatter `hooks`.
   count as separate sources. The skills from one source can register at most 1,024 hooks, and those hooks' matchers
   can total at most 16,384 characters; a matcher with several hooks under it counts once for each hook. Past a limit,
   the skill runs without any of its frontmatter hooks, and the debug log has a line containing `registers none of its
-  hooks` naming the skill. To check, start a new session with `claude --debug` (or type `/debug` first in it) and
-  invoke the same skills in the same order, including the ones Claude invoked, since both totals build up skill by
-  skill. To fix it, declare fewer hooks or shorter matchers in that skill or the other skills from its source, then
-  start a new session; until then, invoke the skill you need before any other skill from its source.
+  hooks` naming the skill. To check, start a new session with `claude --debug` (in the Desktop app, type `/debug`
+  first in a new local session instead) and invoke the same skills in the same order, including the ones Claude
+  invoked, since both totals build up skill by skill. To fix it, declare fewer hooks or shorter matchers in that
+  skill or the other skills from its source, then start a new session; until then, invoke the skill you need before any
+  other skill from its source.
   [hooks › Limits on skill hooks](https://code.claude.com/docs/en/hooks#limits-on-skill-hooks)
 
 ## Outside Claude Code
@@ -241,10 +259,6 @@ how `model` and `effort` interact with the session, and frontmatter `hooks`.
   frontmatter; its lists of what they stop name settings files, plugins and agent frontmatter, never skill
   frontmatter.
   [settings-reference › What runs under `allowManagedHooksOnly`](https://code.claude.com/docs/en/settings-reference#what-runs-under-allowmanagedhooksonly)
-- The errors page reads a notice prefixed with a skill or command name as a subagent's requested model, while
-  model-config says a blocked non-forked skill or command override is ignored; neither says whether a notice
-  appears for a non-forked skill's ignored `model`.
-  [errors › Model is restricted by your organization's settings](https://code.claude.com/docs/en/errors#model-is-restricted-by-your-organizations-settings)
 - The documentation does not say whether `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` overrides the `model` field of a
   `context: fork` skill that names a specific model.
   [sub-agents › Run every subagent on one model](https://code.claude.com/docs/en/sub-agents#run-every-subagent-on-one-model)

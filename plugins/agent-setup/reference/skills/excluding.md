@@ -1,15 +1,18 @@
 # Excluding skills
 
 Stopping skills from loading or being seen: `skillOverrides`, `disableBundledSkills`,
-`CLAUDE_CODE_DISABLE_POLICY_SKILLS`, `strictPluginOnlyCustomization`, `syncClaudeAiSkills`, removing a skill, and the
-`--bare`, `--safe-mode` and `--disable-slash-commands` flags, and what blocks skills-directory plugins.
+`CLAUDE_CODE_DISABLE_POLICY_SKILLS`, `strictPluginOnlyCustomization`, MCP server skills, `syncClaudeAiSkills`,
+removing a skill, the `--bare`, `--safe-mode` and `--disable-slash-commands` flags, and what blocks skills-directory
+plugins.
 
 ## Contents
 
 - [`skillOverrides`](#skilloverrides)
 - [Bundled skills](#bundled-skills)
+- [`/ship` and `/steward`](#ship-and-steward)
 - [Managed policy skills](#managed-policy-skills)
 - [`strictPluginOnlyCustomization`](#strictpluginonlycustomization)
+- [Skills from MCP servers](#skills-from-mcp-servers)
 - [`syncClaudeAiSkills`](#syncclaudeaiskills)
 - [Removing a skill](#removing-a-skill)
 - [Skills-directory plugins](#skills-directory-plugins)
@@ -53,10 +56,10 @@ Stopping skills from loading or being seen: `skillOverrides`, `disableBundledSki
 - The `/skills` menu can't cycle plugin skills, skills whose frontmatter sets `disable-model-invocation: true`, or
   skills with a `skillOverrides` entry in managed settings or the `--settings` flag.
   [commands › All commands](https://code.claude.com/docs/en/commands#all-commands)
-- In VS Code, typing `/skills` opens the slash commands dialog, where each skill row shows its visibility, such as
-  **On** or **Name only**. Click the visibility to change it, except on rows marked **locked**, such as plugin skills.
-  [vs-code › Use the prompt box](https://code.claude.com/docs/en/vs-code#use-the-prompt-box)
-- Plugin skills are not affected by `skillOverrides`; manage those through `/plugin` instead.
+- In VS Code, the `/skills` entry of the command menu changes a skill's visibility.
+  [vs-code-settings › Use the prompt box's command menu](https://code.claude.com/docs/en/vs-code-settings#command-menu)
+- Skills from plugins installed from a marketplace aren't affected by `skillOverrides`; manage those through `/plugin`
+  instead.
   [skills › Override skill visibility from settings](https://code.claude.com/docs/en/skills#override-skill-visibility-from-settings),
   [settings-reference › `skillOverrides`](https://code.claude.com/docs/en/settings-reference#skilloverrides)
 - Some bundled skills have aliases, such as `checkup` for `/doctor`. An entry under an alias in managed settings or in
@@ -114,9 +117,8 @@ Stopping skills from loading or being seen: `skillOverrides`, `disableBundledSki
 - Bundled skills are prompt-based: they give Claude detailed instructions and let it orchestrate the work using its
   tools. Most built-in commands instead execute fixed logic directly.
   [skills › Bundled skills](https://code.claude.com/docs/en/skills#bundled-skills)
-- Claude invokes some bundled skills automatically when relevant; others, including `/verify`, run only when you
-  invoke them. Most bundled skills are available in every session, but `/workflow-authoring`, for example, is
-  available only when dynamic workflows are enabled.
+- Claude invokes some bundled skills automatically when relevant. Most bundled skills are available in every session,
+  but `/workflow-authoring`, for example, is available only when dynamic workflows are enabled.
   [skills › Bundled skills](https://code.claude.com/docs/en/skills#bundled-skills)
 - For hosts that embed Claude Code and supply their own browser guidance, `CLAUDE_CODE_DISABLE_CFC_PROMPT` set to
   `1` keeps the Claude in Chrome browser tools available while omitting the Chrome section of the system prompt and
@@ -126,6 +128,26 @@ Stopping skills from loading or being seen: `skillOverrides`, `disableBundledSki
   become unavailable and any already-scheduled tasks stop firing, including tasks that are already running
   mid-session.
   [env-vars › Variables](https://code.claude.com/docs/en/env-vars#variables)
+
+## `/ship` and `/steward`
+
+- To turn off both commands for an organization, set `"ship-local": "off"` and `"steward": "off"` under
+  `skillOverrides` in managed settings, or set `CLAUDE_CODE_DISABLE_SHIP` to `1`, for example under `env` in managed
+  settings. `ship-local` is the skill behind `/ship`.
+  [ship-command › Turn off /ship and /steward for your organization](https://code.claude.com/docs/en/ship-command#turn-off-/ship-and-/steward-for-your-organization)
+- To keep your own skill or command called `/ship` or `/steward`, turn off both built-in ones with
+  `CLAUDE_CODE_DISABLE_SHIP` set to `1` under `env` in user settings or a project's `.claude/settings.json`, then
+  restart. Before you set it, remove any `"off"` entry for your command under `skillOverrides`.
+  [ship-command-troubleshooting › Keep a custom /ship or /steward without renaming](https://code.claude.com/docs/en/ship-command-troubleshooting#keep-a-custom-/ship-or-/steward-without-renaming)
+- To turn off only the built-in `/ship` and keep `/steward`, set `"ship-local": "off"` under `skillOverrides` in a
+  settings file, then restart.
+  [ship-command-troubleshooting › Keep a custom /ship or /steward without renaming](https://code.claude.com/docs/en/ship-command-troubleshooting#keep-a-custom-/ship-or-/steward-without-renaming)
+- When `/ship` or `/steward` prints `Bundled skills are disabled by your organization's policy`, ask an Owner to turn on
+  **Plugins and skills** on claude.ai.
+  [ship-command-troubleshooting › /ship or /steward printed a message and didn't start](https://code.claude.com/docs/en/ship-command-troubleshooting#/ship-or-/steward-printed-a-message-and-didn’t-start)
+- In a session that skips feature-flag fetching, you can't run `/ship` or `/steward`, except on a third-party provider
+  or in a Claude apps gateway session.
+  [env-vars › Features that need feature-flag fetching](https://code.claude.com/docs/en/env-vars#features-that-need-feature-flag-fetching)
 
 ## Managed policy skills
 
@@ -141,9 +163,9 @@ Stopping skills from loading or being seen: `skillOverrides`, `disableBundledSki
   file.
   [settings-reference › `strictPluginOnlyCustomization`](https://code.claude.com/docs/en/settings-reference#strictpluginonlycustomization)
 - Locking the `skills` surface stops Claude Code loading skills from `~/.claude/skills/` and `.claude/skills/`, custom
-  commands from `~/.claude/commands/` and `.claude/commands/`, skills and commands under `--add-dir` directories, and
-  skills synced from your claude.ai account. It keeps loading bundled skills, skills in the managed policy directory,
-  and skills from plugins other than skills-directory plugins.
+  commands from `~/.claude/commands/` and `.claude/commands/`, and skills and commands under `--add-dir` directories.
+  It keeps loading bundled skills, skills in the managed policy directory, and skills from plugins other than
+  skills-directory plugins.
   [settings-reference › `strictPluginOnlyCustomization.skills`](https://code.claude.com/docs/en/settings-reference#strictpluginonlycustomization-skills)
 
   ```json
@@ -152,6 +174,10 @@ Stopping skills from loading or being seen: `skillOverrides`, `disableBundledSki
   }
   ```
 
+- The `skills` lock also blocks skills from MCP servers that users, projects, and `--mcp-config` add. Skills from
+  claude.ai connectors still load.
+  [settings-reference › `strictPluginOnlyCustomization.skills`](https://code.claude.com/docs/en/settings-reference#strictpluginonlycustomization-skills)
+
 - These keys have their own fallback:
   [managed-settings › Keys that fail closed](https://code.claude.com/docs/en/managed-settings#keys-that-fail-closed)
 
@@ -159,12 +185,61 @@ Stopping skills from loading or being seen: `skillOverrides`, `disableBundledSki
   | :- | :- |
   | `strictPluginOnlyCustomization` | Treated as `true`, locking all four surfaces, when the value is neither a boolean nor an array. An array entry that this version doesn't recognize as a surface locks nothing; a status note counts such entries so you can check them for typos. |
 
+## Skills from MCP servers
+
+- The `disableDirectMcpSkills` managed setting turns skills from MCP servers on or off for an organization. It covers
+  every server except claude.ai connectors; for connectors, an Owner uses the **Skills over MCP** switch in
+  **Organization settings > Connectors**.
+  [settings-reference › `disableDirectMcpSkills`](https://code.claude.com/docs/en/settings-reference#disabledirectmcpskills)
+  - **Type**: Boolean
+    - `true`: turns off skills from these servers. The servers keep their tools, and claude.ai connectors keep their
+      skills
+    - `false`: on Team and Enterprise plans, allows these skills. They stay off for servers you lock out with
+      `strictPluginOnlyCustomization`, and if your organization isn't eligible. On other plans, `false` is the same as
+      unset
+    - `false` on a cloud provider: allows these skills. Check the endpoint and compliance requirements first
+  - **Default**: unset. These skills are off on cloud providers and for Team and Enterprise members who sign in to
+    claude.ai with `/login`. Other sign-ins differ
+- A `true` in any admin source turns these skills off. To turn them on, set `false` in the highest-ranked admin source
+  you use. Claude Code ignores a `false` in the HKCU registry.
+  [managed-settings › Keys read from every admin source](https://code.claude.com/docs/en/managed-settings#keys-read-from-every-admin-source)
+- On January 21, 2027, MCP skills turn on by default for Team and Enterprise members who sign in with `/login`. The
+  default stays off for organizations with a compliance setting such as HIPAA, zero data retention, or
+  customer-managed encryption keys.
+  [mcp › Keep MCP skills off when the Team and Enterprise default changes](https://code.claude.com/docs/en/mcp#mcp-skills-default-change)
+- To keep MCP skills off, change both of these before January 21:
+  [mcp › Keep MCP skills off when the Team and Enterprise default changes](https://code.claude.com/docs/en/mcp#mcp-skills-default-change)
+  - **Connectors**: an Owner selects **Keep disabled** for **Skills over MCP** in
+    **Organization settings > Connectors**. If the Owner doesn't see that button, connector skills don't change on
+    January 21.
+  - **Other servers, including plugin servers**: set `disableDirectMcpSkills` to `true` in a managed settings source
+    you already use. A managed settings file or MDM policy also turns them off for other sign-ins, such as API keys. If
+    you leave it unset, these skills turn on in terminal, VS Code, and local Desktop app sessions.
+- If you turn on the **Plugins and skills** setting after January 21, the **Skills over MCP** setting can turn on too,
+  so confirm that it's still off.
+  [mcp › Keep MCP skills off when the Team and Enterprise default changes](https://code.claude.com/docs/en/mcp#mcp-skills-default-change)
+- To restrict one connector's skills, open the connector in **Organization settings > Connectors** and turn off the
+  **Skills from this connector** switch. This blocks its skills, including typed commands, and keeps its tools.
+  [mcp › Restrict MCP skills for organizations](https://code.claude.com/docs/en/mcp#restrict-mcp-skills-for-organizations)
+- To restrict a connector's skills and unconfigured tools together, change **Default restriction for unconfigured
+  tools**. **Restrict to Always ask** needs approval each time Claude loads a skill, and **Restrict to Blocked** loads
+  no skill, including typed commands. Per-tool controls don't apply to skills.
+  [mcp › Restrict MCP skills for organizations](https://code.claude.com/docs/en/mcp#restrict-mcp-skills-for-organizations)
+- On devices you manage, developers can sign in with a personal plan, an API key, or a long-lived token, where your
+  organization's defaults don't apply. To turn skills off there, set these keys to `true` in a managed settings file or
+  MDM policy:
+  [mcp › Restrict MCP skills for organizations](https://code.claude.com/docs/en/mcp#restrict-mcp-skills-for-organizations)
+  - `disableDirectMcpSkills`: turns off skills from servers other than connectors
+  - `disableClaudeAiConnectors`: turns off the connectors Claude Code fetches, including their skills and tools
+- Normal resource reads from MCP servers are still allowed when skills are turned off.
+  [mcp › Restrict MCP skills for organizations](https://code.claude.com/docs/en/mcp#restrict-mcp-skills-for-organizations)
+
 ## `syncClaudeAiSkills`
 
-- `syncClaudeAiSkills` set to `false` stops Claude Code downloading the skills enabled for your claude.ai account into
-  `~/.claude/skills/synced/`, and stops it loading the ones already there. Claude Code honors only `false`: `true` is
-  the same as unset and doesn't turn syncing on where it's otherwise off. Default: unset, so sessions signed in with
-  your claude.ai account sync your skills.
+- `syncClaudeAiSkills` set to `false` stops Claude Code downloading the skills enabled for your claude.ai account in
+  terminal sessions, and can move the ones already downloaded to a `.trash/` folder. `true` is the same as unset.
+  Scope: user, local, or managed, and files passed with `--settings`. Default: unset, so sessions signed in with your
+  claude.ai account sync your skills.
   [settings-reference › `syncClaudeAiSkills`](https://code.claude.com/docs/en/settings-reference#syncclaudeaiskills)
 
   ```json
@@ -173,24 +248,17 @@ Stopping skills from loading or being seen: `skillOverrides`, `disableBundledSki
   }
   ```
 
-- In user or managed settings, `false` also moves the synced skills to `~/.claude/skills/.trash/`; with `false` in
-  user settings, Claude Code does this the next time it starts.
-  [settings-reference › `syncClaudeAiSkills`](https://code.claude.com/docs/en/settings-reference#syncclaudeaiskills),
-  [skills › Where synced skills load](https://code.claude.com/docs/en/skills#where-synced-skills-load)
+- To stop syncing on a machine, set it in user settings. An organization can set the same key in managed settings.
+  [skills › Turn off skill sync](https://code.claude.com/docs/en/skills#turn-off-skill-sync)
 - Claude Code honors `false` from any managed source, `--settings`, `~/.claude/settings.json`, or
   `.claude/settings.local.json`, even when the winning managed source sets `true`; a `false` in
-  `.claude/settings.json` is ignored, so a repository can't turn syncing off for you. Claude Code reads the key from
-  every admin source, and it can only deny.
+  `.claude/settings.json` is ignored. Claude Code reads the key from every admin source, and it can only deny.
   [settings › Exceptions to managed settings precedence](https://code.claude.com/docs/en/settings#exceptions-to-managed-settings-precedence),
-  [managed-settings › Keys read from every admin source](https://code.claude.com/docs/en/managed-settings#keys-read-from-every-admin-source),
-  [settings-reference › `syncClaudeAiSkills`](https://code.claude.com/docs/en/settings-reference#syncclaudeaiskills)
-- Your organization can turn syncing off for everyone by turning off Skills on claude.ai, or, to stop syncing while
-  leaving Skills on, set `syncClaudeAiSkills` in managed settings.
-  [skills › Where synced skills load](https://code.claude.com/docs/en/skills#where-synced-skills-load)
-- If your organization turns Skills off on claude.ai, Claude Code removes the downloaded skills and they stop loading.
-  They move to `~/.claude/skills/.trash/`.
-  Once your organization turns Skills back on, Claude Code downloads the skills you enabled at the next sync.
-  [skills › Where synced skills load](https://code.claude.com/docs/en/skills#where-synced-skills-load)
+  [managed-settings › Keys read from every admin source](https://code.claude.com/docs/en/managed-settings#keys-read-from-every-admin-source)
+- To stop syncing for everyone, an organization can turn off the **Plugins and skills** setting on claude.ai. The
+  downloaded skills then stop loading and move to a `.trash/` folder, where you can recover the files until Claude Code
+  deletes them.
+  [skills › Turn off skill sync](https://code.claude.com/docs/en/skills#turn-off-skill-sync)
 
 ## Removing a skill
 
@@ -204,9 +272,10 @@ Stopping skills from loading or being seen: `skillOverrides`, `disableBundledSki
   - **Plugin skill**: disable or uninstall the plugin that provides it, from the `/plugin` menu or with
     `/plugin uninstall <plugin-name>@<marketplace-name>`. Claude Code unloads the plugin's skills when the change
     applies or when you restart.
-  - **Skill synced from claude.ai**: turn the skill off for your claude.ai account. Claude Code removes it from
-    `~/.claude/skills/synced/` at the next sync. If you delete the directory by hand instead, the next sync downloads
-    it again while the skill stays enabled on claude.ai.
+  - **Skill synced from claude.ai**: turn the skill off for your claude.ai account. In your terminal, restart Claude
+    Code and run `/skills` to check that the skill is gone. If it is still listed, wait 10 minutes and restart again.
+    If you delete the skill's files manually instead, the next sync downloads them again while the skill stays enabled
+    on claude.ai.
   - **Bundled skill**: set `disableBundledSkills` to `true` to turn off bundled skills, or set one skill to `"off"` in
     `skillOverrides` to hide it.
 - `/plugin-authoring` is a skill from a built-in plugin, which you can turn off in `/plugin`.
@@ -227,8 +296,7 @@ Stopping skills from loading or being seen: `skillOverrides`, `disableBundledSki
   [plugins/org › Blocklist with `blockedMarketplaces`](https://code.claude.com/docs/en/plugins/org#blocklist-with-blockedmarketplaces),
   [settings-reference › `blockedMarketplaces`](https://code.claude.com/docs/en/settings-reference#blockedmarketplaces)
   - **Customization locked to plugins**: `strictPluginOnlyCustomization` set to `true` or to an array naming one or
-    more kinds of customization to lock. Claude Code treats skills-directory plugins as user customization, since
-    users place the folders themselves. It skips the whole plugin when any one kind is locked, such as `mcp`,
+    more kinds of customization to lock. It skips the whole plugin when any one kind is locked, such as `mcp`,
     whichever components it has, and whether or not the `{ "source": "skills-dir" }` entry is present.
     [settings-reference › `strictPluginOnlyCustomization`](https://code.claude.com/docs/en/settings-reference#strictpluginonlycustomization),
     [plugins/loading › Skills-directory plugins blocked by managed settings](https://code.claude.com/docs/en/plugins/loading#skills-directory-plugins-blocked-by-managed-settings),
@@ -274,15 +342,16 @@ Stopping skills from loading or being seen: `skillOverrides`, `disableBundledSki
   `.claude/commands/` folder.
   [cli-reference › CLI flags](https://code.claude.com/docs/en/cli-reference#cli-flags),
   [headless › Start faster with bare mode](https://code.claude.com/docs/en/headless#start-faster-with-bare-mode)
-- Setting `CLAUDE_CODE_SIMPLE` to `1` directly is equivalent to `--bare`: it disables auto-discovery of skills and
-  custom commands, and skills in a directory you pass with `--add-dir` still load.
+- Setting `CLAUDE_CODE_SIMPLE` to `1` directly is equivalent to `--bare`.
   [env-vars › Variables](https://code.claude.com/docs/en/env-vars#variables)
-- With `--safe-mode`, skills and custom commands do not load. Managed settings policy still applies, but managed skills
-  do not load. It sets `CLAUDE_CODE_SAFE_MODE`.
-  [cli-reference › CLI flags](https://code.claude.com/docs/en/cli-reference#cli-flags)
-- Setting `CLAUDE_CODE_SAFE_MODE` to `1` directly is equivalent to `--safe-mode`: skills and custom commands do not
-  load, and while managed settings policy still applies, managed skills do not.
+- `--safe-mode` starts with your customizations disabled, including skills and custom commands. It sets
+  `CLAUDE_CODE_SAFE_MODE`, and setting that variable to `1` also starts safe mode.
+  [cli-reference › CLI flags](https://code.claude.com/docs/en/cli-reference#cli-flags),
+  [debug-your-config › Test against a clean configuration](https://code.claude.com/docs/en/debug-your-config#test-against-a-clean-configuration),
   [env-vars › Variables](https://code.claude.com/docs/en/env-vars#variables)
+- In safe mode, managed skills, and skills and commands in force-enabled plugins, are turned off, although the policy
+  in managed settings stays on.
+  [debug-your-config › Test against a clean configuration](https://code.claude.com/docs/en/debug-your-config#test-against-a-clean-configuration)
 
 ## Not stated by the documentation
 
@@ -303,6 +372,9 @@ Stopping skills from loading or being seen: `skillOverrides`, `disableBundledSki
 - In bare mode Claude isn't given the list of available skills, including skills from an `--add-dir` folder; the
   documentation does not say whether Claude can invoke such a skill anyway.
   [headless › Start faster with bare mode](https://code.claude.com/docs/en/headless#start-faster-with-bare-mode)
-- The documentation does not say which settings file the VS Code skills dialog writes when you change a skill's
+- The documentation does not say whether `skillOverrides` applies to skills from plugins that aren't installed from a
+  marketplace, such as one you load with `--plugin-dir`.
+  [skills › Override skill visibility from settings](https://code.claude.com/docs/en/skills#override-skill-visibility-from-settings)
+- The documentation does not say which settings file the VS Code `/skills` entry writes when you change a skill's
   visibility.
-  [vs-code › Use the prompt box](https://code.claude.com/docs/en/vs-code#use-the-prompt-box)
+  [vs-code-settings › Use the prompt box's command menu](https://code.claude.com/docs/en/vs-code-settings#command-menu)

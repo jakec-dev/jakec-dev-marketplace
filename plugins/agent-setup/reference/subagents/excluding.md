@@ -13,11 +13,12 @@ Disabling or restricting subagents: deny rules, built-in agents, `--bare`, and m
 
 ## Deny a subagent or the Agent tool
 
-- Built-in subagents are registered by default in interactive sessions. To prevent Claude from delegating to any
-  subagent, deny the `Agent` tool itself with `permissions.deny`.
+- Built-in subagents are registered by default in interactive sessions. To stop Claude from starting any subagent with
+  the Agent tool, add the tool name `Agent` to the `permissions.deny` array.
   [sub-agents › Built-in subagents](https://code.claude.com/docs/en/sub-agents#built-in-subagents)
-- To block specific subagents, add `Agent(subagent-name)` to the `deny` array in settings, where `subagent-name`
-  matches the subagent's name field. This works for both built-in and custom subagents.
+- To stop Claude from starting specific subagents with the Agent tool, add an `Agent(subagent-name)` rule for each to
+  the `deny` array in settings, where `subagent-name` matches the subagent's name field. This works for both built-in
+  and custom subagents.
   [sub-agents › Disable specific subagents](https://code.claude.com/docs/en/sub-agents#disable-specific-subagents)
 
   ```json
@@ -30,6 +31,24 @@ Disabling or restricting subagents: deny rules, built-in agents, `--bare`, and m
 
 - The `--disallowedTools` CLI flag takes the same rule, as in `claude --disallowedTools "Agent(Explore)"`.
   [sub-agents › Disable specific subagents](https://code.claude.com/docs/en/sub-agents#disable-specific-subagents)
+
+- Turn the `web-fetch` subagent off when your setup depends on Claude calling WebFetch itself, for example when a
+  `PreToolUse` hook blocks every `Agent` call. Add the deny rule to a settings file, or to managed settings to cover
+  your organization. With `allowManagedPermissionRulesOnly` set, Claude Code ignores the rule in your own settings
+  files, so an administrator has to add it to managed settings.
+  [tools-reference › Turn off the web-fetch subagent](https://code.claude.com/docs/en/tools-reference#turn-off-the-web-fetch-subagent)
+
+  ```json
+  {
+    "permissions": {
+      "deny": ["Agent(web-fetch)"]
+    }
+  }
+  ```
+
+- To confirm it is off, start a new session, ask Claude to fetch a page and check that the signs of the subagent don't
+  appear. In the `system/init` event, `tools` lists `WebFetch` again and `agents` still lists `web-fetch`.
+  [tools-reference › Turn off the web-fetch subagent](https://code.claude.com/docs/en/tools-reference#turn-off-the-web-fetch-subagent)
 
 ## Match an Agent call by input parameter
 
@@ -53,8 +72,7 @@ Disabling or restricting subagents: deny rules, built-in agents, `--bare`, and m
 ## Remove built-in subagents
 
 - To remove only the built-in `Explore` and `Plan` subagents, set `CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS=1`. Claude
-  explores with its search tools or the general-purpose subagent instead, and plan mode reads files directly rather
-  than launching Explore and Plan agents. Custom subagents named `Explore` or `Plan` are unaffected.
+  explores with its search tools or the general-purpose subagent instead.
   [env-vars › Variables](https://code.claude.com/docs/en/env-vars#variables)
 - Set `CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS=1` to remove all built-in types and supply only your own. The
   sub-agents page says it works in non-interactive mode and the Agent SDK; the env-vars row says it applies only in
@@ -81,9 +99,10 @@ Disabling or restricting subagents: deny rules, built-in agents, `--bare`, and m
   `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS` turns off are off too.
   [headless › Start faster with bare mode](https://code.claude.com/docs/en/headless#start-faster-with-bare-mode)
 
-- Setting `CLAUDE_CODE_SIMPLE` to `1` disables auto-discovery of subagents, equivalent to `--bare`.
+- Setting `CLAUDE_CODE_SIMPLE` to `1` is equivalent to passing `--bare`.
   [env-vars › Variables](https://code.claude.com/docs/en/env-vars#variables)
-- `claude --safe-mode` launches a session with your customizations disabled, including custom agents.
+- `claude --safe-mode` launches a session with your customizations disabled, including custom agents. The policy in
+  managed settings stays on, and safe mode also turns off the agents in force-enabled plugins.
   [debug-your-config › Test against a clean configuration](https://code.claude.com/docs/en/debug-your-config#test-against-a-clean-configuration)
 
 ## Managed settings
@@ -113,6 +132,9 @@ Disabling or restricting subagents: deny rules, built-in agents, `--bare`, and m
 
 ## Not stated by the documentation
 
+- Whether agents in the managed policy directory load in safe mode. The list of managed configuration that safe mode
+  turns off names skills, `CLAUDE.md` files, MCP servers and what force-enabled plugins hold, but not those agents.
+  [debug-your-config › Test against a clean configuration](https://code.claude.com/docs/en/debug-your-config#test-against-a-clean-configuration)
 - Whether agents passed with `--agents` load when `strictPluginOnlyCustomization` locks `agents` and
   `disableSideloadFlags` isn't set. The setting doesn't reject the flag, but its `agents` entry names `--agents`
   neither among the sources it stops loading nor among those it keeps.

@@ -14,8 +14,8 @@ Running a forked subagent: what it inherits, how to start, watch and steer it, a
 
 ## What a fork is
 
-- A fork is a subagent that inherits the entire conversation so far instead of starting fresh. It sees the same system prompt, tools, model, and message history as the main session, which drops the input isolation other subagents provide. [sub-agents › Fork the current conversation](https://code.claude.com/docs/en/sub-agents#fork-the-current-conversation)
-- The fork's own tool calls stay out of your conversation and only its final result comes back, so the main context window stays clean. Use a fork when any other subagent would need too much background to be useful, or to try several approaches in parallel from the same starting point. [sub-agents › Fork the current conversation](https://code.claude.com/docs/en/sub-agents#fork-the-current-conversation)
+- A fork is a subagent that inherits the entire conversation so far instead of starting fresh. It sees the same system prompt, tools, model, and message history as its parent conversation. [sub-agents › Fork the current conversation](https://code.claude.com/docs/en/sub-agents#fork-the-current-conversation)
+- The fork's own tool calls stay out of its parent conversation and only its final result comes back. Use a fork when any other subagent would need too much background to be useful, or to try several approaches in parallel from the same starting point. [sub-agents › Fork the current conversation](https://code.claude.com/docs/en/sub-agents#fork-the-current-conversation)
 - Claude can start a fork on its own while fork mode is on, as it is by default. [sub-agents › Fork the current conversation](https://code.claude.com/docs/en/sub-agents#fork-the-current-conversation)
 
 ## Starting a fork
@@ -46,24 +46,23 @@ Running a forked subagent: what it inherits, how to start, watch and steer it, a
 - With a fork's or subagent's transcript open, follow-up messages go to that agent, and built-in commands other than `/btw` go to your main conversation, with these safeguards: [sub-agents › Observe and steer running forks](https://code.claude.com/docs/en/sub-agents#observe-and-steer-running-forks)
   - `/compact`, `/clear`, and `/rewind` act on the main conversation, so Claude Code asks you to confirm before
     running one of them from this view.
-  - `/model` and `/fast` set the main conversation's model and fast mode, not the viewed agent's, so they don't run
-    from this view. A notice tells you why.
+  - `/model` and `/fast` set the main conversation's model and fast mode, so they don't run from this view.
 - With a fork's or subagent's transcript open, `/btw` answers from that transcript instead of the main conversation, so you can ask what the subagent did. A later `/btw` from that transcript sees only the side questions you asked from it. [sub-agents › Observe and steer running forks](https://code.claude.com/docs/en/sub-agents#observe-and-steer-running-forks), [interactive-mode › Ask /btw about a subagent](https://code.claude.com/docs/en/interactive-mode#ask-btw-about-a-subagent)
 - To have the viewed agent read your message before the work it's waiting on finishes, send it with [`Ctrl+Enter` or `Ctrl+X Ctrl+S`](https://code.claude.com/docs/en/keybindings#chat-actions). Any shell command or subagent the agent is waiting on that can move to the [background](https://code.claude.com/docs/en/tools-reference#background-commands) moves there and keeps running. When the agent is writing a response, or waiting on work that can't move to the background, it keeps going and reads your message once that finishes. [sub-agents › Observe and steer running forks](https://code.claude.com/docs/en/sub-agents#observe-and-steer-running-forks)
 
 ## How forks differ from other subagents
 
-- A fork inherits everything the main session has at the moment it spawns. Any other subagent starts fresh from its definition. [sub-agents › How forks differ from other subagents](https://code.claude.com/docs/en/sub-agents#how-forks-differ-from-other-subagents)
+- A fork and a non-fork subagent differ as follows: [sub-agents › How forks differ from other subagents](https://code.claude.com/docs/en/sub-agents#how-forks-differ-from-other-subagents)
 
   | | Fork | Non-fork subagent |
   | :- | :- | :- |
   | Context | Full conversation history | Fresh context with the prompt you pass |
-  | System prompt and tools | Same as main session | From the subagent's [definition file](https://code.claude.com/docs/en/sub-agents#write-subagent-files), [filtered for background runs](https://code.claude.com/docs/en/sub-agents#available-tools) |
-  | Model | Same as main session | From the subagent's `model` field |
-  | Prompt cache | Shared with main session | Separate cache |
+  | System prompt and tools | Same as the parent conversation | From the subagent's [definition file](https://code.claude.com/docs/en/sub-agents#write-subagent-files), [filtered for background runs](https://code.claude.com/docs/en/sub-agents#available-tools) |
+  | Model | Same as the [parent conversation](https://code.claude.com/docs/en/sub-agents#which-model-a-nested-subagent-runs-on) | Follows the [subagent model order](https://code.claude.com/docs/en/sub-agents#choose-a-model) |
+  | Prompt cache | Shared with the parent conversation | Separate cache |
 
-- Because its prompt cache is shared with the main session, a fork costs less than a fresh subagent for tasks that
-  need the same context. [sub-agents › How forks differ from other subagents](https://code.claude.com/docs/en/sub-agents#how-forks-differ-from-other-subagents)
+- Because its prompt cache is shared with the parent conversation, a fork costs less than a fresh subagent for tasks
+  that need the same context. [sub-agents › How forks differ from other subagents](https://code.claude.com/docs/en/sub-agents#how-forks-differ-from-other-subagents)
 
 ## Turning fork mode off
 

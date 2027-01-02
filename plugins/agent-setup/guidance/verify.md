@@ -19,22 +19,18 @@ Proving that a tool works before calling it done.
 
 ## It loaded
 
-- For a project CLAUDE.md: "To confirm the file loaded, run `/context all` in a session and check the list under
-  **Memory files**." The `InstructionsLoaded` hook logs "which `CLAUDE.md` and rules files are loaded, when they
-  load, and why", which the documentation calls "useful for debugging path-specific rules or lazy-loaded files in
-  subdirectories".
+- For a project CLAUDE.md: "To confirm the file loaded, run `/context all` in a new session and check the list under
+  **Memory files**." The best-practices page adds "with Remote Control off". The `InstructionsLoaded` hook logs "which
+  `CLAUDE.md` and rules files are loaded, when they load, and why", which the documentation calls "useful for debugging
+  path-specific rules or lazy-loaded files in subdirectories".
   [memory › Set up a project CLAUDE.md](https://code.claude.com/docs/en/memory#set-up-a-project-claude-md)
   [memory › Claude isn't following my CLAUDE.md](https://code.claude.com/docs/en/memory#claude-isn’t-following-my-claude-md)
-- For an `AGENTS.md` that Claude reads through the **Project instructions** setting, `InstructionsLoaded` hooks
-  don't fire; they fire as usual for an `AGENTS.md` that a `CLAUDE.md` imports or symlinks to.
-  [memory › Where AGENTS.md differs from CLAUDE.md](https://code.claude.com/docs/en/memory#where-agents-md-differs-from-claude-md)
-- When Claude reads `AGENTS.md` at session start, an interactive session shows a line such as
-  `no CLAUDE.md found; AGENTS.md loaded: /home/you/repo/AGENTS.md`. "To check whether Claude read your `AGENTS.md`,
-  run `/memory` and look for its path in the list."
-  [memory › When Claude Code reads AGENTS.md](https://code.claude.com/docs/en/memory#when-claude-code-reads-agents-md)
+- "To check whether Claude read your `AGENTS.md`, run `/memory` and look for its path in the list."
   [memory › My AGENTS.md isn't loading](https://code.claude.com/docs/en/memory#my-agents-md-isn’t-loading)
-- Check: the tool's user is told how to confirm it loaded, and for a path-scoped rule, which file to open to trigger
-  it.
+  The `InstructionsLoaded` event also fires when Claude reads `AGENTS.md` directly.
+  [hooks › InstructionsLoaded](https://code.claude.com/docs/en/hooks#instructionsloaded)
+- Check: is the tool's user told how to confirm it loaded, and for a path-scoped rule, which file to open to trigger
+  it?
 
 ## Work the tool does has a check
 
@@ -45,14 +41,16 @@ Proving that a tool works before calling it done.
   - In the prompt, such as `run the auth tests after, and keep going until they pass`: "Claude decides for itself when
     it's satisfied."
   - As a goal: `/goal` "sets a condition that a separate model checks against the conversation after every turn, and
-    Claude keeps going until it's met"; it "matters for long background runs". If Claude stalls, Claude Code
-    eventually stops the run with the goal still set.
+    Claude keeps going until it's met"; it "matters for long background runs". If Claude answers the evaluator
+    several turns in a row without using a tool, Claude Code stops the loop and returns control to you with the goal
+    still set.
   - As a Stop hook: it "runs your script whenever Claude tries to end its turn, and sends Claude back to work if the
-    script exits with code 2", enforced by Claude Code. The block has a cap: after stop hooks have continued the turn
-    eight times in a row, Claude Code overrides the next block and ends the turn. "The count of consecutive
-    continuations resets each time Claude calls a tool." `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` raises the cap.
+    script exits with code 2", enforced by Claude Code "with exceptions such as the block limit and structured output
+    that matches your schema". The block limit: after stop hooks have continued the turn eight times in a row, Claude
+    Code overrides the next block and ends the turn. "The count of consecutive continuations resets each time Claude
+    calls a tool." `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` raises the cap.
   - By someone who didn't write the code: in the terminal, `/code-review` "reviews the diff in a fresh subagent that
-    never saw your conversation."
+    hasn't seen your conversation."
 
   [best-practices › Give Claude a check to run](https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run)
   [hooks › Stop input](https://code.claude.com/docs/en/hooks#stop-input)
@@ -61,8 +59,8 @@ Proving that a tool works before calling it done.
   tests pass" on its own tells you very little".
   [best-practices › Give Claude a check to run](https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run)
 - Telling Claude to "keep going, loop until done, don't be lazy" is advice current models have made unnecessary:
-  "lines like that are more likely to cause over-work than fix a stall. Giving Claude a check to pass is different,
-  and still worth doing."
+  "Current models usually continue through an agreed task without being told. Giving Claude a check to pass is
+  different, and still worth doing."
   [best-practices › What you can stop doing](https://code.claude.com/docs/en/best-practices#what-you-can-stop-doing)
 - Check: does a tool that directs work name a check that comes back pass or fail, ask for evidence such as the command
   and its output rather than a claim of success, and use no "keep going" line in place of a check?
@@ -78,11 +76,11 @@ Proving that a tool works before calling it done.
   your configuration."
   [hooks › Disclaimer](https://code.claude.com/docs/en/hooks#disclaimer)
 - Run a task that should trigger the hook and look for its effect. For the page's formatter hook: "To check the hook,
-  ask Claude to add a badly indented line to a file Prettier formats. The saved file comes back with the indentation
-  fixed."
+  ask Claude to use the `Edit` tool to add a badly indented line to a file Prettier formats. The saved file comes back
+  with the indentation fixed."
   [best-practices › Enforce steps with hooks](https://code.claude.com/docs/en/best-practices#enforce-steps-with-hooks)
-  For its typecheck Stop hook: "To see it work, ask Claude for a change that breaks a type: instead of finishing, it
-  gets the compiler errors back and keeps going until `tsc` passes."
+  For its typecheck Stop hook: "To see it work, introduce a type error in your code, then ask Claude a question.
+  Instead of finishing, Claude receives the compiler errors and keeps going until `tsc` passes."
   [best-practices › Enforce the check with a Stop hook](https://code.claude.com/docs/en/best-practices#enforce-the-check-with-a-stop-hook)
 - Check: was each hook command tested before it was added, seen under its event in `/hooks`, and shown to have its
   effect on a task that should trigger it, and, for a hook that rewrites a tool's input, does the debug log show a
@@ -107,8 +105,7 @@ Proving that a tool works before calling it done.
   will mask gaps in the written instructions."
   [skills › Evaluate and iterate on a skill](https://code.claude.com/docs/en/skills#evaluate-and-iterate-on-a-skill)
 - To turn the skill off for the second run: for a personal or project skill, set it to `"off"` in `skillOverrides`.
-  `skillOverrides` doesn't apply to a skill a plugin provides; use `claude plugin eval`, which repeats each run with no
-  plugin loaded.
+  For a skill that a plugin provides, use `claude plugin eval`, which repeats each run with no plugin loaded.
   [skills › Evaluate and iterate on a skill](https://code.claude.com/docs/en/skills#evaluate-and-iterate-on-a-skill)
 - Check: Was the skill's output compared with a fresh-session run of the same prompts with the skill turned off?
 

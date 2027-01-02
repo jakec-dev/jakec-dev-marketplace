@@ -1,7 +1,7 @@
 # Creating instruction files
 
 For starting or editing instruction files with Claude Code's commands: `/init`, `CLAUDE_CODE_NEW_INIT`, migrating
-from other tools, `/import`, `/memory` and the VS Code Customize menu.
+from other tools, `/import`, `/memory` and the VS Code command menu.
 
 ## Contents
 
@@ -44,8 +44,6 @@ appears for every user. Availability depends on your platform, plan, and environ
   codebase with a subagent, fills in gaps via follow-up questions, and presents a reviewable proposal before writing
   any files.
   [memory › Set up a project CLAUDE.md](https://code.claude.com/docs/en/memory#set-up-a-project-claude-md)
-- Without `CLAUDE_CODE_NEW_INIT`, `/init` generates a CLAUDE.md automatically without prompting.
-  [env-vars › Variables](https://code.claude.com/docs/en/env-vars#variables)
 
 ## Migrate from other tools
 
@@ -69,8 +67,8 @@ appears for every user. Availability depends on your platform, plan, and environ
 ## View and edit with `/memory`
 
 - `/memory` lists your CLAUDE.md, CLAUDE.local.md, and other memory file locations across user and project scopes,
-  including user and project CLAUDE.md entries for files that don't exist yet. It also lets you toggle auto memory on
-  or off and provides an option to open the auto memory folder.
+  including user and project CLAUDE.md entries for files that don't exist yet. You can also toggle auto memory on or
+  off and open what Claude saved.
   [memory › View and edit with /memory](https://code.claude.com/docs/en/memory#view-and-edit-with-/memory)
 - Selecting a file in `/memory` opens it in your editor; selecting one that doesn't exist yet creates it first.
   [memory › View and edit with /memory](https://code.claude.com/docs/en/memory#view-and-edit-with-/memory)
@@ -125,11 +123,9 @@ appears for every user. Availability depends on your platform, plan, and environ
 
 ## Edit in VS Code
 
-- In VS Code, click `/` or type `/` in the prompt box to open the command menu, then select **Instructions** in its
-  Customize section to edit the
-  [CLAUDE.md files](https://code.claude.com/docs/en/memory#claude-md-files) Claude reads. Pick a file to open it in
-  the editor. If the file doesn't exist yet, Claude Code creates it first.
-  [vs-code › Use the prompt box](https://code.claude.com/docs/en/vs-code#use-the-prompt-box)
+- In VS Code, type `/` in the prompt box and select **Instructions** from the command menu to open or create the
+  [CLAUDE.md files](https://code.claude.com/docs/en/memory#claude-md-files) Claude reads.
+  [vs-code-settings › Use the prompt box's command menu](https://code.claude.com/docs/en/vs-code-settings#command-menu)
 
 ## Not stated by the documentation
 

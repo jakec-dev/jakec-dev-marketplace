@@ -21,21 +21,19 @@ OpenTelemetry hook events.
 
 ## Check that a hook loaded
 
-- Type `/hooks` to open a read-only browser for your configured hooks. The list labels each hook with where it comes
-  from, such as user settings, project settings, local settings, a plugin, or the current session. Select a hook to see
+- Type `/hooks` in a terminal session to open a read-only browser for your configured hooks. Select a hook to see
   the full text of what it runs and where it's defined, such as the path of its settings file or the name of its
   plugin. To browse all hook events, including ones with no hooks configured, select `All events` at the end of the
   list.
   [hooks › The `/hooks` menu](https://code.claude.com/docs/en/hooks#the-/hooks-menu)
-- Run `/hooks` to list every hook registered for the current session, grouped by event. If a hook you defined doesn't
-  appear, Claude Code didn't load it.
+- If a hook you defined doesn't appear when you run `/hooks`, check the causes in the next bullets.
   [debug-your-config › Check hooks](https://code.claude.com/docs/en/debug-your-config#check-hooks)
 - A hook defined in a standalone file doesn't load: hooks go under the `"hooks"` key in a settings file. Only plugins
   load a separate `hooks/hooks.json`.
   [debug-your-config › Check common causes](https://code.claude.com/docs/en/debug-your-config#check-common-causes)
 - A `matcher` value that is an array instead of a single string makes Claude Code list the entry as an invalid setting
   when you start an interactive session and in `claude doctor`. If the array is under `PreToolUse` or
-  `PermissionRequest`, none of that file's other hooks load either.
+  `PermissionRequest` or `PreSkillShellCommand`, none of that file's other hooks load either.
   [debug-your-config › Check hooks](https://code.claude.com/docs/en/debug-your-config#check-hooks)
 - Hooks configured in `~/.claude.json` are ignored; put them in `~/.claude/settings.json`.
   [debug-your-config › Check common causes](https://code.claude.com/docs/en/debug-your-config#check-common-causes)
@@ -55,10 +53,10 @@ OpenTelemetry hook events.
   Warning: Claude Code skips only the failing entries and keeps the rest of the file in effect. After you continue,
   run `/status` to see the affected files and `claude doctor` for the details of each error.
   [settings › Fix a broken settings file](https://code.claude.com/docs/en/settings#fix-a-broken-settings-file)
-- In the VS Code extension, select **Hooks** in the Customize section to view the hooks loaded in the session, grouped
-  by event. You can add, edit, or remove hooks saved in your user, project, and local settings files. Hooks from other
-  sources, such as managed settings or plugins, are read-only.
-  [vs-code › Use the prompt box](https://code.claude.com/docs/en/vs-code#use-the-prompt-box)
+- In the VS Code extension, type `/` in the prompt box and select **Hooks** from the command menu to view the session's
+  hooks by event. You can add, edit, or remove hooks saved in your user, project, and local settings files. You can't
+  edit hooks from other sources, such as managed settings or plugins.
+  [vs-code-settings › Use the prompt box's command menu](https://code.claude.com/docs/en/vs-code-settings#command-menu)
 - The `/doctor` setup checkup flags slow hooks, under Extensions.
   [skills › Check your setup with `/doctor`](https://code.claude.com/docs/en/skills#check-your-setup-with-/doctor)
 - A managed settings source that holds a hook entry Claude Code can't load makes a `-p` run print a stderr block
@@ -73,25 +71,24 @@ OpenTelemetry hook events.
 
 ## See what a hook did
 
-- Press `Ctrl+O` to open the transcript view to check the outcome of a hook run. A successful run shows nothing,
-  unless the hook's JSON surfaces something, such as `systemMessage` or Stop hook feedback. To confirm a hook ran,
-  check for its effect, like a reformatted file, or turn on debug logging and trigger the hook again. This holds for
-  a plugin's `PostToolUse` hook that exits 0 too.
-  [hooks-guide › Check what a hook did](https://code.claude.com/docs/en/hooks-guide#check-what-a-hook-did),
+- Press `Ctrl+O` to open the transcript view and look for the hook's outcome. On success, look for any `systemMessage`
+  text from your hook on events that show it, and for a `Stop` hook's `additionalContext`, a `Stop hook says` line. To
+  confirm the hook ran, check for its effect, like a reformatted file.
+  [hooks-guide › Check what a hook did](https://code.claude.com/docs/en/hooks-guide#check-what-a-hook-did)
+- A `PostToolUse` hook that exits 0 shows nothing in the transcript, so confirm it ran with debug logging or by what the
+  script itself changes.
   [plugins/components › Hooks](https://code.claude.com/docs/en/plugins/components#hooks)
 - A blocking error shows the message that came with the block on most events, for example
   `Blocked: rm commands are not allowed`. On a few events, such as `ConfigChange` and `Elicitation`, you see no
   message.
   [hooks-guide › Check what a hook did](https://code.claude.com/docs/en/hooks-guide#check-what-a-hook-did)
-- A non-blocking error means the action proceeded, and you see a `<hook name> hook error` notice with a short
-  explanation, such as the first line of stderr prefixed with `Failed with non-blocking status code:`, or a JSON
-  validation or parse message.
+- For a non-blocking error, a `PreToolUse:<tool> hook failed` notice with your hook's stderr under it means your hook
+  didn't stop the call. On some events, such as `Notification`, you see no notice when a command hook fails.
   [hooks-guide › Check what a hook did](https://code.claude.com/docs/en/hooks-guide#check-what-a-hook-did)
-- Hook execution details, including which hooks matched, their exit codes, stdout and stderr, are written to the debug
-  log file. Start Claude Code with `claude --debug-file <path>` to write the log to a known location, or run
-  `claude --debug` and read the log at `~/.claude/debug/<session-id>.txt`. The `--debug` flag doesn't print to the
-  terminal. To check a hook, trigger the event it matches, such as asking Claude to edit a file to trigger a
-  `PostToolUse` hook, then read the log: a hook that ran shows up there with its exit code.
+- Hook execution details are written to the debug log file. Start Claude Code with `claude --debug-file <path>` to write
+  the log to a known location, or run `claude --debug` and read the log at `~/.claude/debug/<session-id>.txt`. The
+  `--debug` flag doesn't print to the terminal. To check a hook, trigger the event it matches, such as asking Claude to
+  edit a file to trigger a `PostToolUse` hook, then read the log: a hook that ran shows up there with its exit code.
   [hooks › Debug hooks](https://code.claude.com/docs/en/hooks#debug-hooks),
   [plugins/create › Test and debug](https://code.claude.com/docs/en/plugins/create#test-and-debug),
   [plugins/troubleshooting › Hook loads but never fires](https://code.claude.com/docs/en/plugins/troubleshooting#hook-loads-but-never-fires)
@@ -129,7 +126,8 @@ OpenTelemetry hook events.
 - In a headless stream, `hook_started`, `hook_progress`, and `hook_response` events appear while a configured
   `SessionStart` or `Setup` hook runs, ahead of `system/init`. These stream as the hook produces them.
   [headless › Read session metadata](https://code.claude.com/docs/en/headless#read-session-metadata)
-- The reference's Exit code output section defines which exit-code and JSON combinations produce each outcome.
+- The reference's Exit code output section gives the outcome for each combination of exit code and stdout, and covers
+  events with their own exit code rules, such as `WorktreeCreate`.
   [hooks-guide › Check what a hook did](https://code.claude.com/docs/en/hooks-guide#check-what-a-hook-did)
 
 ## A hook never fires
@@ -139,7 +137,7 @@ OpenTelemetry hook events.
   the right event type: `PreToolUse` fires before tool execution, `PostToolUse` fires after.
   [hooks-guide › Hook not firing](https://code.claude.com/docs/en/hooks-guide#hook-not-firing)
 - If `/hooks` shows the hook but it still does not fire, start a session with `claude --debug` and trigger the tool
-  call. The debug log records each event, which matchers were checked, and the hook's exit code and output.
+  call.
   [debug-your-config › Check hooks](https://code.claude.com/docs/en/debug-your-config#check-hooks)
 - The `matcher` field is a single string that uses `|` to match multiple tool names, for example `"Edit|Write"`. A `,`
   separator is equivalent, so `"Edit,Write"` matches the same tools. A `matcher` that is a JSON array never fires.
@@ -157,8 +155,8 @@ OpenTelemetry hook events.
 
 ## Hook error notices
 
-- A message like "PreToolUse hook error: ..." in the transcript means your script exited with a non-zero code
-  unexpectedly. Test it manually by piping sample JSON, then check the exit code:
+- A message such as `PreToolUse:Bash hook failed` or `PreToolUse:Bash hook error: ...` in the transcript means your
+  script exited with a non-zero code unexpectedly. Test it manually by piping sample JSON, then check the exit code:
   ```bash
   echo '{"tool_name":"Bash","tool_input":{"command":"ls"}}' | ./my-hook.sh
   echo $?  # Check the exit code
@@ -178,14 +176,20 @@ OpenTelemetry hook events.
   parse failure, build the payload with a JSON encoder such as `jq` instead of string concatenation, so quotes and
   backslashes inside values are escaped.
   [hooks-guide › Hook error in output](https://code.claude.com/docs/en/hooks-guide#hook-error-in-output)
-- A notice of the form `... hook error: Failed with non-blocking status code: <stderr>` means the hook ran and its
-  command failed. For example, `Stop hook error: Failed with non-blocking status code: /bin/sh: node: command not found`
-  means the shell Claude Code spawned couldn't find `node`. Install it, or make sure it's on the `PATH` of the
-  terminal you start `claude` from.
-  [plugins/troubleshooting › `hook error` notices in the transcript](https://code.claude.com/docs/en/plugins/troubleshooting#hook-error-notices-in-the-transcript)
-- For any other error, run the hook's command yourself from the plugin directory to see the full output, or capture the
-  full stderr with debug logging.
-  [plugins/troubleshooting › `hook error` notices in the transcript](https://code.claude.com/docs/en/plugins/troubleshooting#hook-error-notices-in-the-transcript)
+- In Code Mode, when Claude reports a refused call, ask it for the error text. `the hook did not finish` means your
+  `PreToolUse` hook timed out, or your agent hook ended without a decision: raise the hook's `timeout`, or set
+  `"onFailure": "continue"` on a `command` or `http` hook. If an agent hook still gives this error, move the check to a
+  `command` hook. After Claude runs code, you can see this error on calls outside code too.
+  [code-mode › Tool call refused by a hook](https://code.claude.com/docs/en/code-mode#tool-call-refused-by-a-hook)
+- `the hook failed` means your `PreToolUse` hook failed on a call from code, for example because it couldn't start.
+  Find the failure in the debug log and fix it. You can see this error after you turn off feature-flag fetching during a
+  session.
+  [code-mode › Tool call refused by a hook](https://code.claude.com/docs/en/code-mode#tool-call-refused-by-a-hook)
+- A `/ship didn't commit or push by itself` or `Nothing pushed:` message that gives
+  `A permission rule or a hook in this session applies` can mean a hook on shell commands comes from a source such as
+  managed settings, an agent, or a skill. Accept Claude's offer to push after the review if it makes one, open the merge
+  request or pull request and type `/steward`; otherwise push the branch yourself.
+  [ship-command-troubleshooting › /ship didn't commit or push by itself](https://code.claude.com/docs/en/ship-command-troubleshooting#/ship-didn’t-commit-or-push-by-itself)
 - A notification in the conversation view that starts with the hook's event name and reads
   `Stop hook needs quotes around a path with a space (check.py)` means the script didn't run because its path has a
   space and isn't quoted. That hook is an `asyncRewake` hook in shell form, and its `command` has an interpreter such
@@ -225,11 +229,11 @@ OpenTelemetry hook events.
 
 ## Hooks failing on Windows
 
-- When the error for a blocked tool call includes `blocking because Git Bash wasn't found, so only exit code 0 or 2
-  counts as this hook's verdict.`, a `PreToolUse` or `PermissionRequest` command hook failed or timed out and blocked
-  the call. Without Git Bash, any exit code other than 0 or 2 from that hook counts as a failure, even when it prints
-  JSON that doesn't deny the call. To find out why the hook failed, check the debug log, then pick the fix that
-  matches the hook.
+- When the error for a blocked tool call or injected command includes `blocking because Git Bash wasn't found, so only
+  exit code 0 or 2 counts as this hook's verdict.`, a command hook on `PreToolUse`, `PermissionRequest`, or
+  `PreSkillShellCommand` failed or timed out and blocked it. Without Git Bash, any exit code other than 0 or 2 from that
+  hook counts as a failure, even when it prints JSON that doesn't deny the call. To find out why the hook failed, check
+  the debug log, then pick the fix that matches the hook.
   [hooks › Failed hooks on Windows without Git Bash](https://code.claude.com/docs/en/hooks#failed-hooks-on-windows-without-git-bash)
   - The call should go ahead when the hook fails: add `"onFailure": "continue"` to the hook.
   - The hook exits 1 to warn but must block when it crashes: with `"onFailure": "continue"`, the call goes ahead on
@@ -246,16 +250,15 @@ OpenTelemetry hook events.
     Windows is installed and Claude Code finds Git Bash. Add `"onFailure": "block"` so a failure or a timeout blocks
     the call with or without Git Bash. Also set `"shell": "powershell"` so the hook keeps running in PowerShell from
     then on instead of in Git Bash.
-- If the error also says `PowerShell started no program`, start with the fixes in the next bullet, which PowerShell
-  prints instead of running.
+- If the error also says `PowerShell started no program`, start with the fixes in the next bullet.
   [hooks › Failed hooks on Windows without Git Bash](https://code.claude.com/docs/en/hooks#failed-hooks-on-windows-without-git-bash)
 - A hook with the error `PowerShell started no program` ran in PowerShell, which prints a `command` that is only
   quoted strings, such as `"command": "\"C:\\Tools\\guard.exe\""`, instead of running it.
   [hooks › PowerShell started no program](https://code.claude.com/docs/en/hooks#powershell-started-no-program)
   - To print text, such as JSON: set `"shell": "powershell"`, and the hook exits 0.
   - To run a `.ps1`, `.cmd`, or `.bat` file, or a `.exe` whose path has a variable: set `"shell": "powershell"` and put
-    `&` before the quoted path. Leave `$HOME` as written, and spell environment variables as the `check.ps1` example
-    in the hooks reference spells `$env:CLAUDE_PROJECT_DIR`.
+    the `&` operator before the quoted path. Write environment variables in the form `$env:CLAUDE_PROJECT_DIR`, and
+    leave `$HOME` as written.
   - To run one `.exe` at a path without `$`: remove the inner quotes from `command`, then apply the fix for a hook that
     runs one `.exe`, writing `"args": []` if the program takes no arguments.
   - To run a script written for Bash: apply the fix for a hook written for Bash.
@@ -300,8 +303,9 @@ OpenTelemetry hook events.
   pressed `Ctrl+Enter`, `Enter`, or `Esc`.
   [hooks › PostToolUse after an interrupt](https://code.claude.com/docs/en/hooks#posttooluse-after-an-interrupt)
 - `Ctrl+Enter`: if pressing it ends the turn while a tool is running and the tool finishes, your `PostToolUse` hooks
-  run on its result and have 10 seconds to finish. The key acts as `Esc` if you queued a `!` command ahead of your
-  messages or background tasks are disabled, for example with `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`.
+  run on its result and have 10 seconds to finish. For these hooks, the key acts as `Esc` in some cases, for example
+  when you queued a `!` command ahead of your messages, or background tasks are disabled, for example with
+  `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`.
   [hooks › PostToolUse after an interrupt](https://code.claude.com/docs/en/hooks#posttooluse-after-an-interrupt)
 - `Enter`: a message you queue with `Enter` doesn't interrupt the turn, so the hooks keep their usual `timeout`.
   [hooks › PostToolUse after an interrupt](https://code.claude.com/docs/en/hooks#posttooluse-after-an-interrupt)
@@ -342,13 +346,14 @@ OpenTelemetry hook events.
 
 ## Plugin hooks
 
-- A plugin's hooks that don't run, or one that blocks an action, show up in one of three ways: the **Errors** tab shows
-  a load failure for them, the hooks load and you see `<Event> hook error` notices or a blocking error in the
-  transcript, or a hook loads without error and never fires.
-  [plugins/troubleshooting › `Failed to load hooks from <path>` and hooks that don't fire](https://code.claude.com/docs/en/plugins/troubleshooting#failed-to-load-hooks-from-and-hooks-that-dont-fire)
-- `Failed to load hooks from <path>: <reason>` in the **Errors** tab means `hooks/hooks.json` isn't valid JSON or fails
-  the hooks schema. The reason names the parse or validation error. Fix the file. To catch a JSON syntax problem in
-  `hooks/hooks.json` before you publish the plugin, run `claude plugin validate <plugin-directory>` in your shell.
+- A plugin's hooks that don't run, or one that blocks an action, show up in one of these ways: the **Errors** tab shows
+  a load failure for them, or the hooks load and you see `<hook name> hook failed` notices or a blocking error in the
+  transcript. A hook can also load without error and not fire.
+  [plugins/troubleshooting › `Couldn't load hooks from <path>` and hooks that don't fire](https://code.claude.com/docs/en/plugins/troubleshooting#failed-to-load-hooks-from-and-hooks-that-dont-fire)
+- `Couldn't load hooks from <path>`, `Failed to load hooks from <path>` or `Hook load failed`, in the **Errors** tab or
+  `claude plugin list`: fix the named problem, such as invalid JSON or a missing top-level `hooks` key. To catch a JSON
+  syntax problem in `hooks/hooks.json` before you publish the plugin, run `claude plugin validate <plugin-directory>`
+  in your shell.
   [plugins/troubleshooting › Hooks fail to load](https://code.claude.com/docs/en/plugins/troubleshooting#hooks-fail-to-load)
 - `hooks path escapes plugin directory: <path>` in the **Errors** tab means a `hooks` path the plugin declares leads
   outside the plugin directory or couldn't be confirmed inside it, so Claude Code drops that path and loads the rest
@@ -369,23 +374,26 @@ OpenTelemetry hook events.
   path that contains a backslash with forward slashes; and if the message ends with `EACCES`, restore your execute
   permission on every directory leading to the file the path names, following each symlink you reach.
   [errors › Path escapes plugin directory](https://code.claude.com/docs/en/errors#path-escapes-plugin-directory)
-- `hooks path not found: <path>` in the **Errors** tab means the manifest's `hooks` field names a file that doesn't
-  exist at that path relative to the plugin root. Fix the path or add the file.
+- `hooks path not found: <path>` or `Path not found: <path> (hooks)` means no file exists at `<path>`. Fix the path or
+  add the file.
   [plugins/troubleshooting › Hooks fail to load](https://code.claude.com/docs/en/plugins/troubleshooting#hooks-fail-to-load)
-- If a `hook error` notice's stderr shows the plugin's path cut off at a space, the hook's shell-form command uses
-  `${CLAUDE_PLUGIN_ROOT}` outside quotes and the install path contains a space. Wrap the variable in double quotes or
-  use exec form. To find the unquoted variable, run `claude plugin validate` on the plugin's directory and look for its
-  quoting warning.
-  [plugins/troubleshooting › `hook error` notices in the transcript](https://code.claude.com/docs/en/plugins/troubleshooting#hook-error-notices-in-the-transcript)
-- A plugin's hook fails with `Failed to run: Plugin directory does not exist: <path> (<plugin> — run /plugin to
-  reinstall)`, and doesn't run, when the directory your session loaded the plugin's hooks from is gone from disk. Run
-  `/reload-plugins` first, even though the message says to reinstall. The failure shows once per session for each hook
-  event and command, so the hook going quiet doesn't confirm the fix. Read the reload's output instead: `Reloaded:` with
-  no errors line means the plugin's hooks no longer point at the missing directory; `N errors during load. Run /plugin
-  for details.` means open the **Errors** tab in `/plugin` and follow the plugins troubleshooting entry for the message
-  it shows; a line that ends `Run /reload-plugins --force to apply.` means nothing reloaded and the hooks keep
-  failing, so run `/reload-plugins --force`. `Plugin directory not found at path: <path>` is a different message,
-  about a marketplace entry.
+- To see what went wrong behind a hook failure, read the stderr under a `<hook name> hook failed` notice or after
+  `hook error: Failed with non-blocking status code:`. For errors other than those below, capture the full stderr with
+  debug logging.
+  [plugins/troubleshooting › `hook failed` notices in the transcript](https://code.claude.com/docs/en/plugins/troubleshooting#hook-error-notices-in-the-transcript)
+  - `/bin/sh: node: command not found`: install Node.js or add it to the `PATH` of the terminal you start `claude` from.
+  - The plugin's path cut off at a space: wrap the `${CLAUDE_PLUGIN_ROOT}` variable in double quotes in the hook's
+    shell-form command, or use exec form. To find the unquoted variable, run `claude plugin validate` on the plugin's
+    directory and look for its quoting warning.
+- A plugin's hook fails with `Failed to run: Plugin directory does not exist`, and doesn't run, when the directory your
+  session loaded the plugin's hooks from is gone from disk. Run `/reload-plugins` first, even if the message says to
+  reinstall. The failure shows once per session for each hook event and command, so the hook going quiet doesn't
+  confirm the fix. Read the reload's output instead: `Reloaded:` with no errors line means the plugin's hooks no longer
+  point at the missing directory; `N errors during load. Run /plugin for details.` means open the **Errors** tab in
+  `/plugin` and follow the plugins troubleshooting entry for the message it shows; a line that ends
+  `Run /reload-plugins --force to apply.` means nothing reloaded and the hooks keep failing, so run
+  `/reload-plugins --force`. `Plugin directory not found at path: <path>` is a different message, about a marketplace
+  entry.
   [plugins/troubleshooting › `Plugin directory does not exist: <path>`](https://code.claude.com/docs/en/plugins/troubleshooting#plugin-directory-does-not-exist)
 - A plugin hook that exits with code 2 blocks the action it ran for. When its stderr is the blocking message, the error
   ends with `This hook comes from the <plugin> plugin.` so that you know which plugin to disable or fix. If that
@@ -395,12 +403,12 @@ OpenTelemetry hook events.
   plugin's details. A note there that begins `Its hooks.json hooks do not run` means another enabled plugin with the
   same name registered its hooks instead; the plugins loading page's section on two enabled plugins sharing a name says
   which copy that is and how to switch. Otherwise work through these checks: event names are
-  case-sensitive, so confirm yours matches exactly, for example `PostToolUse`; confirm the hook's `matcher` matches
-  the tool name; trigger the event on purpose; then read the debug log.
+  case-sensitive, so confirm yours matches exactly, for example `PostToolUse`; for a tool event, confirm the hook's
+  `matcher` matches the tool name; turn on debug logging and trigger the event on purpose; then read the debug log.
   [plugins/troubleshooting › Hook loads but never fires](https://code.claude.com/docs/en/plugins/troubleshooting#hook-loads-but-never-fires)
 - `claude plugin validate` (or `/plugin validate <path>` in a session) prints `Found N errors` and `Validation failed`,
-  then exits with code 1. Its table covers the messages that stop validation and two warnings, `No frontmatter block
-  found` and `Unknown field '<key>'`, which stop it only when you pass `--strict`. For hooks:
+  then exits with code 1. Its table lists some of the messages, including `No frontmatter block found` and
+  `Unknown field '<key>'`, two warnings that fail validation only with `--strict`. For hooks:
 
   | Message | Cause | Fix |
   | :- | :- | :- |
@@ -494,9 +502,8 @@ OpenTelemetry hook events.
   - `hook_definitions`: JSON-serialized hook configuration. Included only when both detailed beta tracing and
     `OTEL_LOG_TOOL_DETAILS=1` are enabled
 - `claude_code.hook_plugin_metrics` is logged when an official-marketplace plugin hook emits per-invocation metrics.
-  Only plugins installed from an official Anthropic marketplace can emit these. Third-party marketplace plugins and
-  user-configured hooks don't emit to this event. Attributes are all standard attributes plus `event.name`
-  (`"hook_plugin_metrics"`), `event.timestamp`, `event.sequence` and the ones below.
+  Only plugins installed from an official Anthropic marketplace can emit these. Attributes are all standard attributes
+  plus `event.name` (`"hook_plugin_metrics"`), `event.timestamp`, `event.sequence` and the ones below.
   [monitoring-usage › Hook plugin metrics event](https://code.claude.com/docs/en/monitoring-usage#hook-plugin-metrics-event)
   - `plugin_id`: plugin identifier in `<name>@<marketplace>` form
   - `hook_event`: hook event type that emitted the metrics
@@ -504,10 +511,11 @@ OpenTelemetry hook events.
 - A policy hook that blocked an action is recorded as `hook_execution_complete`, with the attributes `hook_event` and
   `num_blocking`. That event isn't tied to a call or to `tool_use_id`.
   [monitoring-usage › Map security questions to events](https://code.claude.com/docs/en/monitoring-usage#map-security-questions-to-events)
-- Claude Code doesn't send `claude_code.safety_event`, and no setting turns it on. To see refused tool calls, query
-  `tool_decision` events, which show that a call was refused but not always which check refused it.
+- Claude Code doesn't send `claude_code.safety_event`, and no setting turns it on. For refused tool calls, use the
+  `tool_decision` event.
   [monitoring-usage › Safety event](https://code.claude.com/docs/en/monitoring-usage#safety-event)
-- Each user prompt starts a `claude_code.interaction` root span, and hook executions are recorded as its children.
+- A user prompt that starts a turn opens a `claude_code.interaction` root span, and hook executions are recorded as its
+  children.
   The `claude_code.hook` span sits beside `claude_code.llm_request` and `claude_code.tool`.
   [monitoring-usage › Span hierarchy](https://code.claude.com/docs/en/monitoring-usage#span-hierarchy)
 - When a `PreToolUse` hook defers a tool call, Claude Code saves the trace context of the turn that deferred it. When
@@ -525,9 +533,10 @@ OpenTelemetry hook events.
   [monitoring-usage › Span attributes](https://code.claude.com/docs/en/monitoring-usage#span-attributes),
   [env-vars › Variables](https://code.claude.com/docs/en/env-vars#variables)
 - `CLAUDE_CODE_PROPAGATE_TRACEPARENT`: set to `1` to propagate W3C trace context when `ANTHROPIC_BASE_URL` points at a
-  custom proxy. Propagation covers the `traceparent` header on model and HTTP MCP requests and the `TRACEPARENT`
-  environment variable for Bash, PowerShell, and hook subprocesses. By default, propagation is enabled only when
-  connected directly to the Anthropic API.
+  custom proxy. While tracing is active, Claude Code then adds the `traceparent` header to model requests from your
+  conversation and subagents and to `http` and `sse` MCP requests.
+  Under the same conditions, it sets the `TRACEPARENT` environment variable for some local commands, such as Bash,
+  PowerShell, and hook commands.
   [env-vars › Variables](https://code.claude.com/docs/en/env-vars#variables)
 - The `claude_code.hook` span's attributes:
 

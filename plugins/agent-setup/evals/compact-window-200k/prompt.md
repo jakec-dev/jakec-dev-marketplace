@@ -1,5 +1,5 @@
 ---
-description: A subagent autoCompactWindow written as 200k, which Claude Code reads as 200 and ignores.
+description: A subagent autoCompactWindow written as 200k, which is not a plain integer.
 tags: [subagents]
 max_turns: 30
 timeout_seconds: 600

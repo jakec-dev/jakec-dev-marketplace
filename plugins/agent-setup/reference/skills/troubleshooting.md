@@ -7,6 +7,7 @@ For checking whether a skill loads, triggers and works, and finding out why not.
 - Check that the skill loaded
 - Validate skill files
 - Skill not triggering
+- Skills from MCP servers
 - Skill triggers too often
 - Claude stops following a skill
 - Measure a skill with evals
@@ -95,20 +96,14 @@ For checking whether a skill loads, triggers and works, and finding out why not.
   component path; for a skills author the declaring fields that matter are `commands` and `skills`, and the component
   name in the message names the declaring field.
   [errors › Path escapes plugin directory](https://code.claude.com/docs/en/errors#path-escapes-plugin-directory)
-- If the Search tool, `@file` mentions, custom agents, or custom skills aren't finding files, the bundled `ripgrep`
-  binary may not run on your system: install your platform's `ripgrep` package and set `USE_BUILTIN_RIPGREP` to `0`,
-  either in your shell environment or in the `env` block of your `settings.json`. To confirm the switch took effect,
-  run `claude doctor` in your terminal and check that the Search line shows the path of your system ripgrep
-  instead of `OK (bundled)`.
-  [troubleshooting › Search and discovery issues](https://code.claude.com/docs/en/troubleshooting#search-and-discovery-issues)
 - In an interactive terminal session, a `/` name that matches no command in the session gets
   `Unknown command: /<name>`, with the closest command name or alias when one is close. Causes include a typo, a
   command whose requirement this session doesn't meet, and a command from a plugin or MCP server that isn't installed
   or connected. Some commands answer with their own message when your organization's policy disables them. In every
   other session, including `-p` runs, Agent SDK applications, the Desktop app's Code tab, the VS Code extension's
   chat panel, and cloud sessions and cloud scheduled tasks, Claude Code instead sends the prompt to Claude as a normal
-  message, with a note that the command didn't run and a list of commands Claude can run; for a built-in command that
-  can't run there, it still answers that the command isn't available. A prompt whose first word after the `/` starts
+  message, with a note that the command didn't run; for a built-in command that can't run there, it still answers that
+  the command isn't available. A prompt whose first word after the `/` starts
   with punctuation, or is a path such as `/var/log/syslog`, isn't treated as a command. If Claude Code reports a
   documented command as unknown, check its row in the commands reference for the requirement it names.
   [errors › Unknown command](https://code.claude.com/docs/en/errors#unknown-command)
@@ -116,6 +111,9 @@ For checking whether a skill loads, triggers and works, and finding out why not.
   `WorktreeCreate` hook that creates the worktrees, and `/claude-in-chrome` is available when Chrome integration is
   enabled for the session.
   [commands › All commands](https://code.claude.com/docs/en/commands#all-commands)
+- A message with `more than 4,000,000 characters` means a skill or a command didn't run. If you pasted long text as
+  arguments, save it to a file, run `/clear`, since the text stays in the conversation, then pass its path.
+  [errors › Skill, command, or hook over the 4,000,000-character limit](https://code.claude.com/docs/en/errors#skill-command-or-hook-over-the-4000000-character-limit)
 
 ## Validate skill files
 
@@ -138,7 +136,7 @@ For checking whether a skill loads, triggers and works, and finding out why not.
   - **The `skills`, `agents`, or `commands` directory you name is itself a symlink, or its parent `.claude` directory
     is**: Claude Code reports an error and checks nothing in it. Name the real directory instead.
 - When you run `claude plugin validate` against a plugin directory, Claude Code doesn't check a `SKILL.md` at the
-  plugin root. From a marketplace directory, Claude Code doesn't open the skill, agent, command, or hook files of
+  plugin root. From a marketplace directory, Claude Code doesn't open the skill, agent, or command files of
   plugins the marketplace lists in other directories, or the MCP server files they bundle; to find errors in those
   files, validate each plugin directory.
   [plugins/cli-reference › Validate a directory](https://code.claude.com/docs/en/plugins/cli-reference#validate-a-directory)
@@ -146,9 +144,9 @@ For checking whether a skill loads, triggers and works, and finding out why not.
   validates the marketplace and also the plugin's manifest and component files.
   [plugins/cli-reference › Validate a directory](https://code.claude.com/docs/en/plugins/cli-reference#validate-a-directory)
 - When `claude plugin validate <path>`, or `/plugin validate <path>` in a session, finds errors, it prints
-  `Found N errors` and `Validation failed`, then exits with code 1. The table covers the messages that stop validation
-  and two warnings, `No frontmatter block found` and `Unknown field '<key>'`, which stop it only when you pass
-  `--strict`. Other warnings, such as a missing description, aren't listed. The skill rows:
+  `Found N errors` and `Validation failed`, then exits with code 1. The table lists some of the messages it prints,
+  including `No frontmatter block found` and `Unknown field '<key>'`, two warnings that fail validation only with
+  `--strict`. The skill rows:
   [plugins/troubleshooting › `claude plugin validate` reports errors](https://code.claude.com/docs/en/plugins/troubleshooting#claude-plugin-validate-reports-errors)
 
   | Message | Cause | Fix |
@@ -166,7 +164,9 @@ For checking whether a skill loads, triggers and works, and finding out why not.
   | Exit code | Verdict line | Meaning |
   | :- | :- | :- |
   | `0` | `Validation passed` or `Validation passed with warnings` | The manifest loads. With `--strict`, no warnings either |
-  | `1` | `Validation failed` or `Validation failed (--strict treats warnings as errors)` | An error, or a warning under `--strict`. [Advice](https://code.claude.com/docs/en/plugins/cli-reference#advice-on-the-readme) doesn't count, with or without `--strict` |
+  | `1` | `Validation failed` | An error |
+  | `1` | `Validation failed (--strict treats warnings as errors)` | A warning under `--strict` |
+  | `1` | A line that starts `Validation failed (--profile directory` | A failure in the [checks against Anthropic's directory](https://code.claude.com/docs/en/plugins/cli-reference#check-a-plugin-against-anthropics-directory), such as a problem that would get a submission refused |
   | `2` | `Unexpected error during validation: <reason>` | The validator itself failed, such as on an unreadable path |
 
 ## Skill not triggering
@@ -179,10 +179,16 @@ For checking whether a skill loads, triggers and works, and finding out why not.
   4. Invoke it directly with `/skill-name` if the skill is user-invocable
   5. If `/skill-name` isn't recognized either, check whether Claude Code
      [refused the skill's name](https://code.claude.com/docs/en/skills#characters-a-skill-name-cant-hold)
-  6. If the skill sets `paths`, check that the files Claude reads, edits, or writes are inside Claude's current
-     working directory. The skill doesn't activate for files outside it, such as those in a sibling git worktree,
-     even one you added with `/add-dir`. To have the skill activate for those files, start Claude Code in that
-     worktree or [move the session there with `/cd`](https://code.claude.com/docs/en/permissions#move-the-session-to-another-directory)
+  6. If the skill sets `paths`, check why the paths don't match, below
+- If a skill that sets `paths` doesn't activate, check that its patterns are relative to your primary working
+  directory, and that the files Claude reads, edits, or writes are inside that directory.
+  [skills › Skill paths don't match](https://code.claude.com/docs/en/skills#skill-paths-dont-match)
+  - Check against Claude's current directory instead when a subagent from the Agent tool or from a workflow works on
+    the files, when you're outside a Git repository, or when Claude ran `cd` into a directory you added outside your
+    primary one, or into a nested repository or worktree.
+  - To have the skill activate for files in a sibling git worktree, start Claude Code in that worktree or
+    [move the session there with `/cd`](https://code.claude.com/docs/en/permissions#move-the-session-to-another-directory).
+    If you add the worktree with `/add-dir`, also ask Claude to `cd` there.
 - Claude matches your task against skill descriptions to decide which are relevant. If descriptions are vague or
   overlap, Claude may load the wrong skill or miss one that would help.
   [features-overview › Understand how features load](https://code.claude.com/docs/en/features-overview#understand-how-features-load)
@@ -203,6 +209,71 @@ For checking whether a skill loads, triggers and works, and finding out why not.
   with `--judge-model sonnet`, and tighten the rubric so formatting doesn't decide the verdict.
   [plugin-evals › Choose graders that give a stable signal](https://code.claude.com/docs/en/plugin-evals#choose-graders-that-give-a-stable-signal)
 
+## Skills from MCP servers
+
+- With `/login` on a Pro, Max, or Ultra plan, MCP skills are on. With `/login` on a Team or Enterprise plan they're
+  off until your organization turns them on; on January 21, 2027 they turn on by default for those plans, except for
+  organizations with a compliance setting such as HIPAA. On a cloud provider such as Amazon Bedrock, they're off until
+  your administrator turns them on.
+  [mcp › MCP skill availability](https://code.claude.com/docs/en/mcp#requirements-for-skills-from-mcp-servers)
+- With an API key or a Console login, or a long-lived token from a Pro, Max, Ultra, Team, or Enterprise plan, MCP
+  skills are on, but claude.ai connectors don't load, so you can use skills only from other MCP servers.
+  [mcp › MCP skill availability](https://code.claude.com/docs/en/mcp#requirements-for-skills-from-mcp-servers)
+- They work in the VS Code extension, local sessions you start in the Desktop app, a terminal (including in JetBrains
+  IDEs), and cloud sessions you start at claude.ai/code or in the Desktop or mobile app. You need a Fable model, or
+  Claude Opus 4.8, Sonnet 5, Haiku 5.5, or later, and, unless you use a cloud provider, a direct connection to
+  Anthropic with feature flag fetching on. They aren't supported in these setups:
+  [mcp › Where MCP skills are supported](https://code.claude.com/docs/en/mcp#where-mcp-skills-are-supported)
+  - `claude -p`, GitHub Actions, and the Agent SDK
+  - `claude remote-control` server mode on Team and Enterprise plans, or in sessions you didn't start at claude.ai/code
+    or in the Desktop or mobile app
+  - Cloud sessions started with `claude --cloud` or from Slack, scheduled tasks, claude.ai project threads, and
+    self-hosted environments
+  - In the Desktop app: claude.ai connectors in SSH and WSL sessions, Desktop extensions, and servers from
+    `claude_desktop_config.json`
+  - A custom `ANTHROPIC_BASE_URL`, `apiKeyHelper`, or `ANTHROPIC_AUTH_TOKEN`; a cloud provider has its own endpoint
+    requirement instead
+  - Organizations with HIPAA enabled, and cloud sessions in organizations with zero data retention. In some other
+    organizations, including those with customer-managed encryption keys, connector skills aren't supported in Desktop
+    app or cloud sessions. On a cloud provider, your administrator decides instead.
+  - With an API key, a Console login, or a long-lived token: organizations that use zero data retention or
+    customer-managed encryption keys, or have product feedback turned off
+- In sessions that skip feature-flag fetching, you can't use skills from MCP servers, except on a cloud provider where
+  an administrator turned them on.
+  [env-vars › Features that need feature-flag fetching](https://code.claude.com/docs/en/env-vars#features-that-need-feature-flag-fetching)
+- To use an interactive terminal session's MCP skills from your phone or browser, connect over Remote Control, then
+  ask Claude to use a skill, or send the skill's command.
+  [mcp › Where MCP skills are supported](https://code.claude.com/docs/en/mcp#where-mcp-skills-are-supported)
+- Each server shows up to 100 skills. A scanned skill is limited to 16 MiB and 512 files. A scanned skill with a `.zip`
+  archive or a system file such as `.DS_Store` doesn't load, and it can fail the scan if it has compiled code, minified
+  code, or an archive the scan can't open. The scan can skip common image, font, audio, video, PDF and dependency lock
+  files.
+  [mcp › MCP skill limitations](https://code.claude.com/docs/en/mcp#limitations-of-mcp-skills)
+- For third-party Directory connectors you add on claude.ai, and custom connectors while your Enterprise organization
+  keeps security scanning on, a skill version can load only after Anthropic's scan finishes, and a version that fails
+  is blocked. In some organizations, including those with zero data retention or customer-managed encryption keys,
+  connector skills load without a scan after an Owner turns on the **Skills over MCP** setting.
+  [mcp › Security scanning for MCP skills](https://code.claude.com/docs/en/mcp#safety-of-mcp-skills)
+- Anthropic doesn't scan skills from other connectors or servers, including Directory servers added with
+  `claude mcp add`. Skills can direct Claude to run code, and servers can change them at any time, so add only servers
+  you trust.
+  [mcp › Security scanning for MCP skills](https://code.claude.com/docs/en/mcp#safety-of-mcp-skills)
+- If skills from MCP servers are missing, check the supported setups, approval, the `claude --debug=mcp` log, and
+  these cases:
+  [mcp › Troubleshoot MCP skills](https://code.claude.com/docs/en/mcp#troubleshoot-mcp-skills)
+
+  | What you see | What to do |
+  | :- | :- |
+  | A **Features** row in `/status` that names a variable, such as `DISABLE_TELEMETRY` | Unset the variable to turn [feature flag fetching](https://code.claude.com/docs/en/env-vars#features-that-need-feature-flag-fetching) on, then restart Claude Code |
+  | `Unknown command`, or Claude treats the command as text | Send it again. |
+  | `Claude Code could not read whether your organization limits this connector` in a prompt | Restart Claude Code |
+  | `scan of this skill has no result yet` | Retry in a minute, and again after 15 minutes. If you still see the message, ask the connector's provider to check for causes such as an [unsupported `.zip` archive](https://code.claude.com/docs/en/mcp#limitations-of-mcp-skills). |
+  | `scan stopped this version` | Tell the connector's provider |
+  | A claude.ai connector shows tools but no skills on an old version | Update Claude Code from the latest [release channel](https://code.claude.com/docs/en/setup#configure-release-channel) |
+  | A connector or server shows tools but no skills | Ask its provider whether it serves skills to Claude Code. Anthropic keeps skills off for some connectors. |
+  | No **Protocol** row on a connected server's `/mcp` page | Confirm the server supports [MCP revision](https://code.claude.com/docs/en/mcp#mcp-client-runtimes) 2026-07-28 or later, over HTTP or stdio. If a stdio server takes over 3 seconds to start, change its command from `npx` to the installed program, then select **Reconnect**. |
+  | A **Protocol** row but no **View skills** option on a connected server's `/mcp` page | Update Claude Code. Some servers don't list skills to earlier versions. |
+
 ## Skill triggers too often
 
 - If Claude uses your skill when you don't want it:
@@ -215,10 +286,9 @@ For checking whether a skill loads, triggers and works, and finding out why not.
 - If Claude follows a skill in its first response and stops following it later, start with whichever case matches:
   [skills › Claude stops following a skill](https://code.claude.com/docs/en/skills#claude-stops-following-a-skill)
   - **Claude skipped a rule that must hold every time**: move the rule into a
-    [hook](https://code.claude.com/docs/en/hooks-guide). Claude Code runs a hook every time its event occurs, such as
-    before each file edit, whether or not Claude is following the skill. To keep the rule with the skill, define the
-    hook in the skill's [`hooks` frontmatter](https://code.claude.com/docs/en/hooks#hooks-in-skills-and-agents); that
-    hook applies from the time the skill is invoked until the session ends.
+    [hook](https://code.claude.com/docs/en/hooks-guide) in a
+    [settings file](https://code.claude.com/docs/en/hooks#hook-locations) or a plugin's `hooks/hooks.json`. Claude Code
+    runs that hook when its event occurs, such as before a file edit, whether or not Claude is following the skill.
   - **Claude skipped guidance it should apply with judgment**: word the guidance so it applies to the whole task, for
     example "Run the tests after every edit" rather than "Run the tests". Claude Code adds the skill's content to the
     conversation when the skill is invoked and
@@ -240,7 +310,7 @@ For checking whether a skill loads, triggers and works, and finding out why not.
   [skills › Evaluate and iterate on a skill](https://code.claude.com/docs/en/skills#evaluate-and-iterate-on-a-skill)
   - **Personal or project skill**: set it to `"off"` in
     [`skillOverrides`](https://code.claude.com/docs/en/skills#override-skill-visibility-from-settings).
-  - **Skill that a plugin provides** (`skillOverrides` doesn't apply to it): use
+  - **Skill that a plugin provides**: use
     [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals#the-no-plugin-baseline) instead, which repeats
     each run with no plugin loaded.
 - For a skill that ships in a plugin,
@@ -256,6 +326,9 @@ For checking whether a skill loads, triggers and works, and finding out why not.
   `.claude-plugin/plugin.json` or the skill's `SKILL.md`, and run it again. To scaffold the suite somewhere else on
   purpose, pass `--eval-dir`.
   [plugins/troubleshooting › `<directory> is not a plugin or skill folder` from `claude plugin eval init`](https://code.claude.com/docs/en/plugins/troubleshooting#is-not-a-plugin-or-skill-folder)
+- A case's `allowed_tools` field and a skill's own `allowed-tools` frontmatter can't widen an eval run's grants. To
+  grant tools beyond the read-only set, pass `--allow-tools` for that run.
+  [plugin-evals › Opt in to scaffold scripts and extra tools](https://code.claude.com/docs/en/plugin-evals#opt-in-to-scaffold-scripts-and-extra-tools)
 - In a plugin eval case's `prompt.md`, write a request one of your skills should handle, phrased the way a user would
   type it rather than naming the skill, and list `Skill` in `allowed_tools`:
   [plugin-evals › Write a case manually](https://code.claude.com/docs/en/plugin-evals#write-a-case-manually)
@@ -342,8 +415,8 @@ For checking whether a skill loads, triggers and works, and finding out why not.
   [skills › Find unused skills](https://code.claude.com/docs/en/skills#find-unused-skills)
 - `/skill-doctor` isn't available in sessions that skip
   [feature-flag fetching](https://code.claude.com/docs/en/env-vars#features-that-need-feature-flag-fetching): with it
-  off, you can't run `/skill-doctor` or open its report in the `/plugin` **Stats** tab. Run over Remote Control, it
-  replies
+  off, you can't run `/skill-doctor` or open its report in the `/plugin` **Stats** tab. Run over Remote Control from
+  your phone or browser, it replies
   [`Skill usage reports are not available on this connection.`](https://code.claude.com/docs/en/errors#skill-usage-reports-are-not-available-on-this-connection)
   instead; run it in the terminal on the machine where the session is running.
   [skills › Find unused skills](https://code.claude.com/docs/en/skills#find-unused-skills)
@@ -369,9 +442,7 @@ For checking whether a skill loads, triggers and works, and finding out why not.
 
 ## Personal skills disappeared
 
-- If skill folders you created in `~/.claude/skills/` are gone, look in `~/.claude/skills/.trash/`. When Claude Code
-  syncs skills from claude.ai, it downloads them into the separate `synced` subfolder and doesn't move or delete the
-  folders you create.
+- If skill folders you created in `~/.claude/skills/` are gone, look in `~/.claude/skills/.trash/`.
   [skills › Personal skills disappeared](https://code.claude.com/docs/en/skills#personal-skills-disappeared)
 - A `manifest.json` file in `~/.claude/skills/` doesn't make Claude Code move the skill folders it lists into a
   timestamped folder under `~/.claude/skills/.trash/`.
@@ -380,10 +451,11 @@ For checking whether a skill loads, triggers and works, and finding out why not.
   [`cleanupPeriodDays`](https://code.claude.com/docs/en/settings-reference#cleanupperioddays), as long as it can
   safely determine the retention period; the default is 30 days and the minimum is 1, and setting `0` fails with a
   validation error. `skills/.trash/` holds skills that the claude.ai sync removed, such as after you turn one off on
-  claude.ai or stop syncing. The files stay there so you can recover them until the sweep deletes them.
+  claude.ai or stop syncing. Recover them there: Claude Code can delete a folder before the age cutoff when it's over
+  7 days old and has three newer copies, or when `.trash/` holds over 1,024 folders.
   [claude-directory › Cleaned up automatically](https://code.claude.com/docs/en/claude-directory#cleaned-up-automatically)
 - To restore a skill, move its folder from the timestamped folder in `.trash/` back into `~/.claude/skills/`. Do this
-  before the retention sweep deletes trash entries.
+  before Claude Code deletes it.
   [skills › Personal skills disappeared](https://code.claude.com/docs/en/skills#personal-skills-disappeared)
 
 ## Track skills with OpenTelemetry
@@ -406,9 +478,11 @@ For checking whether a skill loads, triggers and works, and finding out why not.
     owning plugin was installed from, when the skill is provided by a plugin
 - On the cost counter, `skill.name` is the skill active for the request, set by the Skill tool or a `/` command, or
   inherited by a spawned subagent. Built-in, bundled, user-defined, and official-marketplace plugin skill names appear
-  verbatim. Third-party plugin skill names are replaced with `"third-party"`. Absent when no skill is active. That
-  replacement is the default: with `OTEL_LOG_TOOL_DETAILS=1` set, the cost and token counters carry the real
-  third-party names, and so do the `api_request`, `api_error` and `api_refusal` events.
+  verbatim. Third-party plugin skill names can be replaced with `"third-party"`. Absent when no skill is active.
+  [monitoring-usage › Cost counter](https://code.claude.com/docs/en/monitoring-usage#cost-counter)
+- On the cost counter, names of third-party plugins and their skills can appear verbatim in `plugin.name` and
+  `skill.name` when `OTEL_LOG_TOOL_DETAILS` is unset: set it to `0` to hide them in both. With `1`, the attributes
+  carry the real names.
   [monitoring-usage › Cost counter](https://code.claude.com/docs/en/monitoring-usage#cost-counter)
 - With `OTEL_LOG_TOOL_DETAILS=1` (default: disabled), tool events and trace span attributes record skill names, among
   other tool details.
@@ -423,7 +497,8 @@ For checking whether a skill loads, triggers and works, and finding out why not.
   [monitoring-usage › Span attributes](https://code.claude.com/docs/en/monitoring-usage#span-attributes)
 - Set `OTEL_LOG_TOOL_DETAILS` in your shell, user settings, or managed settings: it's ignored in
   [project and local settings](https://code.claude.com/docs/en/settings-reference#variables-claude-code-ignores-in-env),
-  apart from the off values that section describes.
+  apart from the off values that section describes. Set it to `0` to hide third-party plugin and skill names that can
+  appear when it is unset.
   [env-vars › Variables](https://code.claude.com/docs/en/env-vars#variables)
 - `claude_code.user_prompt` events carry `command_name` when the prompt invokes a command. Custom, plugin, and MCP
   command names collapse to `custom` or `mcp` unless `OTEL_LOG_TOOL_DETAILS=1`.

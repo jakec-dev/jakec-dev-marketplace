@@ -75,13 +75,12 @@ and ```` ```! ```` forms, the `shell` field, how the commands run, failures, per
   [skills › How injected commands run](https://code.claude.com/docs/en/skills#how-injected-commands-run)
 - **Timeout**: each command runs under the Bash tool's default 2-minute timeout.
   [skills › How injected commands run](https://code.claude.com/docs/en/skills#how-injected-commands-run)
-  - Two environment variables control a foreground command's timeout. `BASH_DEFAULT_TIMEOUT_MS` is the default when
-    Claude passes no timeout, two minutes out of the box. `BASH_MAX_TIMEOUT_MS` sets the ceiling that caps whatever
-    Claude requests: the effective ceiling is the larger of the two, ten minutes out of the box.
+  - Two environment variables, in milliseconds, set a foreground command's timeout. `BASH_DEFAULT_TIMEOUT_MS` is
+    the default when Claude passes no timeout, two minutes by default. `BASH_MAX_TIMEOUT_MS` sets the ceiling that
+    caps whatever Claude requests: the effective ceiling is the larger of the two, ten minutes by default.
     [tools-reference › Timeout and output limits](https://code.claude.com/docs/en/tools-reference#timeout-and-output-limits)
-  - A foreground command that reaches its timeout is moved to the background instead of stopped, unless it starts
-    with `sleep`. With `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1` set or in bare mode, a command that reaches its
-    timeout stops instead.
+  - When a foreground command reaches its timeout, Claude Code can move it to the background. With
+    `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1` set or in bare mode, a command that reaches its timeout stops instead.
     [tools-reference › Foreground commands that move to the background](https://code.claude.com/docs/en/tools-reference#foreground-commands-that-move-to-the-background)
   - When the Bash tool moves a timed-out command to the background, the skill still renders; the injected text
     reports the move and names the background task and the file collecting the command's output. When the command
@@ -92,15 +91,14 @@ and ```` ```! ```` forms, the `shell` field, how the commands run, failures, per
   truncated text.
   [skills › How injected commands run](https://code.claude.com/docs/en/skills#how-injected-commands-run)
   - A valid result arrives inline up to roughly 30,000 characters by default; past that, Claude gets the path of a
-    file saved to the session directory plus a preview of up to the first 2,000 characters. A failure arrives inline
-    up to roughly 10,000 characters; past that, a head-and-tail excerpt of that size with no file path.
+    file saved to the session directory, truncated past 64 MiB, plus a preview of up to 2,000 characters. A failure
+    arrives inline up to roughly 10,000 characters; past that, a head-and-tail excerpt of that size with no file path.
     [tools-reference › Output limits](https://code.claude.com/docs/en/tools-reference#output-limits)
-  - `BASH_MAX_OUTPUT_LENGTH` sets how many characters Claude Code reads back from the working file: 30,000 by
-    default, up to a hard ceiling of 150,000. It doesn't raise the inline ceilings: a valid result over the inline
-    ceiling arrives as a file path plus preview regardless of this variable.
-    [tools-reference › Output limits](https://code.claude.com/docs/en/tools-reference#output-limits)
-  - The `bashOutputMaxChars` setting sizes the inline ceiling and the read-back window together, up to 128,000
-    characters, and Claude Code then ignores `BASH_MAX_OUTPUT_LENGTH`.
+  - For a valid result, the `bashOutputMaxChars` setting sets the number of characters Claude receives inline, up to
+    128,000. [tools-reference › Output limits](https://code.claude.com/docs/en/tools-reference#output-limits)
+  - For a failure, outside cloud sessions, raise the `BASH_MAX_OUTPUT_LENGTH` variable, up to 150,000: the excerpt
+    comes from that many characters at the start of the output, 30,000 by default. If you set both,
+    `bashOutputMaxChars` overrides the variable.
     [tools-reference › Output limits](https://code.claude.com/docs/en/tools-reference#output-limits)
 - The PowerShell tool applies the same timeout, backgrounding, and output-ceiling behavior to the commands it runs.
   [skills › How injected commands run](https://code.claude.com/docs/en/skills#how-injected-commands-run)
@@ -134,10 +132,8 @@ and ```` ```! ```` forms, the `shell` field, how the commands run, failures, per
   `bash` shell, and with `shell: powershell`, when the PowerShell tool is enabled, a different set that includes
   `grep` and `git diff` but not `find` or `diff`.
   [skills › When an injected command fails](https://code.claude.com/docs/en/skills#when-an-injected-command-fails)
-  - For the Bash tool, exit code 1 is a valid result only when Claude Code recognizes it as a benign outcome for
-    that command: `grep`, `rg`, `egrep`, `fgrep`, `find`, `diff`, `test`, and `[`, plus `git diff` and `git grep`.
-    Every other command that exits 1 counts as a failure, even when exit 1 is a benign informational outcome: no
-    matches for `pgrep` and `jq -e`, files that differ for `cmp`.
+  - In the Bash tool, exit code 1 can count as valid only for `grep`, `rg`, `egrep`, `fgrep`, `git grep`, `find`,
+    `diff`, `git diff`, `test`, and `[`.
     [tools-reference › Output limits](https://code.claude.com/docs/en/tools-reference#output-limits)
   - In the PowerShell tool, a `grep` or `rg` search that matches nothing can show `Error: Exit code 1` though the
     search didn't fail. The error can appear when the search is part of a longer command: when `rg` exits with
@@ -146,16 +142,14 @@ and ```` ```! ```` forms, the `shell` field, how the commands run, failures, per
     code 1 to report no matches. From `git diff`, exit code 1 means the files differ. A command that shows the error
     when Claude runs it counts as failed in a skill with `shell: powershell`.
     [tools-reference › Exit code 1 from searches and `git diff` in PowerShell](https://code.claude.com/docs/en/tools-reference#exit-code-1-from-searches-and-git-diff-in-powershell)
-  - In the PowerShell tool, if `where.exe` finds no match, or `fc.exe` or `diff.exe` finds that the files differ, the
-    result can show `Error: Exit code 1` though the command didn't fail. You don't need to do anything in the tool
-    itself, but a command that shows the error when Claude runs it counts as failed in a skill with
-    `shell: powershell`.
+  - In the PowerShell tool, `where.exe` can show `Error: Exit code 1` when it finds no match, and `fc.exe` and
+    `diff.exe` when the files differ, though the command didn't fail. A command that shows the error when Claude runs
+    it counts as failed in a skill with `shell: powershell`.
     [tools-reference › Windows encoding and exit codes](https://code.claude.com/docs/en/tools-reference#windows-encoding-and-exit-codes)
     [tools-reference › Exit code 1 from searches and `git diff` in PowerShell](https://code.claude.com/docs/en/tools-reference#exit-code-1-from-searches-and-git-diff-in-powershell)
-  - In the PowerShell tool, if a `robocopy` exit code from 1 through 7 shows as an error, the copy didn't fail and you
-    don't need to do anything in the tool itself; a command that shows the error when Claude runs it counts as failed
-    in a skill with `shell: powershell`. `robocopy` exits with code 0 through 7 to report a result, such as files
-    copied, and with 8 or higher when it fails.
+  - In the PowerShell tool, a `robocopy` exit code from 1 through 7 can show as an error though the command didn't
+    fail: it reports a result such as files copied, and a failed copy exits with 8 or higher. A command that shows the
+    error when Claude runs it counts as failed in a skill with `shell: powershell`.
     [tools-reference › Windows encoding and exit codes](https://code.claude.com/docs/en/tools-reference#windows-encoding-and-exit-codes)
     [tools-reference › Exit code 1 from searches and `git diff` in PowerShell](https://code.claude.com/docs/en/tools-reference#exit-code-1-from-searches-and-git-diff-in-powershell)
 - With the default `bash` shell, append `|| true` to any other command you expect to exit non-zero, such as a check
@@ -182,29 +176,40 @@ and ```` ```! ```` forms, the `shell` field, how the commands run, failures, per
   [skills › Permission checks on injected commands](https://code.claude.com/docs/en/skills#permission-checks-on-injected-commands)
   [errors › /security-review fails without origin/HEAD](https://code.claude.com/docs/en/errors#security-review-fails-without-origin-head)
 - Outside auto mode, when a command's permission check returns anything other than allow, Claude Code aborts the
-  invocation with the same error, including for a rule that would normally ask you. To keep an unmatched command from
-  aborting, pre-approve it with `allowed-tools`.
+  invocation. To keep an unmatched command from aborting, pre-approve it with `allowed-tools`; a command that a deny
+  or ask rule matches still aborts.
+  [skills › Permission checks on injected commands](https://code.claude.com/docs/en/skills#permission-checks-on-injected-commands)
+- A folder looks bare when it holds a `HEAD` file directly beside `refs` or `commondir`. When the closest repository
+  at or above the working directory looks bare, Claude Code ignores `allowed-tools` for a Bash command that contains
+  `git` or that Claude Code can't parse. If you trust that folder, allow the command with `/permissions` in the
+  session.
   [skills › Permission checks on injected commands](https://code.claude.com/docs/en/skills#permission-checks-on-injected-commands)
 - When your organization sets `allowManagedPermissionRulesOnly` in managed settings, Claude Code ignores
   `allowed-tools` in project and personal skills and in other sources the setting lists, so `allowed-tools` doesn't
   pre-approve the command there. An injected command in the skill that no managed rule allows follows
   [Permission checks on injected commands](https://code.claude.com/docs/en/skills#permission-checks-on-injected-commands).
   [skills › When only managed permission rules apply](https://code.claude.com/docs/en/skills#when-only-managed-permission-rules-apply)
+- With managed-only permission rules, `/status` in the session lists an affected skill under
+  `allowed-tools ignored this session`.
+  [skills › Permission checks on injected commands](https://code.claude.com/docs/en/skills#permission-checks-on-injected-commands)
 - In auto mode, a command that would otherwise need your approval doesn't abort the invocation. The skill loads with
   an instruction telling Claude to run the command first, and Claude's own call then goes through auto mode's usual
   checks. The invocation still aborts in a forked skill that sets `agent`, and in a session where Claude doesn't
   have the shell tool that runs injected commands.
   [skills › Permission checks on injected commands](https://code.claude.com/docs/en/skills#permission-checks-on-injected-commands)
+- `PreToolUse` hooks don't fire for injected commands that run as the skill loads. To log or block the ones that pass
+  the permission check, use a [`PreSkillShellCommand` hook](https://code.claude.com/docs/en/hooks#preskillshellcommand).
+  [skills › Permission checks on injected commands](https://code.claude.com/docs/en/skills#permission-checks-on-injected-commands)
 
 ## Turning it off
 
 - `disableSkillShellExecution` turns off inline shell execution for `` !`...` `` and ```` ```! ```` blocks in skills
-  and custom commands from user, project, plugin, or additional-directory sources. Claude Code replaces each command
-  with `[shell command execution disabled by policy]` instead of running it.
+  and custom commands from user, project, plugin, synced, or additional-directory sources. Claude Code replaces each
+  command with `[shell command execution disabled by policy]` instead of running it.
   [settings-reference › `disableSkillShellExecution`](https://code.claude.com/docs/en/settings-reference#disableskillshellexecution)
   - **Scope**: Any file. A `true` in managed settings can't be overridden by `false` elsewhere.
-  - **Type**: Boolean. `true` replaces each inline shell command; `false`: inline shell runs.
-  - **Default**: unset, so inline shell runs.
+  - **Type**: Boolean. `true` replaces each inline shell command; `false`: inline shell can run.
+  - **Default**: unset, so inline shell can run.
 
   ```json
   {

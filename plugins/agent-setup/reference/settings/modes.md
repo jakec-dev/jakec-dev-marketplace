@@ -28,22 +28,21 @@ per-mode behaviour, protected paths and critical paths.
   Code stops and asks you before most actions that edit files, run shell commands, or reach the network. You can also
   change a running session's permission mode at any time.
   [permission-modes › Choose a permission mode](https://code.claude.com/docs/en/permission-modes#page-title)
-- The table shows what runs without a prompt in each mode.
+- The table shows what Claude can do without a permission prompt in each mode on your computer. Manual mode appears
+  under its config value, `default`.
   [permission-modes › Available modes](https://code.claude.com/docs/en/permission-modes#available-modes)
 
   | Mode | What runs without asking | Best for |
   | :- | :- | :- |
-  | `default` | Reads only | Reviewing every action yourself, sensitive work |
+  | `default` | File reads inside your working directories and actions such as [starting a subagent](https://code.claude.com/docs/en/tools-reference#agent-tool-behavior) | Sensitive work, unfamiliar code |
   | `acceptEdits` | Reads, file edits, and common filesystem commands (`mkdir`, `touch`, `mv`, `cp`, etc.) | Iterating on code you're reviewing |
-  | `plan` | Reads, plus classifier-approved commands when auto mode is available | Exploring a codebase before changing it |
+  | `plan` | Reads, plus commands that the auto mode classifier reviews and approves | Exploring a codebase before changing it |
   | `auto` | Everything, with background safety checks | Long tasks, reducing prompt fatigue |
   | `dontAsk` | File reads inside your working directories and pre-approved tools; anything that would prompt is denied, though a [mod](https://code.claude.com/docs/en/plugins/mods/overview) you installed can still approve some of those calls | Locked-down CI and scripts |
-  | `bypassPermissions` | Everything | Isolated containers and VMs only |
+  | `bypassPermissions` | Everything, with a few exceptions | Isolated containers and VMs only |
 
-- The mode that reviews every action is named **Manual** in the CLI, in `claude --help`, in the VS Code and JetBrains
-  extensions, and in the desktop app. Its config value is `default`, which is what hooks and SDK integrations use. The
-  CLI accepts `manual` as an alias wherever you type the value, for example `claude --permission-mode manual` or
-  `"defaultMode": "manual"`.
+- The CLI accepts `manual` as an alias for `default` wherever you type the value, for example
+  `claude --permission-mode manual` or `"defaultMode": "manual"`.
   [permission-modes › Available modes](https://code.claude.com/docs/en/permission-modes#available-modes)
 - "Bypass permissions available" in the sections below means interactive terminal sessions started in a way that puts
   `bypassPermissions` in the mode cycle.
@@ -59,18 +58,36 @@ per-mode behaviour, protected paths and critical paths.
   - Connector tools your organization set to `ask`, in sessions where that setting reaches Claude Code.
   - Tools that require user interaction: the built-in `AskUserQuestion` tool and MCP tools marked
     `requiresUserInteraction`.
+  - The first file transfer from your computer to each supporting connector other than Google Drive, Gmail, and
+    Microsoft 365.
   - Recognized `rm` and `rmdir` critical-path removals, and Bash commands flagged
-    `Dangerous rm operation not ruled out`.
+    `Dangerous rm operation not ruled out`, apart from those the auto mode classifier decides. The sandbox's auto-allow
+    mode can approve some removals in inline scripts.
   - The cross-session messaging safeguards, which still apply in `bypassPermissions` mode and in interactive terminal
     plan-mode sessions where bypass permissions are available. [permission-modes › Skip all checks with bypassPermissions mode](https://code.claude.com/docs/en/permission-modes#skip-all-checks-with-bypasspermissions-mode)
+  - Subscriptions to MCP events.
   - Reads outside the working directories while `permissions.blockReadsOutsideWorkingDirectories` is on: recognized
-    file-reading Bash commands prompt even in auto mode and `bypassPermissions` mode, and so does any unsandboxed
-    retry that needs approval to run outside the sandbox. A command the shell parser can't trace, such as one that
-    changes directory more than once or runs a subshell, prompts the same way even when it names no outside path. This
-    prompt doesn't apply when the command runs in the sandbox and the sandbox enforces the block.
+    file-reading Bash commands, such as `cat`, prompt even in `bypassPermissions` mode. An unsandboxed retry can prompt
+    too. A command that the shell parser can't trace, such as one that changes directory more than once or runs a
+    subshell, triggers a permission prompt the same way. That includes commands that name only paths inside your
+    working directories. This permission prompt doesn't apply when the command runs in the sandbox and the sandbox
+    enforces the block.
   - `Write`, `Edit` and `NotebookEdit` calls outside the working directories while
     `permissions.blockWritesOutsideWorkingDirectories` is on: Claude Code refuses them, apart from some of its own
     files (the key doesn't limit shell commands).
+- While `permissions.blockReadsOutsideWorkingDirectories` is on in auto mode, the classifier can review file-reading
+  and untraceable commands instead of prompting you. Which ones it reviews depends on your connection and on
+  server-side review:
+  [permission-modes › Actions no mode auto-approves](https://code.claude.com/docs/en/permission-modes#actions-no-mode-auto-approves)
+  - **Direct connection to the Anthropic API, with server-side review**: the classifier reviews both kinds of command,
+    apart from unsandboxed retries. This can also apply in plan mode while the classifier reviews commands.
+  - **Cloud provider, LLM gateway or proxy, Claude apps gateway, or no server-side review**: you're prompted as in
+    other modes. If the `sandbox.autoAllowBashIfSandboxed` setting is on in your user settings, managed settings, or
+    `--settings`, the classifier instead reviews recognized file-reading commands that run in a sandbox that enforces
+    the block. A command that names a symlink leading out of your working directories still prompts.
+- Claude Code doesn't auto-approve PowerShell commands flagged `could not fully check your permission rules` either.
+  Approve the prompt if you trust the command. If Claude Code denies the command, ask Claude to reword it.
+  [permission-modes › Actions no mode auto-approves](https://code.claude.com/docs/en/permission-modes#actions-no-mode-auto-approves)
 
 ## Which mode a session starts in
 
@@ -78,10 +95,9 @@ per-mode behaviour, protected paths and critical paths.
   applies: the `--permission-mode` flag or `--dangerously-skip-permissions`; `permissions.defaultMode` in a settings
   file; the built-in default.
   [permission-modes › Which mode a session starts in](https://code.claude.com/docs/en/permission-modes#which-mode-a-session-starts-in)
-- `"auto"` set in `.claude/settings.json` or `.claude/settings.local.json` doesn't take effect, and Claude Code then
-  uses the built-in default rather than a `defaultMode` from `~/.claude/settings.json`. `"bypassPermissions"` in those
-  two files doesn't take effect either, and the session starts in Manual mode. The other values apply from any
-  settings file.
+- `"auto"` or `"bypassPermissions"` set in `.claude/settings.json` or `.claude/settings.local.json` doesn't take
+  effect. If you set `"bypassPermissions"` in one of those files and no other settings file sets `defaultMode`, the
+  session starts in Manual mode.
   [permission-modes › Which mode a session starts in](https://code.claude.com/docs/en/permission-modes#which-mode-a-session-starts-in)
 - Conversations the VS Code extension starts follow the extension's own list (see Switching modes in a session).
   [permission-modes › Which mode a session starts in](https://code.claude.com/docs/en/permission-modes#which-mode-a-session-starts-in)
@@ -93,7 +109,6 @@ per-mode behaviour, protected paths and critical paths.
   | :- | :- |
   | Any settings file sets `disableAutoMode` to `"disable"` | `default` |
   | `claude -p` or the [Agent SDK](https://code.claude.com/docs/en/agent-sdk/permissions#permission-modes) | `default` |
-  | Your organization has the [HIPAA configuration](https://code.claude.com/docs/en/permission-modes#hipaa-configuration) applied and the session is [eligible for it](https://code.claude.com/docs/en/hipaa-setup#check-how-developers-sign-in-and-connect) | `default`; auto mode stays available to switch to |
   | In a terminal or through the [VS Code extension](https://code.claude.com/docs/en/vs-code) | `auto` |
 
 - When the flag, a settings file or the built-in default selects `auto` but auto mode isn't available to the session,
@@ -106,10 +121,8 @@ per-mode behaviour, protected paths and critical paths.
   flags, Claude Code asks once whether to change the setting to auto mode, in the terminal or in the VS Code
   extension; if you decline, your setting stays as it is.
   [permission-modes › Which mode a session starts in](https://code.claude.com/docs/en/permission-modes#which-mode-a-session-starts-in)
-- With the HIPAA configuration applied, the built-in `auto` default doesn't apply: a terminal or VS Code session starts
-  in Manual mode when nothing else chooses its starting permission mode. A terminal session also shows `Auto mode isn't
-  the default for your organization · Shift+Tab to switch`, and the VS Code extension shows no notice. Auto mode and
-  `bypassPermissions` stay available.
+- If your organization has the HIPAA configuration applied, terminal and VS Code sessions start in auto mode by
+  default. To keep starting in Manual mode, set the starting permission mode.
   [permission-modes › Permission modes with the HIPAA configuration](https://code.claude.com/docs/en/permission-modes#hipaa-configuration)
 
 ## Setting the starting mode
@@ -124,7 +137,7 @@ per-mode behaviour, protected paths and critical paths.
   | One session you're about to start | Pass the permission mode as a flag, for example `claude --permission-mode default` |
   | Every terminal session you start on this machine | Set `permissions.defaultMode` in `~/.claude/settings.json`. For what the VS Code extension reads, see [Switch permission modes](https://code.claude.com/docs/en/permission-modes#switch-permission-modes) |
   | Every terminal session you start in one project | Set `permissions.defaultMode` in the project's `.claude/settings.json`. Sessions you start in a terminal honor every value except `auto` and `bypassPermissions`; sessions the VS Code extension starts don't read project settings for the starting permission mode |
-  | Every terminal session in your organization | Set `permissions.defaultMode` in [managed settings](https://code.claude.com/docs/en/managed-settings). Terminal sessions start in that mode and people can still switch to auto mode; for what the VS Code extension reads, see [Switch permission modes](https://code.claude.com/docs/en/permission-modes#switch-permission-modes) |
+  | Every terminal session in your organization | Set `permissions.defaultMode` in [managed settings](https://code.claude.com/docs/en/managed-settings). People can still switch to auto mode; for what the VS Code extension reads, see [Switch permission modes](https://code.claude.com/docs/en/permission-modes#switch-permission-modes) |
 
 - This example makes every terminal session on your machine start in Manual mode.
   Save it in `~/.claude/settings.json`:
@@ -172,10 +185,10 @@ per-mode behaviour, protected paths and critical paths.
   directory's `permissions.defaultMode` (`auto` and `bypassPermissions` take effect only from managed settings, a
   `--settings` file or `~/.claude/settings.json`; Claude Code refuses a `defaultMode` from the project's
   `.claude/settings.json` or `.claude/settings.local.json` that selects a more permissive mode than the session you
-  came from was in); then the permission mode of the session you came from. When a source's mode is refused as too
-  permissive, the next source decides: dispatching from a plan-mode session into a directory whose checked-in
-  settings ask for `acceptEdits` starts the new session in plan mode, and moving that `defaultMode` to
-  `~/.claude/settings.json` makes it apply regardless of the source session's mode. Permissiveness runs plan, then
+  came from was in); then the permission mode of the session you came from. For example, if you dispatch from a
+  plan-mode session into a directory whose `.claude/settings.json` sets `defaultMode` to `acceptEdits`, the new session
+  starts in plan mode. If you move that `defaultMode` to `~/.claude/settings.json`, the new session starts in
+  `acceptEdits` mode. Permissiveness runs plan, then
   Manual and `dontAsk`, then `acceptEdits` and auto (each counts as more permissive than the other), then
   `bypassPermissions`.
   [agent-view › Permission mode](https://code.claude.com/docs/en/agent-view#permission-mode)
@@ -194,9 +207,10 @@ per-mode behaviour, protected paths and critical paths.
   `"bypassPermissions"` or `"manual"` (an alias for `"default"`).
   [settings-reference › `permissions.defaultMode`](https://code.claude.com/docs/en/settings-reference#permissions-defaultmode)
 - Preventing `bypassPermissions`: `permissions.disableBypassPermissionsMode` takes the string `"disable"`, is valid in
-  any file and is typically set in managed settings to enforce organizational policy. Claude Code then rejects
-  `--dangerously-skip-permissions`; the key takes precedence over it. It works from any scope, so a user can set it in
-  their own settings to lock themselves out of bypass mode.
+  any file and is typically set in managed settings to enforce organizational policy. A session started with the
+  `--dangerously-skip-permissions` flag then opens in another permission mode, such as the one in the
+  `permissions.defaultMode` setting: the key takes precedence over the flag, which Claude Code ignores while the key
+  is set. It works from any scope, so a user can set it in their own settings to lock themselves out of bypass mode.
   [settings-reference › `permissions.disableBypassPermissionsMode`](https://code.claude.com/docs/en/settings-reference#permissions-disablebypasspermissionsmode)
   and [permissions › Managed settings](https://code.claude.com/docs/en/permissions#managed-settings)
 
@@ -215,8 +229,8 @@ per-mode behaviour, protected paths and critical paths.
   auto mode. PowerShell tool prompts don't offer the option.
   [permission-modes › Switch permission modes](https://code.claude.com/docs/en/permission-modes#switch-permission-modes)
 - In the CLI, `Shift+Tab` cycles permission modes. From `auto`, the first press switches to `default`, and the cycle
-  then runs `default` → `acceptEdits` → `plan`. Optional modes slot in after `plan`. The status bar shows the active
-  mode as a gray `⏸ manual mode on` for `default`, or as `⏵⏵ accept edits on`, `⏸ plan mode on`,
+  then runs `default` → `acceptEdits`, then `plan` where available. The status bar shows the active mode as a gray
+  `⏸ manual mode on` for `default`, or as `⏵⏵ accept edits on`, `⏸ plan mode on`,
   `⏵⏵ auto mode on`, `⏵⏵ don't ask on`, or `⏵⏵ bypass permissions on`.
   [permission-modes › Switch permission modes](https://code.claude.com/docs/en/permission-modes#switch-permission-modes)
 - Not every mode is in the default CLI cycle:
@@ -227,22 +241,23 @@ per-mode behaviour, protected paths and critical paths.
     "bypassPermissions"` in user, `--settings` or managed settings. The `--allow-` variant adds the permission mode to
     the cycle without activating it.
   - `dontAsk` never appears in the cycle; set it with `--permission-mode dontAsk`.
-  - Enabled optional modes slot in after `plan`, with `bypassPermissions` first and `auto` last. With both enabled, you
-    cycle through `bypassPermissions` on the way to `auto`.
+  - `plan` is skipped in sessions where `/plan` opens a sidebar.
+  - When enabled, `bypassPermissions` and `auto` come last in the cycle, in that order. With both enabled, you cycle
+    through `bypassPermissions` on the way to `auto`.
 - The same `--permission-mode` flag works with `-p`.
   [permission-modes › Switch permission modes](https://code.claude.com/docs/en/permission-modes#switch-permission-modes)
 - JetBrains: the plugin runs Claude Code in the IDE terminal, so switching works as in the CLI: `Shift+Tab` to cycle, or
   `--permission-mode` at launch.
   [permission-modes › Switch permission modes](https://code.claude.com/docs/en/permission-modes#switch-permission-modes)
 - VS Code: the mode indicator at the bottom of the prompt box switches modes during a session. Its labels are Manual
-  (`default`), Edit automatically (`acceptEdits`), Plan (`plan`), Auto (`auto`) and Bypass permissions
+  (`default`), Accept edits (`acceptEdits`), Plan (`plan`), Auto (`auto`) and Bypass permissions
   (`bypassPermissions`).
   [permission-modes › Switch permission modes](https://code.claude.com/docs/en/permission-modes#switch-permission-modes)
-- VS Code: `claudeCode.initialPermissionMode` in your VS Code user settings pins the starting mode to `default`,
-  `manual`, `acceptEdits`, `plan` or `bypassPermissions`; it doesn't accept `auto`. To start in Auto, leave it unset
-  and pick **Auto** from the mode indicator once. The extension starts each new conversation in the first of these that
-  applies: `claudeCode.initialPermissionMode`; the mode you last picked from the mode indicator, if it was Manual, Edit
-  automatically or Auto (picking Plan or Bypass permissions applies to that conversation only);
+- VS Code: `claudeCode.initialPermissionMode` in your VS Code user or remote settings pins the starting mode to
+  `default`, `manual`, `acceptEdits`, `plan` or `bypassPermissions`; it doesn't accept `auto`. To start in Auto, leave
+  it unset and pick **Auto** from the mode indicator once. The extension starts each new conversation in the first of
+  these that applies: `claudeCode.initialPermissionMode`; the mode you last picked from the mode indicator, if it was
+  Manual, Accept edits or Auto (picking Plan or Bypass permissions applies to that conversation only);
   `permissions.defaultMode` from managed settings or `~/.claude/settings.json`; the built-in default.
   [permission-modes › Switch permission modes](https://code.claude.com/docs/en/permission-modes#switch-permission-modes)
 - VS Code: the extension never reads a project's `.claude/settings.json` or `.claude/settings.local.json` for the
@@ -259,7 +274,8 @@ per-mode behaviour, protected paths and critical paths.
 
 ## acceptEdits
 
-- `acceptEdits` mode lets Claude create and edit files in your working directory without prompting. It also
+- In a session on your computer, `acceptEdits` mode lets Claude create and edit files in your working directory
+  without prompting. It also
   auto-approves the common filesystem Bash commands `mkdir`, `touch`, `rm`, `rmdir`, `mv`, `cp` and `sed`. Except for
   `touch`, these are also auto-approved when prefixed with safe environment variables such as `LANG=C` or
   `NO_COLOR=1`, or process wrappers such as `timeout`, `nice` or `nohup`. Like file edits, auto-approval applies only
@@ -287,22 +303,45 @@ per-mode behaviour, protected paths and critical paths.
 
 ## plan
 
-- Plan mode tells Claude to research and propose changes without making them. Claude reads files, runs shell commands
-  to explore, and writes a plan, but does not edit your source. Except in interactive terminal sessions with bypass
-  permissions available, edits stay blocked until you approve the plan.
+- Plan mode tells Claude to research and propose changes before starting the work. Claude reads files, runs shell
+  commands to explore, and writes a plan. Edits through Claude's file tools are usually blocked until you approve the
+  edit or the plan, but a shell command that runs during planning can change your files.
   [permission-modes › Analyze before you edit with plan mode](https://code.claude.com/docs/en/permission-modes#analyze-before-you-edit-with-plan-mode)
 - What happens to a shell command during planning depends on the session; the first case that matches applies:
-  - Interactive terminal sessions with bypass permissions available: neither the classifier nor a prompt applies to
-    planning commands.
+  - Interactive terminal sessions with bypass permissions available: planning commands can run with neither the
+    classifier nor a prompt.
   - Auto mode available and `useAutoModeDuringPlan` on, which it is by default: the classifier reviews shell commands
-    other than critical-path removals instead of prompting you. Approved commands run, and rejected ones are blocked.
+    other than some critical-path removals instead of asking you to approve them. From February 16, 2027, permission
+    prompts can replace this review.
   - Auto mode not available, or `useAutoModeDuringPlan` off: commands outside the built-in read-only set prompt for
     approval, including when the sandbox's auto-allow mode is enabled.
   [permission-modes › Analyze before you edit with plan mode](https://code.claude.com/docs/en/permission-modes#analyze-before-you-edit-with-plan-mode)
-- Enter plan mode by pressing `Shift+Tab` or prefixing a single prompt with `/plan`, or start with
-  `claude --permission-mode plan`. With no approval prompt open, press `Shift+Tab` again to leave plan mode. At the
-  approval prompt, press `Esc` first, since pressing `Shift+Tab` there approves the plan.
+- To start a session in plan mode, pass the `--permission-mode plan` flag. Unless `/plan` opens a sidebar in your
+  session, you can also enter plan mode by pressing `Shift+Tab` or prefixing a single prompt with `/plan`. With no
+  approval prompt open, press `Shift+Tab` again to leave plan mode. At the approval prompt, press `Esc` first, since
+  pressing `Shift+Tab` there approves the plan.
   [permission-modes › Analyze before you edit with plan mode](https://code.claude.com/docs/en/permission-modes#analyze-before-you-edit-with-plan-mode)
+- `/plan [open|description]`: pass an optional description to start with that task, for example
+  `/plan fix the auth bug`. To open the session's plan in the sidebar or your editor, run `/plan open` in a local
+  terminal session. When `/plan open` uses your editor, Claude Code also turns on plan mode.
+  [commands › All commands](https://code.claude.com/docs/en/commands#all-commands)
+- From February 16, 2027, permission prompts can replace the auto mode classifier's review when you plan in these
+  sessions:
+  [permission-modes › Permission prompts in plan mode from February 16, 2027](https://code.claude.com/docs/en/permission-modes#permission-prompts-in-plan-mode)
+  - Sessions on a cloud provider, such as Amazon Bedrock, or a Claude apps gateway.
+  - Sessions where you turn off feature-flag fetching with an environment variable set outside the repository's
+    settings files.
+  - VS Code extension sessions with VS Code's telemetry setting off.
+- You're then asked to approve shell commands that the classifier would have reviewed. Commands in the built-in
+  read-only set, and commands that an allow rule approves, can run without a permission prompt. If you enter plan mode
+  from `dontAsk` mode, Claude Code denies the commands that need approval.
+  [permission-modes › Permission prompts in plan mode from February 16, 2027](https://code.claude.com/docs/en/permission-modes#permission-prompts-in-plan-mode)
+- Unless you enter plan mode from `dontAsk` mode, the February 16 change doesn't apply in these cases:
+  [permission-modes › Permission prompts in plan mode from February 16, 2027](https://code.claude.com/docs/en/permission-modes#permission-prompts-in-plan-mode)
+  - You enter plan mode directly from auto mode.
+  - Nothing can answer a permission prompt in your `-p` or Agent SDK run.
+  - The session is a Desktop scheduled task that nobody has joined.
+  - The session is a cloud scheduled task.
 - When the plan is ready, Claude presents it and asks how to proceed:
   [permission-modes › Review and approve a plan](https://code.claude.com/docs/en/permission-modes#review-and-approve-a-plan)
   - **Yes, clear context and ...**: appears as the first option only when `showClearContextOnPlanAccept` is `true`
@@ -310,61 +349,87 @@ per-mode behaviour, protected paths and critical paths.
     from the plan alone; the rest of the label names the permission mode the session continues in and shows how much of
     your context the planning used.
     [settings-reference › `showClearContextOnPlanAccept`](https://code.claude.com/docs/en/settings-reference#showclearcontextonplanaccept)
-  - **Yes, and use auto mode**: approve and start in auto mode. If auto mode isn't available to your session, for
-    example because your organization turned it off, this option reads **Yes, auto-accept edits**. If you started the
-    session with bypass permissions enabled, the option reads **Yes, and switch to BYPASS PERMISSIONS (no further
-    prompts) for this session** instead.
+  - **Yes, and use auto mode**: approve and start in auto mode. If auto mode isn't available to your session, this
+    option reads **Yes, auto-accept edits**. If you started the session with bypass permissions enabled, the option
+    reads **Yes, and switch to BYPASS PERMISSIONS (no further prompts) for this session** instead.
   - **Yes, manually approve edits**: approve and review each edit individually.
   - **No, keep planning**: stay in plan mode and tell Claude what to change.
-- Approving a plan exits plan mode and switches the session to the permission mode each approve option describes. To
-  plan again, cycle back to plan mode with `Shift+Tab`, or prefix your next prompt with `/plan`.
+- Approving a plan exits plan mode and switches the session to the permission mode each approve option describes, so
+  Claude starts editing.
   [permission-modes › Review and approve a plan](https://code.claude.com/docs/en/permission-modes#review-and-approve-a-plan)
+- `/plan` can open Claude's plan in a sidebar. You see the sidebar only when your session starts in fullscreen mode in
+  a terminal at least 110 columns wide. When the plan is ready, use these keys in the empty prompt input:
+  [permission-modes › Plan in a sidebar](https://code.claude.com/docs/en/permission-modes#plan-in-a-sidebar)
+  - **Carry out the plan**: press `Enter`.
+  - **Comment on a line first**: press `→`, select the line with `↑` and `↓`, type your comment, and press
+    `Enter`.
+- In a session where `/plan` opens a sidebar, you stay in your current permission mode when you run `/plan` or ask for
+  a plan or plan mode in the terminal. Claude can take any action your current mode allows, including edits, while it
+  plans.
+  [permission-modes › Plan in a sidebar](https://code.claude.com/docs/en/permission-modes#plan-in-a-sidebar)
+- To use plan mode instead of the sidebar:
+  [permission-modes › Plan in a sidebar](https://code.claude.com/docs/en/permission-modes#plan-in-a-sidebar)
+  - **For one session**: start Claude Code with the `--permission-mode plan` flag.
+  - **For every session**: turn off the sidebar so that `/plan` and `Shift+Tab` enter plan mode again. In a session
+    that has the sidebar, run `/plugin`, search the **Built-in** tab for the `cc-plugin-plan` mod, and disable it.
 
 ## dontAsk
 
 - With `dontAsk` mode, Claude Code auto-denies every tool call that would otherwise prompt you. Claude still runs
   actions that need no approval in Manual mode, such as file reads inside your working directories and read-only Bash
-  commands, and actions matching your `permissions.allow` rules. The session never waits for input, which suits CI
-  pipelines or restricted environments. The status bar shows `⏵⏵ don't ask on` in this mode.
-  [permission-modes › Allow only pre-approved tools with dontAsk mode](https://code.claude.com/docs/en/permission-modes#allow-only-pre-approved-tools-with-dontask-mode)
+  commands. Most calls that your `permissions.allow` rules approve run too. Use this mode for CI pipelines or
+  restricted environments where you pre-define what Claude may do. The status bar shows `⏵⏵ don't ask on` in this
+  mode.
+  [permission-modes › Deny tool calls that need approval with dontAsk mode](https://code.claude.com/docs/en/permission-modes#allow-only-pre-approved-tools-with-dontask-mode)
+- Don't rely on `dontAsk` to stop a tool call a mod makes itself.
+  [permission-modes › Deny tool calls that need approval with dontAsk mode](https://code.claude.com/docs/en/permission-modes#allow-only-pre-approved-tools-with-dontask-mode)
 - In `dontAsk` mode Claude Code denies, rather than prompts for, calls matching your explicit `ask` rules. It also
   denies the built-in `AskUserQuestion` tool even if your allow rules match it, does the same to connector tools your
   organization set to `ask` in sessions where that setting reaches Claude Code, and denies MCP tools marked
-  `_meta["anthropic/requiresUserInteraction"]`, because their approval card needs an answer this mode never collects.
-  [permission-modes › Allow only pre-approved tools with dontAsk mode](https://code.claude.com/docs/en/permission-modes#allow-only-pre-approved-tools-with-dontask-mode)
-- An allow rule can't approve reads from a network path.
-  [permission-modes › Allow only pre-approved tools with dontAsk mode](https://code.claude.com/docs/en/permission-modes#allow-only-pre-approved-tools-with-dontask-mode)
+  `_meta["anthropic/requiresUserInteraction"]`, because their approval card needs an answer this mode can't collect.
+  [permission-modes › Deny tool calls that need approval with dontAsk mode](https://code.claude.com/docs/en/permission-modes#allow-only-pre-approved-tools-with-dontask-mode)
+- An allow rule can't approve reads from a network path, the first file transfer from your computer to each supporting
+  connector other than Google Drive, Gmail, and Microsoft 365, or subscriptions to MCP events.
+  [permission-modes › Deny tool calls that need approval with dontAsk mode](https://code.claude.com/docs/en/permission-modes#allow-only-pre-approved-tools-with-dontask-mode)
 
 ## bypassPermissions
 
-- `bypassPermissions` mode disables permission prompts and safety checks so tool calls execute immediately, including
-  writes to protected paths. It offers no protection against prompt injection or unintended actions; only use it in
+- `bypassPermissions` mode disables most permission prompts and safety checks so tool calls execute immediately,
+  including writes to protected paths. Claude in Chrome actions can skip safety checks and permission prompts in this
+  mode. Most tool calls run unreviewed, so prompt injection or unintended actions can go unchecked; only use it in
   isolated environments like containers, VMs, or dev containers without internet access. For background safety checks
-  with far fewer prompts, use auto mode instead.
+  with far fewer permission prompts, use auto mode instead.
   [permission-modes › Skip all checks with bypassPermissions mode](https://code.claude.com/docs/en/permission-modes#skip-all-checks-with-bypasspermissions-mode)
-- Even in `bypassPermissions` mode, each of the actions no mode auto-approves gets a prompt or a denial. Reading another
-  organization's public artifact needs your approval, which this mode doesn't ask for, so Claude can't read one. The
-  Remove-Item in PowerShell denies also apply in this mode.
+- In `bypassPermissions` mode, each of the actions no mode auto-approves ends in a prompt or a denial by default. The
+  sandbox's auto-allow mode can approve some removals in inline scripts. The Remove-Item in PowerShell denies also
+  apply in this mode.
   [permission-modes › Skip all checks with bypassPermissions mode](https://code.claude.com/docs/en/permission-modes#skip-all-checks-with-bypasspermissions-mode)
 - With `isolatePeerMachines` set, Claude Code asks for approval before Claude's message to a session beyond this
   machine leaves, even in `bypassPermissions` mode.
   [cross-session-messaging › Require approval for cross-machine messages](https://code.claude.com/docs/en/cross-session-messaging#require-approval-for-cross-machine-messages)
-- In interactive terminal sessions with bypass permissions available, Claude Code doesn't enforce plan mode's blocks:
-  Claude is still instructed to plan without editing, but a file edit or shell command it attempts during planning runs
-  without prompting. Explicit ask rules and recognized `rm` and `rmdir` critical-path removals still prompt. Plan mode
-  keeps its blocks wherever Claude Code runs without an interactive terminal, including `-p` runs, Agent SDK sessions
-  and conversations in the VS Code extension's chat panel; there, `--allow-dangerously-skip-permissions` makes
-  `bypassPermissions` selectable later.
+- While `bypassPermissions` is in the `Shift+Tab` cycle of an interactive terminal session, most edits and commands
+  Claude attempts in plan mode can run with no prompt, before you approve a plan.
+  [cli-reference › CLI flags](https://code.claude.com/docs/en/cli-reference#cli-flags)
+- In interactive terminal sessions with bypass permissions available, don't rely on plan mode's blocks: a file edit or
+  shell command Claude attempts during planning can run without prompting. Explicit ask rules and recognized `rm` and
+  `rmdir` critical-path removals still prompt. Plan mode keeps its blocks wherever Claude Code runs without an
+  interactive terminal, including `-p` runs, Agent SDK sessions and conversations in the VS Code extension's chat panel;
+  there, `--allow-dangerously-skip-permissions` makes `bypassPermissions` selectable later.
   [permission-modes › Skip all checks with bypassPermissions mode](https://code.claude.com/docs/en/permission-modes#skip-all-checks-with-bypasspermissions-mode)
 - You can't enter `bypassPermissions` from a session you started without it enabled. Enable it at launch with
   `permissions.defaultMode: "bypassPermissions"` or an enabling flag such as `claude --permission-mode
-  bypassPermissions`; `--dangerously-skip-permissions` is equivalent. Claude Code refuses `bypassPermissions` in a
-  session you start with `--restricted`.
+  bypassPermissions`; `--dangerously-skip-permissions` is equivalent.
   [permission-modes › Skip all checks with bypassPermissions mode](https://code.claude.com/docs/en/permission-modes#skip-all-checks-with-bypasspermissions-mode)
+- Claude Code refuses `bypassPermissions` in a session you start with `--restricted`. If you see
+  `Error: bypassPermissions not supported in restricted mode`, remove the flag or setting that enables
+  `bypassPermissions`, such as `--dangerously-skip-permissions`. To keep `bypassPermissions`, start without
+  `--restricted` or `CLAUDE_CODE_RESTRICTED` instead.
+  [permission-modes › Restricted mode refuses bypassPermissions](https://code.claude.com/docs/en/permission-modes#restricted-mode-refuses-bypasspermissions)
 - The first time you start an interactive session with this mode enabled, Claude Code shows a warning dialog. If you
   accept, it sets `skipDangerousModePermissionPrompt` to `true` in `~/.claude/settings.json`, so later sessions skip the
-  dialog; to see it again, remove the key from that file or set it to `false`. If you decline, Claude Code exits. In
-  non-interactive mode no dialog is shown.
+  dialog; to see it again, remove the key from that file or set it to `false`. If the dialog still doesn't appear, check
+  the other settings files where the key can be set. If you decline, Claude Code exits. In non-interactive mode no
+  dialog is shown.
   [permission-modes › Skip all checks with bypassPermissions mode](https://code.claude.com/docs/en/permission-modes#skip-all-checks-with-bypasspermissions-mode)
 - If you pass `--setting-sources` without `user`, the dialog can appear again although you accepted it earlier. To skip
   it, add `user`, as in `--setting-sources user,project`.
@@ -402,10 +467,10 @@ per-mode behaviour, protected paths and critical paths.
   sessions count the key there as your acceptance, and `claude agents` doesn't. Accept the warning to add the key to
   `~/.claude/settings.json`, where `claude agents` looks for it.
   [permission-modes › `claude agents` shows the bypass permissions warning that interactive sessions skip](https://code.claude.com/docs/en/permission-modes#claude-agents-shows-the-bypass-permissions-warning-that-interactive-sessions-skip)
-- On Linux and macOS, Claude Code refuses to start in `bypassPermissions` mode when running as root or under `sudo`,
-  printing `--dangerously-skip-permissions cannot be used with root/sudo privileges for security reasons`. The check is
-  skipped automatically inside a recognized sandbox. To run autonomously in a container, use the dev container
-  configuration, which runs Claude Code as a non-root user.
+- On Linux and macOS, the message
+  `--dangerously-skip-permissions cannot be used with root/sudo privileges for security reasons` means you started or
+  allowed `bypassPermissions` mode as root or under `sudo`. Start Claude Code again as a non-root user. To run
+  autonomously in a container, use the dev container configuration, which runs Claude Code as a non-root user.
   [permission-modes › Skip all checks with bypassPermissions mode](https://code.claude.com/docs/en/permission-modes#skip-all-checks-with-bypasspermissions-mode)
 
 ## Unattended runs
@@ -424,13 +489,15 @@ per-mode behaviour, protected paths and critical paths.
   [permission-modes › Common setups](https://code.claude.com/docs/en/permission-modes#common-setups)
 - Pass `--permission-prompts none` when nobody is available to answer permission prompts, for example in a scheduled
   job. The flag matters most when your run has a permission host: an Agent SDK app with a `canUseTool` callback, or an
-  MCP tool you pass with `--permission-prompt-tool`. Without the flag, your run waits for that host to answer each
-  permission request.
+  MCP tool you pass with `--permission-prompt-tool`. Without the flag or the `permissions.denyInsteadOfPrompting`
+  setting, your run waits for that host to answer each permission request.
+  [headless › Turn off permission prompts in unattended runs](https://code.claude.com/docs/en/headless#turn-off-permission-prompts-in-unattended-runs)
+- The `--permission-prompts none` flag lasts for one run. To deny calls that would wait on a permission prompt in later
+  runs too, set `permissions.denyInsteadOfPrompting` to `true` in your user or managed settings.
   [headless › Turn off permission prompts in unattended runs](https://code.claude.com/docs/en/headless#turn-off-permission-prompts-in-unattended-runs)
 - With `--permission-prompts none`, your run doesn't consult the host or wait on it. Anything that would prompt is
   denied unless a `PermissionRequest` hook allows it, Claude is told that nobody can approve the request and not to
-  retry it, and the run continues. In a `-p` run with no host, these requests are denied either way, and the flag also
-  tells Claude not to retry them. Permission rules, hooks and the permission mode you set still decide every call
+  retry it, and the run continues. Permission rules, hooks and the permission mode you set still decide every call
   first; Claude Code denies only the requests that nothing else resolves. It also removes the tools that need an
   answer from a person, such as `AskUserQuestion`, so Claude can't call them. With `--output-format stream-json`,
   denials appear as `permission_denied` system messages, and the final result message lists them in
@@ -461,9 +528,9 @@ per-mode behaviour, protected paths and critical paths.
 
   In `~/.claude/settings.json`, this example starts sessions in auto mode and denies whatever would still fall back to
   a prompt.
-- `permissions.denyInsteadOfPrompting` applies in `-p` runs, interactive terminal sessions, the VS Code extension,
-  local sessions in the Desktop app, and agent teams. To deny what would prompt in a single non-interactive run
-  instead, pass `--permission-prompts none` with `-p`.
+- `permissions.denyInsteadOfPrompting` applies in `-p` runs, interactive terminal sessions, the VS Code extension, local
+  sessions and SSH sessions in the Desktop app, subagents, and agent teams. To deny what would prompt in a single
+  non-interactive run instead, pass `--permission-prompts none` with `-p`.
   [settings-reference › `permissions.denyInsteadOfPrompting`](https://code.claude.com/docs/en/settings-reference#permissions-denyinsteadofprompting)
 - With `denyInsteadOfPrompting` on, Claude Code leaves out `AskUserQuestion`, `EnterPlanMode`, and `ExitPlanMode`, so a
   session in plan mode can't leave it on its own. A teammate in an agent team keeps `EnterPlanMode` and
@@ -511,6 +578,11 @@ per-mode behaviour, protected paths and critical paths.
   found. Available MCP tools: none`, with your tool's name.
   [errors › MCP permission prompt tool not found](https://code.claude.com/docs/en/errors#mcp-permission-prompt-tool-not-found)
 
+- For Code Mode code that runs in the background, start the session in auto or `bypassPermissions` mode. Code that
+  Claude waits for stops after ten minutes; in Manual and `acceptEdits` modes, time you spend at a tool's permission
+  prompt doesn't count.
+  [code-mode › Long-running code](https://code.claude.com/docs/en/code-mode#long-running-code)
+
 ## Resuming a session
 
 - Which permission mode Claude Code starts a resumed session in depends on how you resume. The cases apply when Claude
@@ -534,9 +606,8 @@ per-mode behaviour, protected paths and critical paths.
     with `--permission-mode` or `--dangerously-skip-permissions`. If that conversation was already open earlier in this
     run of Claude Code, such as the conversation you started in or one you left with `/clear` or `/resume`, it
     continues in your current permission mode instead.
-- If a deny rule removes the `ExitPlanMode` tool, Claude can't present a plan for approval, so Claude Code doesn't
-  restore plan mode. The session starts in the permission mode a new session would start in from the same command
-  line. With `/resume`, the conversation continues in your current permission mode.
+- If plan mode doesn't come back when you resume from the command line or with `/resume`, also check for these causes:
+  a deny rule removes the `ExitPlanMode` tool, or the `permissions.denyInsteadOfPrompting` setting is on.
   [sessions › Permission mode on resume](https://code.claude.com/docs/en/sessions#permission-mode-on-resume)
 - Each row names the permission mode the session ended in, how you resume it, and the mode Claude Code starts the
   resumed session in:
@@ -546,17 +617,22 @@ per-mode behaviour, protected paths and critical paths.
   | :- | :- | :- |
   | `bypassPermissions` | Terminal | The permission mode a new session would start in. To [bypass permissions](https://code.claude.com/docs/en/permission-modes#skip-all-checks-with-bypasspermissions-mode) again, enable it at launch with one of its launch flags or `permissions.defaultMode: "bypassPermissions"` in [user, `--settings`, or managed settings](https://code.claude.com/docs/en/settings-reference#permissions-defaultmode) |
   | `plan` | Terminal | Plan mode. With `--fork-session`, the permission mode a new session would start in |
-  | `plan` | Terminal, when a deny rule removes `ExitPlanMode` | The permission mode a new session would start in |
+  | `plan` | Terminal, when a deny rule removes `ExitPlanMode` or `permissions.denyInsteadOfPrompting` is on | The permission mode a new session would start in |
   | `auto` | Terminal | `auto`, only when your account still meets the [auto mode requirements](https://code.claude.com/docs/en/permission-modes#eliminate-prompts-with-auto-mode) |
   | Manual | Terminal | Manual when a new session would start in auto mode from the [built-in default](https://code.claude.com/docs/en/permission-modes#which-mode-a-session-starts-in). When a `defaultMode` from a settings file [takes effect](https://code.claude.com/docs/en/permission-modes#which-mode-a-session-starts-in), Claude Code starts the resumed session in that mode instead |
   | `plan` | Non-interactive, under the conditions below | Plan mode |
   | Any mode | Non-interactive, in any other case | The permission mode a new `claude -p` run would start in |
-  | `plan` | VS Code | Plan mode, with [the exceptions on the VS Code page](https://code.claude.com/docs/en/vs-code#resume-past-conversations) |
+  | `plan` | VS Code | Plan mode, with [the exceptions for VS Code](https://code.claude.com/docs/en/vs-code-troubleshooting#plan-mode-is-off-after-you-resume) |
 
+- VS Code: when the conversation you resume ended in plan mode, Claude Code restores plan mode. If plan mode is off
+  after you resume a conversation and you want to keep planning, switch the permission mode to **Plan** before you send
+  your next message.
+  [vs-code-troubleshooting › Plan mode is off after you resume](https://code.claude.com/docs/en/vs-code-troubleshooting#plan-mode-is-off-after-you-resume)
 - A `claude -p --resume` or `claude -p --continue` run resumes in plan mode only when all of these hold: you pass
   `--permission-prompt-tool` and don't pass `--permission-prompts none`, so that Claude Code can present the plan for
-  approval; you don't pass `--permission-mode` or `--dangerously-skip-permissions`; you don't pass `--fork-session`;
-  the run isn't started through channels; and no deny rule removes the `ExitPlanMode` tool.
+  approval; `permissions.denyInsteadOfPrompting` isn't on; you don't pass `--permission-mode` or
+  `--dangerously-skip-permissions`; you don't pass `--fork-session`; the run isn't started through channels; and no deny
+  rule removes the `ExitPlanMode` tool.
   [sessions › Resume in plan mode with `-p`](https://code.claude.com/docs/en/sessions#resume-in-plan-mode-with-p)
 
 ## Protected paths
@@ -568,7 +644,7 @@ per-mode behaviour, protected paths and critical paths.
   | Mode | Protected-path writes |
   | :- | :- |
   | `default`, `acceptEdits` | Prompted |
-  | `plan` | Allowed in interactive terminal sessions with [bypass permissions](https://code.claude.com/docs/en/permission-modes#skip-all-checks-with-bypasspermissions-mode) available. Otherwise, routed to the classifier when [auto mode](https://code.claude.com/docs/en/permission-modes#eliminate-prompts-with-auto-mode) is available during planning, and prompted when it isn't |
+  | `plan` | Can be allowed in interactive terminal sessions with [bypass permissions](https://code.claude.com/docs/en/permission-modes#skip-all-checks-with-bypasspermissions-mode) available. Otherwise, routed to the classifier when [it reviews commands during planning](https://code.claude.com/docs/en/permission-modes#analyze-before-you-edit-with-plan-mode), and prompted when it doesn't |
   | `auto` | Routed to the classifier, which decides |
   | `dontAsk` | Denied |
   | `bypassPermissions` | Allowed |
@@ -585,16 +661,18 @@ per-mode behaviour, protected paths and critical paths.
   **Yes, and allow Claude to edit files in this project's .claude folder for this session**, or **Yes, and allow Claude
   to edit files in its ~/.claude folder for this session**.
   [permission-modes › Protected paths](https://code.claude.com/docs/en/permission-modes#protected-paths)
-- Protected directories: `.git`, `.config/git`, `.vscode`, `.idea`, `.husky`, `.cargo`, `.devcontainer`, `.yarn`,
-  `.mvn`, and `.claude`, with a few exceptions, such as Claude's own git worktrees under `.claude/worktrees/`, the
-  current session's own plan files in `~/.claude/plans/` (or in the `plansDirectory` you set), a background
-  session's own scratch directory at `~/.claude/jobs/<id>/tmp/`, and Markdown files in the project's auto memory
-  directory, such as `~/.claude/projects/<project>/memory/`, in a session started without `--restricted`. A directory
-  you loaded with `--plugin-dir` is also protected, because Claude Code reloads and runs a mod's code from it when a
-  file changes, as are `~/.claude/dev-mods/`
-  and `dev-mods/` in the directory `CLAUDE_CONFIG_DIR` points to, where Claude saves the mods it writes for you.
+- Protected directories include the following: `.git`, `.config/git`, `.vscode`, `.idea`, `.husky`, `.cargo`,
+  `.devcontainer`, `.yarn`, `.mvn`, and `.claude`, with a few exceptions, such as Claude's own git worktrees under
+  `.claude/worktrees/`, the current session's own plan files in `~/.claude/plans/` (or in the `plansDirectory` you set),
+  a background session's own scratch directory at `~/.claude/jobs/<id>/tmp/`, and Markdown files in the project's auto
+  memory directory, such as `~/.claude/projects/<project>/memory/`, in a session started without `--restricted`. A
+  directory you loaded with `--plugin-dir` is also protected, because Claude Code reloads and runs a mod's code from it
+  when a file changes, as are `~/.claude/dev-mods/` and `dev-mods/` in the directory `CLAUDE_CONFIG_DIR` points to,
+  where Claude saves the mods it writes for you. So is the folder of an enabled plugin that loads in place from a local
+  marketplace, or the plugin's components when you start Claude Code inside that folder; when `plan` mode routes
+  protected-path writes to the classifier, an edit to the plugin's files can prompt you instead.
   [permission-modes › Protected paths](https://code.claude.com/docs/en/permission-modes#protected-paths)
-- Protected files:
+- Protected files include the following:
   [permission-modes › Protected paths](https://code.claude.com/docs/en/permission-modes#protected-paths)
   - `.gitconfig`, `.gitmodules`
   - `.bashrc`, `.bash_profile`, `.bash_login`, `.bash_aliases`, `.bash_logout`, `.zshrc`, `.zprofile`, `.zshenv`,
@@ -625,6 +703,9 @@ per-mode behaviour, protected paths and critical paths.
 - A command the check misses gets no special handling, so anything that approves Bash commands in your session can
   approve it with no prompt. That includes an allow rule, `bypassPermissions` mode, and the sandbox's auto-allow mode.
   The check applies to `rm` and `rmdir`, so other approved commands can delete critical paths too.
+  [permission-modes › Critical paths](https://code.claude.com/docs/en/permission-modes#critical-paths)
+- Outside plan mode and outside auto mode, the sandbox's auto-allow mode can also approve some removals the check
+  recognizes inside inline scripts, with no prompt.
   [permission-modes › Critical paths](https://code.claude.com/docs/en/permission-modes#critical-paths)
 - These controls apply whether or not the check recognizes a command: a deny rule that matches the command blocks it
   (though a mod you installed can still approve some of those calls); sandboxing has the operating system limit which
@@ -671,6 +752,13 @@ per-mode behaviour, protected paths and critical paths.
   expands to a removal from the filesystem root once per match, and Claude Code treats it as a critical-path removal. A
   single-quoted script that binds `$1` to a real value, as `sh -c 'rm -rf "$1"/*' _ {}` does, isn't flagged.
   [permission-modes › Removals inside nested commands and inline scripts](https://code.claude.com/docs/en/permission-modes#removals-inside-nested-commands-and-inline-scripts)
+- If you see `This shell -c script runs rm and could not be checked`, read the script before you approve it. The
+  command counts as a critical-path removal.
+  [permission-modes › Removals inside nested commands and inline scripts](https://code.claude.com/docs/en/permission-modes#removals-inside-nested-commands-and-inline-scripts)
+- Set `CLAUDE_CODE_STRICT_INLINE_SHELL_RM_PROMPT` to `1` to flag more of the `-c` scripts that Claude Code can't check,
+  including ones that name neither `rm` nor `rmdir`. Set it in the environment that launches Claude Code, not a
+  settings `env` block. It has no effect when `CLAUDE_CODE_DISABLE_INLINE_SHELL_RM_PROMPT` is `1`.
+  [env-vars › Variables](https://code.claude.com/docs/en/env-vars#variables)
 - To turn off the check on a critical path typed directly in a `-c` script, such as `~`, set
   `CLAUDE_CODE_DISABLE_INLINE_SHELL_RM_PROMPT=1` in the environment that launches Claude Code.
   [permission-modes › Removals inside nested commands and inline scripts](https://code.claude.com/docs/en/permission-modes#removals-inside-nested-commands-and-inline-scripts)
@@ -694,10 +782,9 @@ per-mode behaviour, protected paths and critical paths.
   check: `This command could not be checked for dangerous rm operations: the shell may read it differently than it was
   parsed.`
   [permission-modes › The `Dangerous rm operation not ruled out` prompt](https://code.claude.com/docs/en/permission-modes#dangerous-rm-operation-not-ruled-out)
-- You get the prompt or denial a critical-path removal gets in your permission mode, `bypassPermissions` included,
-  though you can turn off that prompt in `bypassPermissions` mode. You can't approve the command with a `Bash` or
-  `Bash(*)` allow rule or sandbox auto-allow mode. Read the command, then approve the prompt or, after a denial, run it
-  in your shell.
+- Claude Code handles the command as a critical-path removal in your permission mode. You can't approve the command
+  with a `Bash` or `Bash(*)` allow rule or sandbox auto-allow mode. Read the command, then approve the prompt. After a
+  denial, you can run it in your shell.
   [permission-modes › The `Dangerous rm operation not ruled out` prompt](https://code.claude.com/docs/en/permission-modes#dangerous-rm-operation-not-ruled-out)
 
 ## Mounted drive prompt
@@ -710,8 +797,8 @@ per-mode behaviour, protected paths and critical paths.
 - Even with an allow rule for `rm`, Claude Code handles the command as a critical-path removal: a prompt or a denial
   depending on your permission mode. Approve the prompt to let the `rm` run, or turn the prompt off.
   [permission-modes › The mounted drive prompt](https://code.claude.com/docs/en/permission-modes#the-mounted-drive-prompt)
-- Match the target of your recursive `rm` or `/*` removal against these path shapes, where each placeholder such as
-  `<drive>` or `<name>` stands for exactly one path segment:
+- This table lists the path shapes that trigger the mounted drive prompt as the target of a recursive `rm` or `/*`
+  removal. Each placeholder, such as `<drive>` or `<name>`, stands for exactly one path segment:
   [permission-modes › Paths that get the mounted drive prompt](https://code.claude.com/docs/en/permission-modes#paths-that-get-the-mounted-drive-prompt)
 
   | Under | Path shapes that get the prompt | Examples |
@@ -753,31 +840,43 @@ per-mode behaviour, protected paths and critical paths.
 
 ## Critical-path removals in each mode
 
-- What Claude Code does with a critical-path removal depends on your permission mode:
+- In `auto` mode, the classifier can approve or block some critical-path `rm` commands whose target Claude Code can't
+  check in advance, such as `rm -rf "$DIR"/*`. By default, the classifier approves or blocks those commands only in
+  these sessions:
+  [permission-modes › Critical-path removals in each permission mode](https://code.claude.com/docs/en/permission-modes#critical-path-removals-in-each-permission-mode)
+  - A cloud session.
+  - A session on macOS, Linux, or WSL with feature-flag fetching.
+  - A session that runs `rm` in Git Bash on native Windows, with feature-flag fetching.
+  - A local session in Claude Desktop on 3P.
+- For a critical-path removal the classifier doesn't decide, the outcome depends on your permission mode:
   [permission-modes › Critical-path removals in each permission mode](https://code.claude.com/docs/en/permission-modes#critical-path-removals-in-each-permission-mode)
 
   | Mode | Outcome |
   | :- | :- |
   | `default`, `acceptEdits` | Asks you to approve it |
   | `plan` | Asks you to approve it. When [the classifier reviews commands during planning](https://code.claude.com/docs/en/permission-modes#analyze-before-you-edit-with-plan-mode) and no bypass permissions are available, handles it as in `auto` mode |
-  | `auto` | Asks you to approve it in the terminal, with a [time limit](https://code.claude.com/docs/en/permission-modes#time-limits-and-denials-in-auto-and-bypasspermissions-modes). Elsewhere, denies it |
+  | `auto` | Asks you to approve it in the terminal, with a [time limit](https://code.claude.com/docs/en/permission-modes#time-limits-and-denials-in-auto-and-bypasspermissions-modes). Denies it when that permission prompt isn't available, such as outside the terminal, or for an [in-process teammate](https://code.claude.com/docs/en/agent-teams#choose-a-display-mode) or a subagent started in the background |
   | `dontAsk` | Denies it |
-  | `bypassPermissions` | In the terminal, asks you to approve it before a time limit runs out. Elsewhere, see [what happens in each place](https://code.claude.com/docs/en/permission-modes#time-limits-and-denials-in-auto-and-bypasspermissions-modes) |
+  | `bypassPermissions` | In the terminal, asks you to approve it. See [the time limit and what happens elsewhere](https://code.claude.com/docs/en/permission-modes#time-limits-and-denials-in-auto-and-bypasspermissions-modes) |
 
 - If an explicit ask rule matches the command, Claude Code asks you instead, even in `auto` mode and without a time
   limit.
   [permission-modes › Critical-path removals in each permission mode](https://code.claude.com/docs/en/permission-modes#critical-path-removals-in-each-permission-mode)
-- In `auto` and `bypassPermissions` modes, the terminal prompt for a critical-path removal shows a two-minute
-  countdown. If it runs out before you answer, Claude Code denies the command and tells Claude what to do instead, so
-  an unattended session keeps working. Press any key while the prompt is open to stop the countdown and keep the
-  prompt waiting for your answer. After three of these prompts run out unanswered in a session, Claude Code stops
-  showing them and denies further critical-path removals immediately; sending a new message starts the count over.
+- In `auto` and `bypassPermissions` modes, the terminal's permission prompt for a critical-path removal can show a
+  two-minute countdown. If it runs out before you answer, Claude Code denies the command and tells Claude what to do
+  instead, so an unattended session keeps working. Press any key while the prompt is open to stop the countdown and
+  keep the prompt waiting for your answer. After three of these prompts run out unanswered in a session, Claude Code
+  stops showing them and immediately denies the removals it would have prompted for; sending a new message starts the
+  count over.
+  [permission-modes › Time limits and denials in auto and bypassPermissions modes](https://code.claude.com/docs/en/permission-modes#time-limits-and-denials-in-auto-and-bypasspermissions-modes)
+- In `bypassPermissions` mode, a permission prompt from an in-process teammate or a subagent started in the background
+  has no countdown.
   [permission-modes › Time limits and denials in auto and bypassPermissions modes](https://code.claude.com/docs/en/permission-modes#time-limits-and-denials-in-auto-and-bypasspermissions-modes)
 - Away from the terminal, you don't get that prompt. Wherever the removal is denied, you can read the whole command and
   run it in your shell.
   [permission-modes › Time limits and denials in auto and bypassPermissions modes](https://code.claude.com/docs/en/permission-modes#time-limits-and-denials-in-auto-and-bypasspermissions-modes)
 
-  | Where | `auto` | `bypassPermissions` |
+  | Where | `auto`, unless the [classifier decides](https://code.claude.com/docs/en/permission-modes#critical-path-removals-in-each-permission-mode) | `bypassPermissions` |
   | :- | :- | :- |
   | [VS Code extension](https://code.claude.com/docs/en/vs-code)'s chat panel | Denies it | Denies it unless a [`PermissionRequest` hook](https://code.claude.com/docs/en/hooks#permissionrequest) allows it |
   | [Desktop app](https://code.claude.com/docs/en/desktop) | Denies it | Denies it unless a `PermissionRequest` hook allows it |
@@ -812,9 +911,9 @@ per-mode behaviour, protected paths and critical paths.
 - To check whether `CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS` is working, read the line Claude Code prints at
   startup; in a `-p` run it's on stderr. It says one of these: `is set, so dangerous rm commands can run without a
   prompt` (removals can run with no prompt once managed settings and plugin hooks have loaded); `has no effect in this
-  session` (removals keep their usual prompt or denial for the whole session); or `has no effect while the Windows
-  registry cannot be read for managed settings` (removals keep their usual prompt or denial, and the variable takes
-  effect with no restart if a later read of the registry succeeds).
+  session` or `has no effect on dangerous rm commands in this session` (removals keep their usual prompt or denial for
+  the whole session); or `has no effect while the Windows registry cannot be read for managed settings` (removals keep
+  their usual prompt or denial, and the variable takes effect with no restart if a later read of the registry succeeds).
   [permission-modes › Startup notices about the critical-path removal prompt](https://code.claude.com/docs/en/permission-modes#startup-notices-about-the-critical-path-removal-prompt)
 - Check that you set the variable in the launch environment, that the session can enter `bypassPermissions` mode, and
   that `claude` isn't inside another session. If you see one of these lines and didn't set the variable, find where it's
@@ -841,8 +940,9 @@ per-mode behaviour, protected paths and critical paths.
     server-managed settings keep failing to load, see Remote managed settings failed to load in the errors page; for
     any other failure that isn't a registry query, ask whoever manages that source to fix it.
   - The Windows registry can't be queried: on Windows and in WSL, the variable needs an answer from the registry, even
-    when WSL doesn't use it for settings. The query can fail all session on a non-English Windows, in WSL with interop
-    off, or in a container on a WSL2 kernel. If interop is off, turn it on. Otherwise, run those removals yourself.
+    when WSL doesn't use it for settings. The query can fail for the whole session in a container on a WSL2 kernel, or
+    in WSL when Windows isn't in English or interop is off. If interop is off, turn it on. Otherwise, run those
+    removals yourself.
 
 ## Remove-Item in PowerShell
 

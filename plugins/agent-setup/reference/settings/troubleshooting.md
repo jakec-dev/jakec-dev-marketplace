@@ -18,14 +18,11 @@ and the warnings, errors and sandbox failures that name a fix.
 ## Confirm what loaded
 
 - Run `/status` inside Claude Code to see which settings sources are active. The **Status** tab includes a
-  `Setting sources` line that lists each settings file Claude Code loaded for the current session, such as
-  `User settings` or `Project local settings` (with the managed settings entry showing in parentheses how they reached
-  your machine). The line confirms which files Claude Code read; it doesn't show which
-  file supplied each key. `/status` and `/config` open the same dialog on different tabs, and the **Config** tab isn't
-  a view of your `settings.json` contents.
+  `Setting sources` line that lists the sources in use, such as `User settings` or `Project local settings`, and skips
+  empty files. Settings you pass with the `--settings` flag show as `Command line arguments`. With managed settings in
+  effect, their entry shows in parentheses how they reached your machine.
   [settings › Confirm what loaded](https://code.claude.com/docs/en/settings#confirm-what-loaded)
-- To list entries Claude Code rejected, run `claude doctor`. For a model that project or managed settings set, the
-  startup header names the file that set it.
+- To list settings entries Claude Code rejected, run `claude doctor`.
   [settings › Confirm what loaded](https://code.claude.com/docs/en/settings#confirm-what-loaded)
 - `claude doctor` prints read-only installation and settings diagnostics from the terminal without starting a
   session, including settings-file validation errors. For a full checkup that also proposes fixes and asks before
@@ -35,9 +32,14 @@ and the warnings, errors and sandbox failures that name a fix.
 - When a setting doesn't seem to apply, the value you set is usually being overridden by another scope or an
   environment variable.
   [debug-your-config › Check resolved settings](https://code.claude.com/docs/en/debug-your-config#check-resolved-settings)
-- `--safe-mode` disables customizations, but permissions work normally and managed settings policy still applies;
-  managed plugins, managed skills, managed CLAUDE.md, and policy-configured MCP servers do not.
-  [cli-reference › CLI flags](https://code.claude.com/docs/en/cli-reference#cli-flags)
+- `--safe-mode` starts with your customizations disabled, and permissions work normally. Some managed configuration
+  stays on, including the policy in managed settings.
+  [cli-reference › CLI flags](https://code.claude.com/docs/en/cli-reference#cli-flags),
+  [debug-your-config › Test against a clean configuration](https://code.claude.com/docs/en/debug-your-config#test-against-a-clean-configuration)
+- If the problem persists in safe mode, or your settings themselves are suspect, run
+  `CLAUDE_CONFIG_DIR=~/claude-clean/config claude --setting-sources user` from an empty directory. Managed settings
+  still apply.
+  [debug-your-config › Test against a clean configuration](https://code.claude.com/docs/en/debug-your-config#test-against-a-clean-configuration)
 - Most configuration surprises trace back to a small set of location and syntax rules. Check these before assuming a
   bug:
   [debug-your-config › Check common causes](https://code.claude.com/docs/en/debug-your-config#check-common-causes)
@@ -46,15 +48,14 @@ and the warnings, errors and sandbox failures that name a fix.
   | :- | :- | :- |
   | Permissions or hooks set globally are ignored | Configuration was added to `~/.claude.json` | `~/.claude.json` holds app state and UI toggles. `permissions`, `hooks`, and `env` belong in `~/.claude/settings.json`. These are two different files. |
   | A `settings.json` value seems ignored | The same key is set in `settings.local.json` | `settings.local.json` overrides `settings.json`, and both override `~/.claude/settings.json`. See [settings precedence](https://code.claude.com/docs/en/settings#settings-precedence). |
-  | `Bash(rm *)` deny rule doesn't block `/bin/rm` or `find -delete` | Bash rules match the literal command string, not the underlying executable; see [what a Bash rule doesn't match](https://code.claude.com/docs/en/permissions#bash-rule-limits) | Use a [PreToolUse hook](https://code.claude.com/docs/en/hooks-guide) or the [sandbox](https://code.claude.com/docs/en/sandboxing) for a hard guarantee. |
+  | `Bash(rm *)` deny rule doesn't block `/bin/rm` or `find -delete` | Bash rules match the literal command string, not the underlying executable; see [what a Bash rule doesn't match](https://code.claude.com/docs/en/permissions#bash-rule-limits) | Use a [PreToolUse hook](https://code.claude.com/docs/en/hooks-guide). |
 
 - `settings.json` does not read an `mcpServers` key, so servers added under `mcpServers` there never appear.
   [debug-your-config › Check common causes](https://code.claude.com/docs/en/debug-your-config#check-common-causes)
 
 ## Settings file errors and warnings
 
-- If you mistype JSON or set a key to a value Claude Code doesn't accept, Claude Code tells you at the start of an
-  interactive session. What it shows depends on how much of the file is affected:
+- Claude Code reports broken JSON and some invalid values at the start of an interactive session:
   [settings › Fix a broken settings file](https://code.claude.com/docs/en/settings#fix-a-broken-settings-file)
   - **Settings Error**: a user, project, or local file has invalid JSON or a value the schema rejects. At the start of
     an interactive session Claude Code shows a dialog that lets you fix the file with Claude's help, exit, or continue
@@ -65,13 +66,29 @@ and the warnings, errors and sandbox failures that name a fix.
     `~/.claude/backups/.claude.json.corrupted.<timestamp>`, and in an interactive session asks whether to exit and fix
     it or reset to the default configuration. To restore an earlier copy, see the bullet on `Configuration error in
     ~/.claude.json` below.
-- After you continue past the dialog, run `/status` to see the affected files and `claude doctor` for the details of
+- After you continue, run `/status` to see the affected files and `claude doctor` for the details of
   each error.
   [settings › Fix a broken settings file](https://code.claude.com/docs/en/settings#fix-a-broken-settings-file)
 - A `-p` run shows no dialog. Unless a managed settings document can't be parsed, Claude Code skips a broken user,
   project, or local file or its broken values and continues with the rest. After a `-p` run that ignores a setting,
   run `claude doctor` from your terminal to see what it dropped.
-  [settings › Fix a broken settings file](https://code.claude.com/docs/en/settings#fix-a-broken-settings-file)
+  [settings › Broken settings in a `-p` run](https://code.claude.com/docs/en/settings#broken-settings-in-a-p-run)
+- With the default `text` output format, a `-p` run lists on stderr what didn't load or was skipped, such as:
+  [settings › Broken settings in a `-p` run](https://code.claude.com/docs/en/settings#broken-settings-in-a-p-run)
+
+  ```text
+  These settings did not load, so nothing in them is in effect, including hooks, permission rules and sandbox settings, though environment variables they already set can stay:
+    /home/you/.claude/settings.json (cleanupPeriodDays): Expected number, but received string
+  ```
+
+  Entries that fail alone are listed under `These settings entries were skipped; the rest of each source is in effect:`.
+- In the VS Code extension, for `Couldn't set the model: Settings file is not valid JSON` or
+  `Failed to set model: Settings file is not valid JSON`, fix the broken settings file.
+  [vs-code-troubleshooting › Look up an error message](https://code.claude.com/docs/en/vs-code-troubleshooting)
+- To read the full text of a short-form warning that appeared below the prompt, such as
+  `this model isn't recognized`, run `/notifications` if your session has that command. If it omits a warning you saw
+  in an earlier session, run `/status` and look in the **System diagnostics** section.
+  [errors › Configuration warnings](https://code.claude.com/docs/en/errors#configuration-warnings)
 - To find a warning that Claude Code gave at startup in an interactive session, look below the startup banner first,
   then in the debug log. The row below the banner shows some warnings about permission rules, such as
   `⚠ Deny rule Bsh matches no tool · check for typos`. Claude Code keeps the debug log only in debug mode: start it
@@ -108,8 +125,8 @@ and the warnings, errors and sandbox failures that name a fix.
   `~/.claude/settings.json`.
   [errors › Output styles are saved to local settings which this session doesn't load](https://code.claude.com/docs/en/errors#output-styles-are-saved-to-local-settings-which-this-session-doesnt-load)
 - `~/.claude.json`, the file that holds your account details, MCP servers, and per-project state, can't be parsed. A
-  non-interactive start such as `claude -p` exits with code 1. When Claude Code finds a backup, the output names it and
-  prints a `cp` line that copies it back:
+  non-interactive start such as `claude -p` exits with code 1 by default. When Claude Code finds a backup, the output
+  names it and prints a `cp` line that copies it back:
   [errors › Configuration error in ~/.claude.json](https://code.claude.com/docs/en/errors#configuration-error-in-claude-json)
 
   ```text
@@ -130,6 +147,10 @@ and the warnings, errors and sandbox failures that name a fix.
     has it, in `~/.claude/backups/` or your home directory. Fix its JSON, then copy it over `~/.claude.json`. If you
     can't find or fix one, try the same steps with a `.claude.json.backup.<timestamp>` file that has your
     configuration. If none does, rename `~/.claude.json` and add your MCP servers again with `claude mcp add`.
+- To have `claude -p` restore a damaged `~/.claude.json` from a backup and keep running, set
+  `CLAUDE_CODE_RESTORE_CONFIG_FROM_BACKUP` to `1`. Changes made since that backup are lost. Claude Code ignores the
+  variable in a settings file's `env` block.
+  [env-vars › Variables](https://code.claude.com/docs/en/env-vars#variables)
 - The startup message `Claude configuration file at /home/user/.claude.json was empty and no backup holds anything:
   starting with defaults.` means the file it names was blank and none of the file's `.backup` copies holds anything.
   Claude Code started with defaults for what that file holds, and your `settings.json` files and `.mcp.json` are
@@ -250,7 +271,8 @@ and the warnings, errors and sandbox failures that name a fix.
   file.
   [settings › Permission rules combine differently than you expected](https://code.claude.com/docs/en/settings#permission-rules-combine-differently-than-you-expected)
 - **Your organization's allow rules still apply alongside yours.** That's expected: Claude Code merges
-  `permissions.allow` across scopes, unless your organization sets `allowManagedPermissionRulesOnly`.
+  `permissions.allow` across scopes. If your organization sets `allowManagedPermissionRulesOnly`, the key limits which
+  of your own rules apply.
   [settings › Permission rules combine differently than you expected](https://code.claude.com/docs/en/settings#permission-rules-combine-differently-than-you-expected)
 
 ## Permission rule warnings and errors
@@ -407,11 +429,12 @@ and the warnings, errors and sandbox failures that name a fix.
   [errors › Setting blocks writes outside the working directories](https://code.claude.com/docs/en/errors#setting-blocks-writes-outside-the-working-directories)
 
   ```text
-  <path> is outside <dirs>; the permissions.blockWritesOutsideWorkingDirectories setting blocks writes outside the working directories. Ask the user to add the directory with /add-dir, or to remove that setting.
+  <path> is outside <dirs>; the permissions.blockWritesOutsideWorkingDirectories setting blocks writes outside the working directories. Ask the user to add the directory with /add-dir, or to remove that setting and restart Claude Code.
   ```
 
   - The refusal can also read: `<path>: Writes outside the working directories are blocked
-    (permissions.blockWritesOutsideWorkingDirectories). Add the directory with /add-dir, or remove that setting.`
+    (permissions.blockWritesOutsideWorkingDirectories). Add the directory with /add-dir, or remove that setting and
+    restart Claude Code.`
   - If Claude shouldn't write there, do nothing.
   - To let Claude write to an existing directory that contains the path, run `/add-dir <directory>` at the Claude Code
     prompt, or pass `--add-dir <directory>` when you start Claude Code. To keep a directory writable in every session,
@@ -465,6 +488,23 @@ and the warnings, errors and sandbox failures that name a fix.
   - If the error comes only with inputs of about 40 KB or more, don't copy the input into `updatedInput` or a deny's
     `message`. To change an input that large, raise your prompt tool's output limit.
 
+- If Claude can't fetch any page, run `/status` in a terminal or VS Code session. If `Organization configuration` lists
+  `HIPAA`, WebFetch is off. If `Organization policy` says that the policy didn't load and names web fetch, follow any
+  fix the line names: WebFetch becomes available again without a restart once a policy that allows it loads. If neither
+  shows, look for `WebFetch` under `deny` in a settings file, or `CLAUDE_CODE_DISABLE_WEB_FETCH` set to `1`.
+  [tools-reference › Find out why WebFetch is unavailable](https://code.claude.com/docs/en/tools-reference#webfetch-availability)
+- For a `WebFetch` fetch that's blocked or denied, or a permission prompt you didn't expect or didn't get:
+  [tools-reference › Fix unexpected WebFetch prompts and denials](https://code.claude.com/docs/en/tools-reference#fix-unexpected-webfetch-prompts-and-denials)
+
+  | Symptom | Fix |
+  | :- | :- |
+  | A fetch fails for a domain you allowed | The URL also has to pass the [WebFetch domain safety check](https://code.claude.com/docs/en/data-usage#webfetch-domain-safety-check), unless you turn the check off with [`skipWebFetchPreflight`](https://code.claude.com/docs/en/settings-reference#skipwebfetchpreflight). See [WebFetch domain safety check failed](https://code.claude.com/docs/en/errors#webfetch-domain-safety-check-failed). |
+  | In auto mode, a fetch is blocked and you see no prompt | Add an allow rule for the domain. If the classifier blocked the fetch, you can also open `/permissions` in the terminal and [approve the fetch](https://code.claude.com/docs/en/auto-mode-config#review-denials) under the **Recently blocked** tab so Claude can retry. |
+  | In `claude -p` or the Agent SDK, a fetch is denied | These runs [start in Manual mode](https://code.claude.com/docs/en/permission-modes#which-mode-a-non-interactive-run-starts-in), and a call that needs approval is denied. Add an allow rule or start in auto mode. |
+  | A rule in your own settings file has no effect | If your organization sets [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/en/settings-reference#allowmanagedpermissionrulesonly), Claude Code ignores the rule for `WebFetch` calls. Ask your administrator to add it to managed settings. |
+  | Permission prompts continue after you add the domain to the sandbox's [`allowedDomains`](https://code.claude.com/docs/en/settings-reference#sandbox-network-alloweddomains) | That list doesn't approve fetches, so add a WebFetch allow rule |
+  | No prompt for a domain you didn't allow | Claude Code skips the prompt for a built-in set of preapproved documentation domains, and in `auto` and `bypassPermissions` modes. To require the prompt anyway, add an `ask` rule for the domain. Sandboxed Bash commands don't inherit the preapproved set. |
+
 ## Managed settings: dropped entries and errors
 
 - If your managed settings file, MDM profile, registry value, or server-managed payload fails schema validation,
@@ -507,12 +547,11 @@ and the warnings, errors and sandbox failures that name a fix.
   user-writable HKCU registry key never blocks launch, and Claude Code reports it as a notice in `/status` and
   `claude doctor` instead.
   [managed-settings › Find entries Claude Code dropped](https://code.claude.com/docs/en/managed-settings#find-entries-claude-code-dropped)
-- When a managed settings file, drop-in file, `managed-settings.d/` directory, MDM profile, or HKLM registry value
-  exists but can't be read, and no admin source supplies a policy, what happens depends on why the read failed. If the
-  operating system denied the read, for example on a root-only file, every session starts without that source's
-  policies; `/status` and `claude doctor` record the failure, and a run with `-p` also prints it to stderr. For any
-  other read failure, such as an I/O error, every session exits at startup with a message to contact an
-  administrator:
+- If a managed settings file, drop-in file, `managed-settings.d/` directory, or MDM profile exists but can't be read and
+  no admin source supplies a policy, sessions exit unless access was denied. If the operating system denied the read,
+  for example on a root-only file, every session starts without that source's policies; `/status` and `claude doctor`
+  record the failure, and a run with `-p` also prints it to stderr. For any other read failure, such as an I/O error,
+  every session exits at startup with a message to contact an administrator:
   [managed-settings › Find entries Claude Code dropped](https://code.claude.com/docs/en/managed-settings#find-entries-claude-code-dropped),
   [errors › Unable to read managed policy settings](https://code.claude.com/docs/en/errors#unable-to-read-managed-policy-settings)
 
@@ -526,9 +565,12 @@ and the warnings, errors and sandbox failures that name a fix.
 
   In the same state, sign-in flows, API requests from a session that is already running, and the `claude gateway`
   server are refused with a variant of the first line that names `allowedProviders`. For a source that can't be
-  parsed, Claude Code exits with a different message naming the source. If you administer the machine, fix the problem
-  the `Detail:` line names so the deployed source can be read, or remove the source. If you don't, send the message to
-  your administrator. Nothing in your own settings files causes or clears this error.
+  parsed, Claude Code exits with a different message naming the source.
+  - If the message says `Reading them timed out` or `The read did not finish`, try again, and contact your
+    administrator if it keeps happening. On macOS, you can see a timeout such as `plutil timed out after 5 seconds`
+    with a valid managed preferences profile.
+  - Otherwise, if you administer the machine, fix the problem the `Detail:` line names so the deployed source can be
+    read, or remove the source. If you don't, send the message to your administrator.
 - To find a dropped entry, look in one of three places: interactive sessions show a dialog at startup listing the
   invalid entries; non-interactive runs with `-p` print a summary to stderr; `claude doctor` lists each invalid entry
   with its source and field.
@@ -563,8 +605,9 @@ and the warnings, errors and sandbox failures that name a fix.
   | `strictKnownMarketplaces` | Enforced as an empty allowlist until the value is fixed, so no [marketplace source](https://code.claude.com/docs/en/plugins/org#restrict-what-users-can-install) is admitted. An individual entry that is invalid or can't be enforced, such as a `hostPattern` regex that doesn't compile, is stripped and the valid subset is enforced. |
   | `availableModels` | Enforced as an empty allowlist until fixed, so only the Default model is available; a non-string entry is stripped and the valid subset enforced. |
   | [`availableModelsMatch`](https://code.claude.com/docs/en/settings-reference#availablemodelsmatch) | Treated as `exact` until the value is fixed. |
+  | [`allowedAdminConsoleOrgUUIDs`](https://code.claude.com/docs/en/settings-reference#allowedadminconsoleorguuids) | Treated as an empty list until the value is fixed. |
   | `forceLoginOrgUUID` | No organization is permitted to log in until the value is fixed. |
-  | `gatewayInternalNetworks` | When the invalid value comes from the highest managed source on the machine, `/login` refuses every new [cloud gateway](https://code.claude.com/docs/en/claude-apps-gateway#allow-a-gateway-on-public-address-space-you-own) sign-in on that machine until the value is fixed. |
+  | `gatewayInternalNetworks` | When the invalid value comes from the highest managed source on the machine, `/login` refuses new [cloud gateway](https://code.claude.com/docs/en/claude-apps-gateway#allow-a-gateway-on-public-address-space-you-own) sign-ins on that machine until the value is fixed. |
   | `crossSessionInbound` | Treated as `refuse`, the most restrictive value, so inbound [cross-session messages](https://code.claude.com/docs/en/cross-session-messaging#control-inbound-messages) are refused until the value is fixed. The developer sees [a warning](https://code.claude.com/docs/en/errors#crosssessioninbound-must-be-one-of-accept-hold-refuse). |
   | `deniedMcpServers` | An individual invalid entry is stripped and the valid subset is enforced. A wholly invalid value is dropped with a warning, since denying every server would block servers the policy never named. |
   | [`deniedModels`](https://code.claude.com/docs/en/settings-reference#deniedmodels) | A non-string entry is stripped and the rest of the list is enforced. A wholly invalid value is dropped with a warning and blocks no models until it is fixed. |
@@ -577,10 +620,6 @@ and the warnings, errors and sandbox failures that name a fix.
   [settings-reference › `crossSessionInbound`](https://code.claude.com/docs/en/settings-reference#crosssessioninbound)
 - `requiredMinimumVersion` and `requiredMaximumVersion` fail open by design: an invalid value is dropped rather than
   enforced.
-  [managed-settings › Keys that fail closed](https://code.claude.com/docs/en/managed-settings#keys-that-fail-closed)
-- The tolerance for invalid entries applies only to managed settings. User, project, and local settings files remain
-  strict: a file whose JSON or top-level shape fails validation is rejected as a whole and reported, and an individual
-  entry that fails, such as a malformed permission rule, is skipped with a warning while the rest of the file applies.
   [managed-settings › Keys that fail closed](https://code.claude.com/docs/en/managed-settings#keys-that-fail-closed)
 - When one value in your managed `sandbox` block is invalid, Claude Code doesn't drop the whole block, because it
   validates each field on its own. The warning for an invalid field names the field and tells you what happens to it,
@@ -634,8 +673,10 @@ and the warnings, errors and sandbox failures that name a fix.
   what the server returned. The parenthesized cause names what failed, such as `network error`,
   `request timed out`, or `authentication rejected (401)`. The rest of the line says which policy the
   session runs on: with settings cached from an earlier successful fetch, Claude Code runs the session on that cached
-  policy, except the withheld environment variables, and the line reads `using cached policy`; with no cache, Claude
-  Code runs the session without server-managed settings, and the line reads `no remote policy applied`.
+  policy, except the withheld environment variables, and the line reads `using cached policy`; with no cached settings
+  to apply, Claude Code runs the session without server-managed settings, and the line reads
+  `no remote policy applied`, for example when the machine hasn't fetched settings yet, or last fetched them more than
+  24 hours ago.
   [errors › Remote managed settings failed to load](https://code.claude.com/docs/en/errors#remote-managed-settings-failed-to-load)
   - Act on the cause the message names: for a network cause, check that this machine can reach `api.anthropic.com`;
     for an authentication cause, check your sign-in with `/status`.
@@ -680,7 +721,7 @@ and the warnings, errors and sandbox failures that name a fix.
   happens when you pipe or redirect its input and, on macOS and Linux, it also can't open `/dev/tty`. The command stops
   before making any changes and prints `Your organization's managed settings need your approval, which couldn't be
   asked for here. Run `claude` in a terminal and approve them, then run this command again.` Run `claude` in a
-  terminal and approve the settings when the dialog appears, then run the same `claude plugin` command again. Claude
+  terminal and approve the settings if the dialog appears, then run the same `claude plugin` command again. Claude
   Code keeps the approval and the approved settings in your configuration directory. If the command that stopped ran as
   another user or with `CLAUDE_CONFIG_DIR` set, run `claude` the same way so that both use the same directory.
   [errors › Managed settings need your approval](https://code.claude.com/docs/en/errors#managed-settings-need-your-approval)
@@ -759,9 +800,8 @@ and the warnings, errors and sandbox failures that name a fix.
 ## Auto mode denials
 
 - When the model that auto mode uses to classify actions couldn't produce a decision, auto mode doesn't approve the
-  action automatically. Reads, searches, and edits inside your working directory skip the classifier, so they keep
-  working. When the classifier model is unavailable, the message is `<model> is temporarily unavailable, so auto mode
-  cannot determine the safety of <tool> right now. Wait a moment and then try this action again.`
+  action automatically. When the classifier model is unavailable, the message is `<model> is temporarily unavailable, so
+  auto mode cannot determine the safety of <tool> right now. Wait a moment and then try this action again.`
   [errors › Auto mode cannot determine the safety of an action](https://code.claude.com/docs/en/errors#auto-mode-cannot-determine-the-safety-of-an-action)
   - In an interactive session, a dim `Not run · auto mode's check had no usable answer` row appears under the tool
     call instead. Press `Ctrl+O` to read the message in the transcript viewer. The row can also replace a message
@@ -769,18 +809,15 @@ and the warnings, errors and sandbox failures that name a fix.
   - When Claude Code can determine the failure category, it names the category in parentheses after
     `temporarily unavailable`: `(rate-limited)`, `(overloaded)`, `(server error)`, `(timed out)`, or
     `(connection failed)`. If `(timed out)` or `(connection failed)` repeats, check your connection.
-  - When no category fits, the message appears with no category in parentheses; more than one failure produces that
-    form. On Amazon Bedrock, including the Mantle endpoint, it also appears when your AWS account can't invoke the
-    model named in the message, and that failure repeats on every retry until your account is granted access to the
-    model.
   - Retry after a few seconds; Claude sees the same message and usually retries on its own. A transient failure is
     unrelated to auto mode eligibility; you don't need to change settings. If retries keep failing, continue with
     read-only tasks and come back to the blocked action later.
   - On Amazon Bedrock, if the message returns on every retry, check that your account can invoke the model it names:
     for standard Amazon Bedrock models, confirm your IAM policy allows invoking it; for Mantle model IDs, contact
     your AWS account team.
-  - If the message returns on every retry and names a model you set in `CLAUDE_CODE_AUTO_MODE_MODEL`, set one your
-    provider serves or unset the variable.
+  - If the message returns on every retry and names the model you set in `CLAUDE_CODE_AUTO_MODE_MODEL`, check that the
+    API or cloud provider your session runs on serves that model ID. If it doesn't, set one it serves, or unset the
+    variable.
   - When a classifier request fails because your OAuth token expired or was rotated by another session, Claude Code
     refreshes the token and retries the request once, so a routine token expiry doesn't surface as this message.
 - When the classifier returned an unparseable response, the message is `Auto mode could not evaluate this action and
@@ -792,8 +829,8 @@ and the warnings, errors and sandbox failures that name a fix.
   auto mode blocked this request because of earlier conversation content — it isn't about the action itself — run
   with --debug for details`. Claude Code denies the action but tells Claude this isn't a judgment that the action is
   unsafe, and to continue with other tasks rather than retry. These denials don't count toward auto mode's pause
-  thresholds. In a non-interactive `-p` run, Claude Code doesn't stop the run, and it returns the denial to Claude in
-  interactive sessions and in the main conversation of a `-p` run.
+  thresholds. Claude Code returns that denial to Claude in interactive sessions and in the main conversation of a
+  `-p` run.
   [errors › Auto mode cannot determine the safety of an action](https://code.claude.com/docs/en/errors#auto-mode-cannot-determine-the-safety-of-an-action)
   - This is not a decision about your action. Content already in your conversation triggered a safety filter on the API
     when auto mode sent the conversation to the classifier. Retrying will not help; the same conversation content will
@@ -803,10 +840,9 @@ and the warnings, errors and sandbox failures that name a fix.
 - When the conversation is too long for Claude Code's classifier request and Claude Code can't compact it on its own,
   the message is `Auto mode classifier transcript exceeded context window — falling back to manual approval (try
   /compact to reduce conversation size)`. In an interactive session, auto mode falls back to a normal permission prompt
-  for that action so you can approve or deny it manually, or you can run `/compact` to reduce the conversation size so
-  subsequent actions fit within the classifier window again. Elsewhere in a `-p` run without a
-  `--permission-prompt-tool` (a background subagent in a `-p` run is a separate case), there is no prompt to fall back
-  to, so the action doesn't run and the run continues.
+  for that action: approve or deny it, and run `/compact` so that later actions fit within the classifier window. If
+  your `-p` run has no permission host to answer prompts, allow the action with a PermissionRequest hook, or it doesn't
+  run.
   [errors › Auto mode cannot determine the safety of an action](https://code.claude.com/docs/en/errors#auto-mode-cannot-determine-the-safety-of-an-action)
 - Under server-side classifier review, auto mode denies an action when the server gives no verdict for it. The denial
   names a category in parentheses when Claude Code can determine one, such as `(timed out)`: `The server-side auto
@@ -828,8 +864,8 @@ and the warnings, errors and sandbox failures that name a fix.
   - Send another message to have Claude try again. The count of responses starts over.
   - If the stop repeats and your requests go through an LLM gateway or proxy, check whether it cuts streaming
     responses short or rewrites them.
-  - Set `CLAUDE_CODE_AUTO_MODE_SERVER=0` before you start Claude Code to use its own classifier requests instead.
-  - To approve the actions yourself instead, switch out of auto mode.
+  - To approve the actions yourself instead, switch out of auto mode. For `-p` runs, see
+    [Auto-approve tools](https://code.claude.com/docs/en/headless#auto-approve-tools).
   - On a direct connection to the Anthropic API, Claude Code compacts a conversation that has grown too long for the
     server's check.
 - Some denials don't count toward the ten responses in a row with no verdict, such as one from a hook or mod's
@@ -845,250 +881,228 @@ and the warnings, errors and sandbox failures that name a fix.
   prompt to shorten the conversation yourself, and if you turned auto-compact off, turn it back on.
   [errors › Was not reviewed and did not run](https://code.claude.com/docs/en/errors#was-not-reviewed-and-did-not-run)
 
+- `API Error: 400 Auto mode needs a newer version of Claude Code` means the API refused the auto mode request because
+  your Claude Code version is below the minimum it accepts, or because the request is missing auto mode's server-side
+  check. Update Claude Code, then restart it or rerun your `claude -p` command. A gateway can also be removing the
+  check: follow [Debug auto mode checks](https://code.claude.com/docs/en/llm-gateway-protocol#debug-auto-mode-checks).
+  [errors › Auto mode needs a newer version of Claude Code](https://code.claude.com/docs/en/errors#auto-mode-needs-a-newer-version-of-claude-code)
+
 ## Sandbox failures
 
-- Some commands fail inside the sandbox even though they work outside it. If your organization's sandbox is
-  admin-required, Claude Code ignores the settings these fixes name in a project's settings files, so save them in
-  `~/.claude/settings.json`, where they apply in every project. If a fix still has no effect, your organization's
-  managed settings may set that key. A fix that adds an `excludedCommands` pattern removes the sandbox from the
-  commands the pattern matches.
-  [sandboxing › Troubleshooting](https://code.claude.com/docs/en/sandboxing#troubleshooting)
-- **Host-not-allowed error**: many CLI tools need to reach specific hosts. Approve the host when prompted, or add it
-  to `allowedDomains`. If your organization locks the allowlist with `allowManagedDomainsOnly`, there's no prompt, so
-  ask your administrator to add the host.
-  [sandboxing › Commands fail with a host-not-allowed error](https://code.claude.com/docs/en/sandboxing#commands-fail-with-a-host-not-allowed-error)
+- To read a failed command's error, press `Ctrl+O` to open the transcript viewer. If your organization requires Bash
+  sandboxing, save fixes in `~/.claude/settings.json`, because Claude Code can ignore changes saved in a project's
+  `.claude` settings files. An admin, who edits managed settings, needs to change any setting that managed settings
+  lock.
+  [sandbox-troubleshooting › Find your error](https://code.claude.com/docs/en/sandbox-troubleshooting#find-your-error)
+- Commands matching an `excludedCommands` pattern can run unsandboxed, with your access to files and hosts, so keep
+  the patterns below narrow.
+  [sandbox-troubleshooting › Troubleshoot Bash sandboxing](https://code.claude.com/docs/en/sandbox-troubleshooting)
+- **`CONNECT tunnel failed, response 403` or `Connection blocked by network allowlist`**: add the host to
+  `sandbox.network.allowedDomains`. If the request still fails, ask Claude why the sandbox network proxy refused it:
+  [sandbox-troubleshooting › `response 403` or `Connection blocked by network allowlist`](https://code.claude.com/docs/en/sandbox-troubleshooting#connection-blocked-by-network-allowlist)
+
+  | Reason | Fix |
+  | :- | :- |
+  | `host is on the deny list` | Remove the host from the [`sandbox.network.deniedDomains` list](https://code.claude.com/docs/en/settings-reference#sandbox-network-denieddomains) or remove the `WebFetch(domain:...)` deny rule for the host |
+  | `not in this command's allowed_domains` | In the auto permission mode, ask Claude to [rerun the command with the host in the command's `allowed_domains` parameter](https://code.claude.com/docs/en/sandbox-reference#per-command-allowed-domains-in-auto-mode) |
+  | `only managed settings can add it` | An admin needs to add the host to managed settings |
+  | `For AWS STS and IAM the sandbox signs only GetCallerIdentity, because other calls can return credentials it cannot mask` | To allow [other STS and IAM calls](https://code.claude.com/docs/en/settings-reference#sandbox-credentials-awspairs), add the STS or IAM host named in the message to the `injectHosts` list on the access key ID's [`sandbox.credentials.envVars` entry](https://code.claude.com/docs/en/settings-reference#sandbox-credentials-envvars). The list replaces the default of every allowed host, so include the other hosts the access key needs, such as `*.amazonaws.com`. If managed settings mask the access key ID, an admin needs to add the host |
+
+- **Sandboxed Git commands fail over SSH**, or `Permission denied (publickey)`, check:
+  [sandbox-troubleshooting › Sandboxed Git commands fail over SSH](https://code.claude.com/docs/en/sandbox-troubleshooting#git-over-ssh-fails)
+  - The Git host is in `sandbox.network.allowedDomains` with no port, since an entry such as `github.com:443` excludes
+    port 22. A Bitbucket Cloud remote on `ssh.bitbucket.org` needs that host too.
+  - Your corporate proxy permits port 22.
+  - The key file is readable. Most of `~/.ssh` is hidden by default, so add your key file and any `~/.ssh/config` to
+    `sandbox.filesystem.allowRead` in `~/.claude/settings.json`, which lets any sandboxed command read that key. Then
+    check that your `sandbox.credentials` and `sandbox.filesystem.denyRead` entries leave the key readable.
+  - Use a key file, not the SSH agent, whose socket is blocked by default.
+  - If Git still fails, remove those `allowRead` entries. Then switch to an HTTPS remote in a terminal outside Claude
+    Code, or add `git fetch *`, `git pull *`, and `git push *` to `sandbox.excludedCommands`. Excluded Git commands can
+    reach any host, and `cd` or `git -C` can keep them sandboxed.
+- **`Network is unreachable`, `Could not resolve host`, or `Operation not permitted`** from plain `ssh`, `dig`, or a
+  database client, even for an allowed host: these programs ignore the sandbox network proxy. Add a pattern that
+  matches the command to `sandbox.excludedCommands`.
+  [sandbox-troubleshooting › A database client, `ssh`, or `dig` can't reach an allowed host](https://code.claude.com/docs/en/sandbox-troubleshooting#tools-that-ignore-the-proxy)
+- **A sandboxed command can't reach a server on localhost**: on macOS, set `sandbox.network.allowLocalBinding` to
+  `true`, which opens every localhost port to sandboxed commands. On Linux and WSL2, each sandboxed command gets a
+  localhost separate from your computer's, so add a pattern for the command to `sandbox.excludedCommands`.
+  [sandbox-troubleshooting › A sandboxed command can't reach a server on localhost](https://code.claude.com/docs/en/sandbox-troubleshooting#a-command-fails-to-reach-a-server-on-localhost)
+- **`resolved to a loopback address`**: the proxy refused an allowed hostname that points to your own computer. Add
+  the hostname's IP address and port beside the hostname in `sandbox.network.allowedDomains`, such as
+  `["myapp.test:3000", "127.0.0.1:3000"]`.
+  [sandbox-troubleshooting › `resolved to a loopback address`](https://code.claude.com/docs/en/sandbox-troubleshooting#hostnames-that-resolve-to-local-addresses)
 - **`jest` hangs or fails**: `watchman` is incompatible with the sandbox. Run `jest --no-watchman` instead.
-  [sandboxing › `jest` hangs or fails](https://code.claude.com/docs/en/sandboxing#jest-hangs-or-fails)
-- **Go-based CLIs fail TLS verification on macOS**: tools such as `gh`, `gcloud`, and `terraform` may fail TLS
-  verification under Seatbelt. To run these tools outside the sandbox, add a pattern for each tool, such as `gh *`,
-  to `excludedCommands`. The tool then runs with your full access and its stored credentials. If you are using
-  `httpProxyPort` with a MITM proxy and custom CA, set `enableWeakerNetworkIsolation` to `true` instead.
-  [sandboxing › Go-based CLIs fail TLS verification on macOS](https://code.claude.com/docs/en/sandboxing#go-based-clis-fail-tls-verification-on-macos)
-- **`open`, `osascript`, or browser-based auth flows fail with error `-600` on macOS**: the sandbox blocks Apple Events
-  by default. Set `allowAppleEvents` to `true` in your user, managed, or CLI settings to allow them. Alternatively,
-  add a pattern such as `open *` to `excludedCommands`. Each `open` call then goes through the permission flow, and
-  `open` can launch any file or app, including one Claude wrote.
-  [sandboxing › `open`, `osascript`, or browser-based auth flows fail with error `-600` on macOS](https://code.claude.com/docs/en/sandboxing#open-osascript-or-browser-based-auth-flows-fail-with-error-600-on-macos)
-- **`docker` commands fail**: `docker` is incompatible with the sandbox. Take the `docker` commands you need out of
-  the sandbox with an `excludedCommands` pattern such as `docker compose *`. A narrower pattern takes fewer commands
-  out of the sandbox.
-  [sandboxing › `docker` commands fail](https://code.claude.com/docs/en/sandboxing#docker-commands-fail)
-- **Chromium or rootless Podman fails inside the sandbox on Linux**: on Linux and WSL2, commands in the sandbox can't
-  create user namespaces by default, so tools that rely on them fail:
-  [sandboxing › Chromium or rootless Podman fails inside the sandbox on Linux](https://code.claude.com/docs/en/sandboxing#chromium-or-rootless-podman-fails-inside-the-sandbox-on-linux)
-  - Chromium exits with `No usable sandbox!`
-  - `unshare -U true` prints `unshare: unshare failed: Operation not permitted`. With `allowAllUnixSockets` on, it can
-    print `No space left on device` instead.
-  - Rootless Podman prints `cannot clone: Operation not permitted`, or stops earlier with `read-only file system` on
-    one of its own folders.
-  - In a session with `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` set to `1`, start Chromium or Electron with `--no-sandbox`,
-    and run any other tool yourself outside Claude Code. In that session, every command runs sandboxed, and the
-    settings that the other fixes name have no effect.
-  - For Chromium or Electron, start the browser with `--no-sandbox`. The Claude Code sandbox stays as it is, but the
-    browser runs web content without its own sandbox.
-  - For rootless Podman, Buildah, or a script or test command that runs a browser or `unshare`, add a pattern to
-    `sandbox.excludedCommands`, such as `podman *`. Commands that match run outside the sandbox with your full access,
-    and Claude can edit a script in your working directory before running it. The pattern has to match the command
-    Claude runs, so for a browser, match the test command rather than the browser.
-  - To keep Chromium's or Electron's own sandbox, or to run a nested bubblewrap or `unshare`, set
-    `sandbox.allowNestedUserNamespaces` to `true` in `~/.claude/settings.json`, not the project's
-    `.claude/settings.json`. A command that begins with `unshare` stays sandboxed whatever `excludedCommands` pattern
-    you list, because `unshare` can start any other program. This setting alone isn't enough for rootless Podman or
-    Buildah, which the sandbox stops in other ways too.
-- **`pbcopy`, `xclip`, or `wl-copy` doesn't update the clipboard**: these utilities can fail to reach the system
-  clipboard from inside the sandbox, in which case the text piped to them doesn't arrive. To put Claude's output on
-  your clipboard, ask Claude to print it in its response, then run `/copy`, which writes to the clipboard from the
-  Claude Code process rather than from a sandboxed command. When Claude pipes text to one of these tools, adding the
-  tool to `excludedCommands` doesn't take that call out of the sandbox on its own.
-  [sandboxing › `pbcopy`, `xclip`, or `wl-copy` doesn't update the clipboard](https://code.claude.com/docs/en/sandboxing#pbcopy-xclip-or-wl-copy-doesn’t-update-the-clipboard)
-- **A git command fails with `unable to unlink old`**: `git merge`, `git checkout`, and similar commands fail with this
-  when they need to replace a file the sandbox denies writes to. On Linux and WSL2 the error ends with
-  `Read-only file system`. The file can be under a protected path such as `.claude/skills`, under one of your
-  `denyWrite` entries, or outside the directories the sandbox lets commands write to at all. After the failure, Claude
-  may offer to rerun the command outside the sandbox: approve that retry, or run the git command yourself in another
-  terminal. If you've set `allowUnsandboxedCommands` to `false`, Claude can't offer the retry, so run the command
-  yourself.
-  [sandboxing › A git command fails with `unable to unlink old`](https://code.claude.com/docs/en/sandboxing#a-git-command-fails-with-unable-to-unlink-old)
-- **A folder named `objects` or `refs` disappears after a command**: a top-level `objects` or `refs` folder that
-  appeared during the session can be deleted after a sandboxed command ends. It doesn't matter whether a command,
-  Claude, or you created it. To keep a folder, leave something in it. If a `HEAD` file or symlink has been at the
-  top level during the session, move it away, then restart every Claude Code session open there.
-  [sandboxing › A folder named `objects` or `refs` disappears after a command](https://code.claude.com/docs/en/sandboxing#a-folder-named-objects-or-refs-disappears-after-a-command)
-- **A git command fails with `Unable to create '…/index.lock'`**: if you started Claude Code in a repository's
-  subdirectory, this error can mean `.git` is outside what sandboxed commands can write to. Start Claude Code from the
-  repository root instead, or from the worktree's root in a linked worktree.
-  [sandboxing › A git command fails with `Unable to create '…/index.lock'`](https://code.claude.com/docs/en/sandboxing#git-index-lock)
-- **Bubblewrap fails to start inside a container**: in an unprivileged container, bubblewrap can't mount a fresh
-  `/proc` filesystem, so sandboxed commands fail with a `bwrap` error such as
-  `Can't mount proc on /newroot/proc: Operation not permitted`. Setting `enableWeakerNestedSandbox` to `true` makes the
-  sandbox bind-mount the container's existing `/proc` instead; use it only when the outer container already provides
-  the isolation boundary you need.
-  [sandboxing › Bubblewrap fails to start inside a container](https://code.claude.com/docs/en/sandboxing#bubblewrap-fails-to-start-inside-a-container)
-- On Linux and WSL2, the message `Ubuntu's AppArmor restriction on user namespaces stops bubblewrap here` means that
-  Ubuntu's AppArmor restriction keeps the sandbox from starting. Until you lift the restriction, commands run without
-  the sandbox under the regular permission flow, or Claude Code refuses to start if `sandbox.failIfUnavailable` is
-  `true`.
-  [sandboxing › Ubuntu's AppArmor restriction stops bubblewrap](https://code.claude.com/docs/en/sandboxing#apparmor-restriction-stops-bubblewrap)
-  - To get the sandbox to start, add an AppArmor profile for bubblewrap if Claude Code runs `/usr/bin/bwrap`, or in
-    your shell run `sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0`, which lifts the restriction for
-    every program on the machine and lasts until you reboot.
-  - Then restart Claude Code and confirm the sandbox works.
-- On Linux and WSL2, `bwrap: setting up uid map: Permission denied` or `bwrap: loopback: Failed RTM_NEWADDR: Operation
-  not permitted` can mean that Ubuntu's AppArmor restriction on user namespaces is stopping bubblewrap. To check, run
-  `sysctl kernel.apparmor_restrict_unprivileged_userns` in your shell.
-  [sandboxing › Sandboxed commands fail with `bwrap: setting up uid map: Permission denied`](https://code.claude.com/docs/en/sandboxing#bwrap-uid-map-permission-denied)
-  - `kernel.apparmor_restrict_unprivileged_userns = 1`: the restriction is on. Add an AppArmor profile if Claude Code
-    runs `/usr/bin/bwrap`, or run `sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0`, which lifts it for
-    every program until you reboot. Then restart Claude Code and confirm the sandbox works.
-  - Any other output: the restriction isn't the cause. To report the failure, run `/feedback` at the Claude Code
-    prompt.
-- **`git` over SSH fails with the sandbox on**: on macOS, `git fetch`, `git pull`, and `git push` against an SSH remote
-  fail inside the sandbox even when the host is allowed. On Linux and WSL2, they work once the host is allowed. Claude
-  Code tunnels git's SSH connection through the sandbox proxy, and the macOS tunnel can't authenticate to that proxy.
-  [sandboxing › `git` over SSH fails with the sandbox on](https://code.claude.com/docs/en/sandboxing#git-over-ssh-fails-with-the-sandbox-on)
-  - On Linux and WSL2, check these if the connection still fails: the host is allowed on port 22 (an `allowedDomains`
-    entry with no port, such as `"git.example.com"`, covers it); your corporate proxy permits port 22 (if your network
-    requires an upstream proxy, the tunnel goes through it too); the key is readable as a file (the sandbox can block
-    the `ssh-agent` socket, and a `denyRead` or `credentials` entry for `~/.ssh` hides your key files).
-  - On macOS, switch the remote to HTTPS, which needs HTTPS credentials such as a personal access token:
+  [sandbox-troubleshooting › Find your error](https://code.claude.com/docs/en/sandbox-troubleshooting#find-your-error)
+- **`gh`, `gcloud`, or `terraform` fails TLS verification on macOS**: the sandbox blocks the macOS service that
+  verifies TLS certificates by default. Add a pattern such as `gh *` to `sandbox.excludedCommands`. With a custom TLS
+  proxy and certificate authority, see `sandbox.enableWeakerNetworkIsolation`, which can let data leave through that
+  service.
+  [sandbox-troubleshooting › `gh`, `gcloud`, or `terraform` fails TLS verification on macOS](https://code.claude.com/docs/en/sandbox-troubleshooting#go-based-clis-fail-tls-verification-on-macos)
+- **`open` or `osascript` fails with error `-600` on macOS**: sandboxed commands can't send Apple Events unless
+  `sandbox.allowAppleEvents` is `true` in user or managed settings, which lets them launch other
+  applications unsandboxed. To run one such tool outside the sandbox instead, add a pattern such as `open *` to
+  `excludedCommands`.
+  [settings-reference › `sandbox.allowAppleEvents`](https://code.claude.com/docs/en/settings-reference#sandbox-allowappleevents)
+- **`aws`, `gcloud`, `az`, or `vault` reports missing credentials** while you're logged in, or `gcloud failed to load`
+  on macOS: the sandbox hides their saved credentials by default, so logging in again doesn't help. For tools such as
+  `aws` and `vault`, add the tool's credential location to `filesystem.allowRead` in your user settings, which lets
+  any sandboxed command read it. If your organization restricts `allowRead` to managed settings, ask your
+  administrator.
+  [sandbox-troubleshooting › A command says you aren't logged in](https://code.claude.com/docs/en/sandbox-troubleshooting#a-command-says-you-arent-logged-in)
+  - `gcloud` and `az`: add the commands you need, such as `az account show`, to `excludedCommands`, which runs them
+    with your full access. Don't allow writes to `~/.config/gcloud` or `~/.azure`, because a sandboxed command could
+    leave code there that the tool later runs outside the sandbox.
+  - AWS profiles that assume a role or use SSO: also create `~/.aws/cli/cache` and add it to `filesystem.allowWrite`,
+    and for SSO `~/.aws/sso/cache` too. Any sandboxed command can then replace the cached credentials, or leave a
+    symlink there that later makes `aws` write a file outside the sandbox.
+  - Commits signed with an SSH key file fail with `No private key found`: add the private key file to
+    `filesystem.allowRead`.
+  - An `aws` command with `--profile` or an `AWS_PROFILE=` prefix stays sandboxed under an `aws *` pattern, so use
+    `allowRead` and `allowWrite` for it.
+  - On Linux and WSL2, a file that a sandboxed command writes into a hidden folder can be discarded without an error,
+    so run login commands outside the sandbox. If a Git repository tracks files in that folder, sandboxed `git` shows
+    them as deleted, and `git commit -a` commits the deletion.
+- When this credential failure happens in a `claude -p` run, a retry outside the sandbox that needs approval is denied
+  if nobody is there to give it. Apply the credential fix on the machine that runs the script.
+  [headless › If a sandboxed command can't find your credentials](https://code.claude.com/docs/en/headless#if-a-sandboxed-command-can’t-find-your-credentials)
+- **`gpg: signing failed: No secret key`**: `~/.gnupg` is hidden by default. Run `git commit` in your own terminal, or
+  approve an unsandboxed retry if Claude offers one.
+  [sandbox-troubleshooting › A GPG-signed commit fails with `No secret key`](https://code.claude.com/docs/en/sandbox-troubleshooting#gpg-no-secret-key)
+- **`docker` commands fail**: add a pattern that matches only the `docker` commands you need, such as
+  `docker compose *`, to `sandbox.excludedCommands`. `cd` can keep the command sandboxed.
+  [sandbox-troubleshooting › `docker` commands fail](https://code.claude.com/docs/en/sandbox-troubleshooting#docker-commands-fail)
+- **Chromium or rootless Podman fails on Linux or WSL2**, because programs that create user namespaces can fail in the
+  sandbox:
+  [sandbox-troubleshooting › Chromium or rootless Podman fails on Linux](https://code.claude.com/docs/en/sandbox-troubleshooting#chromium-or-rootless-podman-fails-inside-the-sandbox-on-linux)
 
-    ```bash
-    git remote set-url origin https://git.example.com/example-org/example-repo.git
-    ```
+  | Error | Fix |
+  | :- | :- |
+  | Chromium: `No usable sandbox!` | Pass the `--no-sandbox` flag, which turns off Chromium's sandbox for web content |
+  | Podman: `cannot clone: Operation not permitted` | Add a pattern that matches only the Podman commands you need, such as `podman build *`, to the [`sandbox.excludedCommands` list](https://code.claude.com/docs/en/sandbox-setup#run-commands-outside-the-sandbox-with-excludedcommands) |
+  | `unshare: unshare failed: Operation not permitted` | See the [`sandbox.allowNestedUserNamespaces` setting](https://code.claude.com/docs/en/settings-reference#sandbox-allownestedusernamespaces). That setting can let code escape the sandbox |
 
-  - If you have to keep the SSH remote, take git's network commands out of the sandbox with `excludedCommands`:
-
-    ```json
-    {
-      "sandbox": {
-        "excludedCommands": ["git fetch *", "git pull *", "git push *"]
-      }
-    }
-    ```
-
-    These entries match `git push origin main`. A call that adds a `cd`, uses `git -C`, or contains a command
-    substitution stays sandboxed. The excluded git commands can reach any host, not only the ones in
-    `allowedDomains`.
-  - Plain `ssh`, `scp`, and `rsync` over SSH fail for the reason the next bullet gives.
-- **A database client or other non-HTTP tool fails to reach an allowed host**: a tool that ignores the proxy
-  environment variables can't connect from inside the sandbox, even to a host in `allowedDomains`. A sandboxed command
-  has no direct route to the network, so a tool that opens its own connection fails. Most database drivers, plain
-  `ssh`, and tools that use UDP behave this way.
-  [sandboxing › A database client or other non-HTTP tool fails to reach an allowed host](https://code.claude.com/docs/en/sandboxing#a-database-client-or-other-non-http-tool-fails-to-reach-an-allowed-host)
-  - The failure looks like a network or name resolution error. On macOS: `Operation not permitted`, or a name
-    resolution error such as `Could not resolve host`. On Linux and WSL2: `Network is unreachable`, or a name
-    resolution error such as `Temporary failure in name resolution`.
-  - A tool that uses the proxy fails differently when its host isn't allowed: you get a network prompt, or the tool
-    receives a `403` response from the proxy.
-  - To let the tool connect, run the command that needs it outside the sandbox with `excludedCommands`. This example
-    excludes one script and adds an ask rule so that you approve each run:
-
-    ```json
-    {
-      "sandbox": {
-        "excludedCommands": ["python scripts/load_orders.py *"]
-      },
-      "permissions": {
-        "ask": ["Bash(python scripts/load_orders.py *)"]
-      }
-    }
-    ```
-
-    The script runs with your full access, and Claude can edit a script that's inside your working directory, so
-    review it when the prompt appears.
-- **A command fails to reach a server on localhost**: by default, a sandboxed command can't connect directly to a
-  server that's running on your machine outside the sandbox, such as a dev server or a database in a container.
-  [sandboxing › A command fails to reach a server on localhost](https://code.claude.com/docs/en/sandboxing#a-command-fails-to-reach-a-server-on-localhost)
-  - **macOS**: set `network.allowLocalBinding` to `true`.
-  - **Linux and WSL2**: a sandboxed command's `localhost` is private to that command. The command can listen on a port
-    and reach servers it started itself. A direct connection to `localhost` or `127.0.0.1` doesn't reach servers on
-    the host, and `allowLocalBinding` has no effect. Run the command that needs the host's server outside the sandbox
-    with `excludedCommands`, where it has no filesystem or network limits.
-  - An `allowedDomains` entry for `localhost` applies to connections that go through the proxy, so it doesn't change a
-    direct connection. Claude Code sets `NO_PROXY` for sandboxed commands so that they connect to `localhost` directly
-    instead of through the proxy. The entry also exposes every port on your machine's localhost to a command that does
-    use the proxy.
-- **An allowed hostname is refused with `resolved to a loopback address`**: the sandbox proxy refuses an allowed
-  hostname that resolves to a local address, which affects development names such as `myapp.test` that point at
-  `127.0.0.1`. The command sees a `403` response whose body names the kind of address, such as
-  `Connection to myapp.test blocked: resolved to a loopback address`. Add the IP address the name resolves to beside
-  the hostname in `allowedDomains`, each with the port your server listens on, such as `myapp.test:3000` and
-  `127.0.0.1:3000`. An IP address entry with no port lets sandboxed commands reach every service listening on that
-  address.
-  [sandboxing › An allowed hostname is refused with `resolved to a loopback address`](https://code.claude.com/docs/en/sandboxing#an-allowed-hostname-is-refused-with-resolved-to-a-loopback-address)
+- **`pbcopy`, `xclip`, or `wl-copy` leaves your clipboard unchanged**: these utilities can fail to reach the system
+  clipboard from inside a sandboxed command. Ask Claude to print the content in its response, then run `/copy`. Adding
+  `pbcopy *`, `wl-copy *`, or `xclip *` to `excludedCommands` doesn't take that piped call out of the sandbox on its
+  own.
+  [troubleshooting › Clipboard commands such as `pbcopy` fail inside the sandbox](https://code.claude.com/docs/en/troubleshooting#clipboard-commands-such-as-pbcopy-fail-inside-the-sandbox)
+- **`Read-only file system`, `Device or resource busy`, or `Operation not permitted` when writing a file**: find the
+  path the command tried to write. For a hidden credential folder such as `~/.aws`, run the command outside Claude
+  Code. For another folder outside the writable folders, add it to `sandbox.filesystem.allowWrite` (on Linux and WSL2
+  the folder must exist). Edit a protected path outside Claude Code.
+  [sandbox-troubleshooting › `Read-only file system`, `Device or resource busy`, or `Operation not permitted` when writing a file](https://code.claude.com/docs/en/sandbox-troubleshooting#read-only-file-system)
+- **Writes to allowed `~/` paths fail when your home directory is behind a symlink**: the CLI warns
+  `Sandboxed commands can't write through your symlinked home folder`, and `/status` lists the affected paths. Keep
+  your `~/` entries and add their real paths, deny entries first. If an administrator manages your sandbox settings,
+  ask them to do this.
+  [sandbox-troubleshooting › Writes to an allowed path fail when your home directory is behind a symlink](https://code.claude.com/docs/en/sandbox-troubleshooting#symlinked-home-directory)
+  1. Run `cd ~ && /bin/pwd -P` to find your home directory's real path, such as `/data/you`.
+  2. For each deny entry that matches, contains, or is inside an allowed path, add its real path beside it, or the
+     sandbox may not enforce it. Check `denyRead`, `denyWrite`, `credentials.files`, and `Read` and `Edit` deny rules
+     in each settings file. In a permission rule, start the real path with `//`, as in
+     `Read(//data/you/work/secrets/**)`.
+  3. Add the real path of each allowed `~/` path, such as `/data/you/work` beside `~/work` in `allowWrite`, or
+     `Edit(//data/you/work/**)` beside `Edit(~/work/**)`. Do the same for `allowRead` entries inside those paths.
+- **`unable to unlink old`**: the sandbox blocked Git from replacing a file during a merge or checkout, and Git can
+  switch branches and leave that file unchanged. In a terminal outside Claude Code, check `git status` for partially
+  updated files and `git stash list` for stashed changes, then finish the merge or checkout there.
+  [sandbox-troubleshooting › `unable to unlink old`](https://code.claude.com/docs/en/sandbox-troubleshooting#a-git-command-fails-with-unable-to-unlink-old)
+- **`could not lock config file .git/config`**: `.git/config` is a protected path. Run `git config`,
+  `git remote add`, and similar commands in a terminal outside Claude Code.
+  [sandbox-troubleshooting › `could not lock config file .git/config`](https://code.claude.com/docs/en/sandbox-troubleshooting#could-not-lock-config-file)
+- **`Unable to create '…/index.lock'`**: if you started Claude Code in a subfolder of a Git repository, `.git` can be
+  outside the writable folders. Restart Claude Code at the root of the repository or worktree.
+  [sandbox-troubleshooting › `Unable to create '…/index.lock'`](https://code.claude.com/docs/en/sandbox-troubleshooting#git-index-lock)
+- **`HEAD`, `objects`, or `refs` renamed or deleted after a sandboxed command ends**: Claude Code can rename or delete
+  a new entry of these names, including one you created, because they can make a folder look like a bare git
+  repository.
+  [sandbox-troubleshooting › `HEAD`, `objects`, or `refs` renamed or deleted after a sandboxed command ends](https://code.claude.com/docs/en/sandbox-troubleshooting#a-folder-named-objects-or-refs-disappears-after-a-command)
+  - A file, link, or empty folder, or a new `.git` file or empty `.git` folder: close Claude Code sessions in the
+    folder that held the entry, then recreate it.
+  - An `objects` or `refs` folder with contents can be renamed to `<name>.claude-sandbox-quarantine-<hex>`. Close
+    sessions in the parent folder, move the `HEAD` file or symlink out of it, and rename the folder back to `<name>`.
+  - To keep a new `objects` or `refs` folder, start sessions with no `HEAD` file or symlink beside it, and leave
+    something in the folder.
 
 ## Sandbox refusals, locks and leftover files
 
-- If you require the sandbox with `sandbox.failIfUnavailable` and it fails in one of these ways after Claude Code
-  starts, each sandboxed command Claude runs is refused with the message shown. The session keeps running, and the
-  refused command doesn't run unsandboxed:
-  [sandboxing › Commands are refused with `Sandbox is required`](https://code.claude.com/docs/en/sandboxing#commands-refused-with-sandbox-is-required)
-  - **`Sandbox is required but failed to initialize: <reason>`**: Claude Code started, but the sandbox then failed to
-    initialize. Take the step the message gives: `Restart to retry.` or `Fix the sandbox settings to retry`.
-  - **`Sandbox is required (sandbox.failIfUnavailable) and stopped being available in this session: <reason>`**: on
-    Linux or WSL2, the sandbox started and Claude Code then found a dependency missing. Fix what the reason names,
-    such as installing a missing dependency, then restart Claude Code.
-  - Excluded commands and commands you type yourself keep running, and Claude can't retry a refused command
-    unsandboxed. Commands that match an `excludedCommands` entry keep running outside the sandbox. When one writes to a
-    `filesystem.allowWrite` path outside your working directory, that write goes through the regular permission flow.
-    Under an admin-required sandbox, Claude Code ignores entries from the repository's settings.
-  - Commands you type at the `!` shell-mode prompt keep running outside the sandbox. In a background session, they're
-    refused too.
-  - Claude Code ignores the `dangerouslyDisableSandbox` parameter of an unsandboxed retry.
-  - In a Linux session with `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` set, every command runs sandboxed, so excluded commands
-    and commands you type are refused too.
-- `/sandbox` prints `Error: Sandbox settings are overridden by a higher-priority configuration and cannot be changed
-  locally.` instead of opening its panel when a higher settings level sets `sandbox.enabled`,
-  `sandbox.autoAllowBashIfSandboxed`, or `sandbox.allowUnsandboxedCommands`. The panel saves your choices to
-  `.claude/settings.local.json`, and a value saved there can't override those levels. Managed settings and `--settings`
-  rank above local settings. To see which of them this session loaded, run `/status` and read the `Setting sources`
-  line:
-  [sandboxing › `/sandbox` fails with `Sandbox settings are overridden by a higher-priority configuration`](https://code.claude.com/docs/en/sandboxing#/sandbox-fails-with-sandbox-settings-are-overridden-by-a-higher-priority-configuration)
-  - **`Command line arguments`**: if you started Claude Code with `--settings`, check whether the file or JSON you
-    passed sets one of those keys. If it does, change the value there, or start Claude Code again without those keys.
-  - **`Enterprise managed settings`**: your organization's managed settings are loaded. If they set one of those keys,
-    you can't change that key from `/sandbox` or from any settings file you control, so ask your administrator.
-- `/sandbox` prints `Sandbox settings not changed` when it couldn't save the choice you made in its panel to your
-  project's `.claude/settings.local.json`:
-  [sandboxing › `/sandbox` prints `Sandbox settings not changed`](https://code.claude.com/docs/en/sandboxing#/sandbox-prints-sandbox-settings-not-changed)
+- `/sandbox` shows only the **Dependencies** tab, or `/status` lists `Sandbox not running`: Bash sandboxing failed to
+  start, and Claude's shell commands can run unsandboxed. Fix the reason `/sandbox` or `/status` shows, then restart
+  Claude Code. On Linux and WSL2, install the `bubblewrap` and `socat` packages first.
+  [sandbox-troubleshooting › Commands run unsandboxed with Bash sandboxing on](https://code.claude.com/docs/en/sandbox-troubleshooting#commands-run-unsandboxed)
+- **`Ubuntu's AppArmor restriction on user namespaces stops bubblewrap here`**, `setting up uid map: Permission
+  denied`, or `loopback: Failed RTM_NEWADDR: Operation not permitted`: the restriction is on if
+  `sysctl kernel.apparmor_restrict_unprivileged_userns` returns `1`. While it stops bubblewrap, commands run
+  unsandboxed unless `sandbox.failIfUnavailable` is on.
+  [sandbox-troubleshooting › `Ubuntu's AppArmor restriction on user namespaces stops bubblewrap here`](https://code.claude.com/docs/en/sandbox-troubleshooting#apparmor-restriction-stops-bubblewrap)
+  - Add an AppArmor profile for bubblewrap, then run `sudo systemctl reload apparmor` and restart Claude Code. Skip this
+    if managed settings set `sandbox.bwrapPath` to a path other than `/usr/bin/bwrap`.
+    [sandbox-troubleshooting › Add an AppArmor profile for bubblewrap](https://code.claude.com/docs/en/sandbox-troubleshooting#add-an-apparmor-profile-for-bubblewrap)
 
-  ```text
-  ✗ Sandbox settings not changed: /home/you/project/.claude/settings.local.json couldn't be updated (EACCES). Start Claude Code in a project folder you can write to.
-  ```
+    ```bash
+    sudo tee /etc/apparmor.d/bwrap > /dev/null <<'EOF'
+    abi <abi/4.0>,
+    include <tunables/global>
 
-  - If the reason in parentheses is `EACCES`, `EPERM`, or `EROFS`, start Claude Code in a project folder you can write
-    to, then run `/sandbox` again in that session. If the reason begins with `Invalid JSON syntax in settings file`,
-    correct the JSON in your project's `.claude/settings.local.json`, then run `/sandbox` again.
-  - If no writable project folder is available to you, turn the sandbox on from your user settings instead. Add this to
-    `~/.claude/settings.json`:
-
-    ```json
-    {
-      "sandbox": {
-        "enabled": true
-      }
+    profile bwrap /usr/bin/bwrap flags=(unconfined) {
+      userns,
+      include if exists <local/bwrap>
     }
+    EOF
     ```
 
-    This turns on auto-allow mode. For regular permissions mode, also set `sandbox.autoAllowBashIfSandboxed` to
-    `false`. The change takes effect in your running session at the next shell command Claude runs, and the **Mode**
-    tab of `/sandbox` then marks the mode in effect.
+  - If the restriction still stops bubblewrap, run `sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0`,
+    which disables it for every program until you restart your computer, and restart Claude Code.
+- **`Can't mount proc on /newroot/proc`** in an unprivileged container: see `sandbox.enableWeakerNestedSandbox`, which
+  exposes process information that the sandbox would otherwise hide.
+  [sandbox-troubleshooting › `Can't mount proc on /newroot/proc`](https://code.claude.com/docs/en/sandbox-troubleshooting#bubblewrap-fails-to-start-inside-a-container)
+- **`Sandboxing needs WSL2`** or `Sandboxing requires WSL2`: move your Linux distribution from WSL1 to WSL2. In
+  PowerShell, run `wsl -l -v` to find your distribution's name, then run `wsl --set-version <distribution> 2`.
+  [sandbox-troubleshooting › `Sandboxing needs WSL2`](https://code.claude.com/docs/en/sandbox-troubleshooting#sandboxing-needs-wsl2),
+  [sandbox-troubleshooting › Find your error](https://code.claude.com/docs/en/sandbox-troubleshooting#find-your-error)
+- **`sandbox required but unavailable`**: Claude Code exits at startup because Bash sandboxing is unavailable and
+  `sandbox.failIfUnavailable` is on. Fix the reason the message gives, such as a missing `bubblewrap` or `socat`
+  package. On native Windows or WSL1, run Claude Code in WSL2.
+  [sandbox-troubleshooting › `sandbox required but unavailable`](https://code.claude.com/docs/en/sandbox-troubleshooting#sandbox-required-but-unavailable)
+- **Commands refused with `Sandbox is required`**: Bash sandboxing failed in a session that requires it, such as with
+  `sandbox.failIfUnavailable` on. Fix the reason that follows `but failed to initialize:` or
+  `stopped being available in this session:` in the message, then restart Claude Code.
+  [sandbox-troubleshooting › Commands refused with `Sandbox is required`](https://code.claude.com/docs/en/sandbox-troubleshooting#commands-refused-with-sandbox-is-required)
+- **`Sandboxing is disabled for the rest of this session`**: Bash sandboxing failed to initialize, so Claude Code
+  refused the command and turned sandboxing off, and later commands in the session run unsandboxed. Restart to retry.
+  To have Claude Code refuse sandboxed commands the next time, turn on `sandbox.failIfUnavailable`.
+  [sandbox-troubleshooting › `Sandboxing is disabled for the rest of this session`](https://code.claude.com/docs/en/sandbox-troubleshooting#sandbox-is-enabled-but-failed-to-initialize)
+- **`/sandbox` stops with `Sandbox settings can't be changed here`** (or
+  `Sandbox settings are overridden by a higher-priority configuration`): `sandbox.enabled`,
+  `sandbox.autoAllowBashIfSandboxed`, or `sandbox.allowUnsandboxedCommands` is set in managed settings or with
+  `--settings`. Run `/status` and read the `Setting sources` line.
+  [sandbox-troubleshooting › `Sandbox settings can't be changed here`](https://code.claude.com/docs/en/sandbox-troubleshooting#sandbox-settings-overridden),
+  [sandbox-troubleshooting › Find your error](https://code.claude.com/docs/en/sandbox-troubleshooting#find-your-error)
+  - `Command line arguments`: remove those keys from the `--settings` flag, then restart Claude Code.
+  - `Enterprise managed settings`: an admin needs to change those keys.
+- **`Sandbox settings not changed`**: `/sandbox` couldn't save your change to `.claude/settings.local.json`.
+  [sandbox-troubleshooting › `Sandbox settings not changed`](https://code.claude.com/docs/en/sandbox-troubleshooting#sandbox-settings-not-changed)
+  - A reason starting `Invalid JSON syntax in settings file`: fix the JSON in that file.
+  - Another reason: restart Claude Code in a folder you can write to, or set the `sandbox` keys in
+    `~/.claude/settings.json`.
 - The sandbox mask files warning in `claude doctor` and `/status` lists mask files: 0-byte read-only placeholder files
   at paths the sandbox denies writes to. It appears on Linux and WSL2 when sandboxing is enabled with filesystem
-  isolation on. Delete them from your shell once no Claude Code session is open in the project that holds them. The
-  sandbox creates a placeholder while a sandboxed command runs and removes it when the command ends; one stays behind
-  when the session is killed before the command ends (for example by SIGKILL), or when you quit the session while a
-  sandboxed command is still running, such as one in the background.
+  isolation on.
   [errors › Sandbox mask files left behind at write-deny paths](https://code.claude.com/docs/en/errors#stale-sandbox-mask-files-left-by-a-killed-session)
   - In `claude doctor`, the warning reads: `- Sandbox mask files left behind at write-deny paths:
     /home/you/project/.claude/settings.local.json`, with a `Fix:` line saying a 0-byte read-only file where a settings
     file belongs makes "Yes, and don't ask again" fail to save, and the sandbox binds it read-only again on every
     start.
-  - Quit every Claude Code session open in the project that holds the listed files, including any session where
-    `/status` showed the warning, then work from your shell. A placeholder that another session's sandbox is still
-    using is a live part of that session's write protection.
+  - Quit every Claude Code session that can write where the listed files are. Check sessions in the project that holds
+    them, in a worktree of that project, or with that project added as a working directory, including background
+    sessions and any session where `/status` showed the warning.
+  - Wait for any command they left running to finish. A placeholder that a sandbox is still using is a live part of
+    its write protection.
   - In your shell, delete each listed file with `rm`, and confirm if `rm` asks about a write-protected file. The warning
-    names up to three files and counts the rest, so run `claude doctor` again after deleting until the warning no
-    longer appears.
-  - If a permission choice you saved with "Yes, and don't ask again" didn't stick, save it again after deleting the
-    placeholder.
+    names up to three files and counts the rest, so after deleting, run `claude doctor` again in the folder where you
+    saw the warning to list the next ones.
+- A placeholder can stay behind, such as when you move the session to the background while a sandboxed background
+  command is still running. Until you delete it, creating a file or folder with the same name can fail, even in a later
+  session. Run `claude doctor` in the folder where the session started.
+  [sandbox-troubleshooting › Empty read-only files appear in your project](https://code.claude.com/docs/en/sandbox-troubleshooting#empty-read-only-files)

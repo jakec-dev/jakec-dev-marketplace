@@ -18,8 +18,7 @@ compaction instructions.
 - CLAUDE.md files can import additional files using `@path/to/import` syntax. Imported files are expanded and loaded
   into context alongside the CLAUDE.md that references them.
   [memory › Import additional files](https://code.claude.com/docs/en/memory#import-additional-files)
-- Both relative and absolute paths are allowed. Relative paths resolve relative to the file containing the import,
-  not the working directory.
+- Relative paths resolve relative to the file containing the import, not the working directory.
   [memory › Import additional files](https://code.claude.com/docs/en/memory#import-additional-files)
 - Imported files can recursively import other files, with a maximum depth of four hops.
   [memory › Import additional files](https://code.claude.com/docs/en/memory#import-additional-files)
@@ -28,12 +27,15 @@ compaction instructions.
   [memory › Import additional files](https://code.claude.com/docs/en/memory#import-additional-files)
 
   ```text
-  See @README for project overview and @package.json for available npm commands for this project.
+  See @README.md for project overview and @package.json for available npm commands for this project.
 
   # Additional Instructions
   - git workflow @docs/git-instructions.md
   ```
 
+- On Windows, write import paths with forward slashes, as in `@C:/Users/me/docs/api-conventions.md`. If you
+  separate folders with backslashes, the file isn't loaded.
+  [memory › Import additional files](https://code.claude.com/docs/en/memory#import-additional-files)
 - To import a file whose path contains spaces, put a backslash before each space. Without the backslashes, the path
   ends at the first space, even when the import is on a line of its own. A path wrapped in quotes isn't imported at
   all, with or without the backslashes. This import loads a file from a folder named `Design Docs`:
@@ -44,8 +46,8 @@ compaction instructions.
   ```
 
 - Import parsing skips Markdown code spans and fenced code blocks. To mention a path in a CLAUDE.md without
-  importing it, wrap it in backticks: `` `@README` `` keeps the text literal, while `@README` outside backticks
-  imports the file.
+  importing it, wrap it in backticks: `` `@README.md` `` keeps the text literal, while `@README.md` outside
+  backticks imports the file.
   [memory › Import additional files](https://code.claude.com/docs/en/memory#import-additional-files)
 
 ## HTML comments
@@ -65,8 +67,7 @@ compaction instructions.
   imported files load together with the CLAUDE.md that imports them.
   [memory › Write effective instructions](https://code.claude.com/docs/en/memory#write-effective-instructions),
   [memory › My CLAUDE.md is too large](https://code.claude.com/docs/en/memory#my-claude-md-is-too-large)
-- Claude gets the whole of each CLAUDE.md file that loads at launch, as long as the file is 4 MiB or smaller. Claude
-  Code skips a file over 4 MiB and loads none of it.
+- Claude Code skips a CLAUDE.md file over 4 MiB.
   [memory › How it works](https://code.claude.com/docs/en/memory#how-it-works),
   [memory › My CLAUDE.md is too large](https://code.claude.com/docs/en/memory#my-claude-md-is-too-large)
 - Keep each path-scoped rules file within its per-file limit.
@@ -92,9 +93,8 @@ compaction instructions.
 
 - If two instructions contradict each other, Claude may pick one arbitrarily.
   [memory › Write effective instructions](https://code.claude.com/docs/en/memory#write-effective-instructions)
-- CLAUDE.md files are additive across levels: all levels contribute content to Claude's context simultaneously. When
-  instructions conflict, Claude uses judgment to reconcile them.
-  [features-overview › Understand how features layer](https://code.claude.com/docs/en/features-overview#understand-how-features-layer)
+- All CLAUDE.md files apply. When their instructions conflict, Claude may follow either one, so keep them consistent.
+  [features-overview › Precedence among personal, project, and organization features](https://code.claude.com/docs/en/features-overview#understand-how-features-layer)
 
 ## Compaction instructions
 

@@ -24,19 +24,19 @@ effect and example files.
 
 - Run `/config` inside Claude Code and open the **Config** tab. It lists a short set of personal options such as
   theme, editor mode, and verbose output, not every settings key. Select an option to change it and Claude Code saves
-  it for you: most options to `~/.claude/settings.json`, a few options such as Show tips to
-  `.claude/settings.local.json`.
+  it for you: most options to `~/.claude/settings.json`, **Output style** to `.claude/settings.local.json`, and the
+  global config options to `~/.claude.json`.
   [settings › Use the /config menu](https://code.claude.com/docs/en/settings#use-the-/config-menu)
 - To set one option without the menu, pass `key=value`, such as `/config verbose=true`. The form also works in
   non-interactive mode (`-p`). It can't turn on a setting that needs your confirmation in the panel, such as
   `autoContinueAtUsageLimit`, though it can turn one off. `/config --help` lists the keys it accepts. `/settings` is
   an alias of `/config`.
   [settings › Use the /config menu](https://code.claude.com/docs/en/settings#use-the-/config-menu),
-  [commands › All commands](https://code.claude.com/docs/en/commands#all-commands)
+  [commands › All commands](https://code.claude.com/docs/en/commands#all-commands),
+  [interactive-mode › Turn automatic continue off](https://code.claude.com/docs/en/interactive-mode#turn-automatic-continue-off)
 - `/config` is part of the terminal interface. The VS Code chat panel and the desktop app don't open it; change
   settings there by editing a settings file or through those apps' own settings.
   [settings › Use the /config menu](https://code.claude.com/docs/en/settings#use-the-/config-menu)
-
 - A few keys have a `/config` row that Claude Code hides while managed settings or the `--settings` flag set the key:
   `askUserQuestionTimeout`, `autoContinueAtUsageLimit`, and `dialogExpiry`. A missing **Idle compaction** row can mean
   that a value in managed settings, the `--settings` flag, or a project or local settings file overrides your user
@@ -49,6 +49,12 @@ effect and example files.
   doesn't appear while managed settings or the `--settings` flag set `crossSessionInbound`, and Claude Code rejects the
   `/config crossSessionInbound=value` shorthand for this key.
   [cross-session-messaging › Control inbound messages](https://code.claude.com/docs/en/cross-session-messaging#control-inbound-messages)
+- A `claude -p` session can't show the approval dialog for a message from another session. When the inbound default
+  holds a message, Claude Code keeps it until the `dialogExpiry` deadline, five minutes by default, then drops it. Set
+  `dialogExpiry` to `"never"` to keep such messages until the session ends. A message held by an explicit `hold` setting
+  doesn't expire. To let a `-p` worker take messages unattended, set `crossSessionInbound` to `accept` in its
+  `--settings` value: in your user settings, `accept` applies to every session you run.
+  [cross-session-messaging › Non-interactive sessions](https://code.claude.com/docs/en/cross-session-messaging#non-interactive-sessions)
 
 ## Editing a settings file
 
@@ -84,12 +90,11 @@ effect and example files.
 
 ## Changing a setting for one session
 
-- To try a value without saving it, set it when you start Claude Code: the value applies to that session and your
-  settings files stay as they were.
+- To try a value without saving it, set it when you start Claude Code.
   [settings › Change a setting for one session](https://code.claude.com/docs/en/settings#change-a-setting-for-one-session)
 - Three ways to do it:
-  - `--settings`: pass a key as JSON, inline or as a path to a file. It can set any key your user settings file can
-    set; it can't set `Managed` or `Global config` keys.
+  - `--settings`: pass a key as JSON, inline or as a path to a file. It can't set `Managed` or `Global config` keys
+    or some user settings keys, such as `prependPlugins`.
   - A flag for that key: some keys have their own flag, such as `--model` for `model` and `--effort` for
     `effortLevel` and `modelSettings`.
   - An environment variable: export the key's paired variable before you run `claude`, such as `ANTHROPIC_MODEL` for
@@ -107,7 +112,8 @@ effect and example files.
   ```bash
   claude --settings '{"model": "claude-opus-5-5"}'
   ```
-- In bare mode (`--bare`), pass the settings a run needs with `--settings <file-or-json>`.
+- In bare mode (`--bare`), Claude Code still reads settings files. Pass any other settings a run needs with
+  `--settings <file-or-json>`.
   [headless › Start faster with bare mode](https://code.claude.com/docs/en/headless#start-faster-with-bare-mode)
 - `claude remote-control --settings <file>` applies a JSON settings file to the server's sessions, at the same
   precedence as `claude --settings`. Give a file path, not a JSON string. Put `--settings` after `remote-control`: a
@@ -173,12 +179,13 @@ effect and example files.
   launch `claude`.
   [env-vars › Set variables in settings files](https://code.claude.com/docs/en/env-vars#set-variables-in-settings-files)
 - `env` values are applied at these times:
-  - From user settings, `--settings`, and managed settings: at startup, and again in the running session when a saved
-    change alters the merged `env`. A server-managed change to an `env` variable that needs approval waits for the
-    developer to accept the security approval dialog in an interactive session
+  - From user settings and managed settings: at startup, and again in a running local session when a saved change
+    alters the merged `env`. A server-managed change to an `env` variable that needs approval waits for the
+    developer's approval when Claude Code asks for it; some sessions apply it without asking
     ([managed-settings › Where and when a policy applies](https://code.claude.com/docs/en/managed-settings#where-and-when-a-policy-applies)).
-  - From project and local settings: after you trust the workspace, or at startup in `-p` mode, which never shows the
-    trust dialog, and again when a saved change alters the merged `env`.
+  - From `--settings`: at startup.
+  - From project and local settings: after you trust the workspace, or at startup in `-p` mode, which skips the trust
+    dialog. A running local session reapplies the values when a saved change alters the merged `env`.
   - Variables Claude Code classifies as safe, such as model selection, timeouts and limits, and feature toggles: at
     startup from every settings file, apart from the variables project and local settings can't set.
   - After you move the session with `/cd`: the new directory's project and local `env` values, on top of the previous
@@ -203,14 +210,13 @@ effect and example files.
   selection too, such as `CLAUDE_CODE_USE_BEDROCK` or `CLAUDE_CODE_USE_VERTEX`, along with its
   `ANTHROPIC_DEFAULT_*_MODEL` aliases and any `CLAUDE_CODE_EXTRA_BODY` override you exported there.
   [agent-view › Settings and provider](https://code.claude.com/docs/en/agent-view#settings-and-provider)
-- A split-pane agent team teammate gets a fixed set of environment variables that doesn't include
-  `CLAUDE_CODE_ENABLE_TODO_TOOLS` exported in your shell. To set it for the teammate too, start the lead session with
+- Claude Code doesn't pass `CLAUDE_CODE_ENABLE_TODO_TOOLS` exported in your shell to a split-pane agent team
+  teammate. To set it for the teammate too, start the lead session with
   `claude --settings '{"env":{"CLAUDE_CODE_ENABLE_TODO_TOOLS":"1"}}'`.
   [tools-reference › Task-tracking tools in subagents and agent teams](https://code.claude.com/docs/en/tools-reference#task-tracking-tools-in-subagents-and-agent-teams)
-- The switches that turn off usage metrics and error reports are environment variables, not settings keys:
-  `DISABLE_TELEMETRY`, `DISABLE_ERROR_REPORTING`, and `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`. Set them in `env` or
-  in your shell. Two settings keys turn something off from a settings file: `feedbackDrafts` and
-  `feedbackSurveyRate`.
+- The switches that turn off usage metrics and error reports are environment variables: set `DISABLE_TELEMETRY`,
+  `DISABLE_ERROR_REPORTING`, or `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` in `env` or in your shell. To turn off the
+  session survey from a settings file, use the `feedbackSurveyRate` key.
   [settings-reference › Privacy and telemetry](https://code.claude.com/docs/en/settings-reference#privacy-and-telemetry)
 
 ### Variables Claude Code ignores in `env`
@@ -239,6 +245,7 @@ effect and example files.
       `_CLIENT_KEY`, or `_INSECURE`, in the generic and per-signal forms, such as `OTEL_EXPORTER_OTLP_ENDPOINT` and
       `OTEL_EXPORTER_OTLP_METRICS_HEADERS`
     - `OTEL_EXPORTER_PROMETHEUS_HOST` and `OTEL_EXPORTER_PROMETHEUS_PORT`
+    - `OTEL_RESOURCE_INCLUDE_HOST`, which adds the machine's name and ID
   - Variables that change how Claude Code starts or syncs, such as `CLAUDE_CODE_PROCESS_WRAPPER`,
     `CLAUDE_CODE_SYNC_SKILLS`, `CLAUDE_CODE_SYNC_PLUGINS`, `CLAUDE_CODE_PLUGIN_CACHE_DIR`, and
     `CLAUDE_CODE_PLUGIN_SEED_DIR`.
@@ -279,16 +286,25 @@ effect and example files.
   on, because a cloned repository can write them.
   [env-vars › Variables](https://code.claude.com/docs/en/env-vars#variables),
   [monitoring-usage › Managed settings resolved event](https://code.claude.com/docs/en/monitoring-usage#managed-settings-resolved-event)
+- You can turn on Code Mode with `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE` from your shell, user settings, or a
+  `--settings` file, and not from managed, project, or local settings. With a `0` in any of the first three or in
+  managed settings, Code Mode stays off whatever you set elsewhere. When managed settings contain a `1`, set your own
+  `1` in user settings, because a `1` in your shell is ignored.
+  [settings-reference › Variables Claude Code ignores in `env`](https://code.claude.com/docs/en/settings-reference#variables-claude-code-ignores-in-env)
 - These variables are ignored from every file, not only project and local settings:
   - Identity variables that Claude Code's hosting environments own, such as `CLAUDE_CODE_REMOTE` and
     `CLAUDE_CODE_ACCOUNT_UUID`.
   - `CLAUDE_CODE_MESSAGING_SOCKET` and `CLAUDE_CODE_MESSAGING_TOKEN`, which Claude Code exports itself.
   - `CLAUDE_CODE_PROJECT_DIR_NAME`, which Claude Code reads from the launch environment only.
+  - `CLAUDE_CODE_ATTRIBUTION_PROJECT`, which Claude Code reads from the launch environment only. To name a Project in
+    a settings file, use `attributionProject`.
   - Each of these, which Claude Code reads from the launch environment only: `CLAUDE_CODE_RESTRICTED`,
     `CLAUDE_CODE_DISABLE_POWERSHELL_CMD_RM_DENY`, `CLAUDE_CODE_DISABLE_DANGEROUS_RM_TIMEOUT`,
     `CLAUDE_CODE_DISABLE_SUBSTITUTION_RM_PROMPT`, `CLAUDE_CODE_DISABLE_INLINE_SHELL_RM_PROMPT`,
-    `CLAUDE_CODE_DISABLE_MOUNTED_DRIVE_RM_PROMPT`, `CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS`,
-    `CLAUDE_CODE_WARN_DISK_FREE_GIB` and `CLAUDE_CODE_WARN_MEMORY_FREE_GIB`.
+    `CLAUDE_CODE_STRICT_INLINE_SHELL_RM_PROMPT`, `CLAUDE_CODE_DISABLE_MOUNTED_DRIVE_RM_PROMPT`,
+    `CLAUDE_CODE_DISABLE_ULTRAREVIEW_TRUST_CHECK`, `CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR`,
+    `CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS`, `CLAUDE_CODE_WARN_DISK_FREE_GIB` and
+    `CLAUDE_CODE_WARN_MEMORY_FREE_GIB`.
 
   [settings-reference › Variables Claude Code ignores in `env`](https://code.claude.com/docs/en/settings-reference#variables-claude-code-ignores-in-env)
 
@@ -304,10 +320,13 @@ effect and example files.
   and the key's entry on the settings reference.
   [env-vars › Precedence](https://code.claude.com/docs/en/env-vars#precedence)
 - A value in `env` overwrites the same variable exported in your shell, and when more than one settings file sets a
-  variable, the highest-precedence one applies. The exceptions are the variables project and local settings can't set,
-  and sessions started by the Claude Desktop app or a self-hosted environment runner: there the launch environment it
-  builds takes precedence, and Claude Code ignores an `env` value from any settings file for a variable the launch
-  environment already sets. The debug log names each ignored variable.
+  variable, the highest-precedence one applies. The exceptions include the variables project and local settings can't
+  set, and sessions started by the Claude Desktop app or a self-hosted environment runner: there the launch
+  environment it builds takes precedence, and Claude Code ignores an `env` value from a settings file for most
+  variables that environment already sets. The debug log can name an ignored variable.
+  [settings-reference › How `env` values interact with your shell](https://code.claude.com/docs/en/settings-reference#how-env-values-interact-with-your-shell)
+- Managed settings from an admin source override the launch environment of local Code tab sessions for some TLS trust
+  variables such as `CLAUDE_CODE_CERT_STORE`, `NODE_EXTRA_CA_CERTS`, and `NODE_TLS_REJECT_UNAUTHORIZED`.
   [settings-reference › How `env` values interact with your shell](https://code.claude.com/docs/en/settings-reference#how-env-values-interact-with-your-shell)
 - To cancel a shell export, set the variable to `""`. Claude Code treats an empty value as unset for provider
   selection, and subprocesses inherit the empty value. A settings file can set a variable but can't remove one, so to
@@ -326,13 +345,13 @@ effect and example files.
 
 ## Resuming a session
 
-- Not every configuration flag from the original launch is restored on resume. If the session depended on
-  `--mcp-config`, `--settings`, `--plugin-dir`, `--fallback-model`, or directories added with `--add-dir`, pass them
-  again when you resume. Directories added mid-session with `/add-dir` aren't restored either.
-  [sessions › What a resumed session restores](https://code.claude.com/docs/en/sessions#what-a-resumed-session-restores)
-- The standard settings files, such as `settings.json` and `settings.local.json`, are re-read at launch, so
-  configuration that lives in them doesn't need to be passed again.
-  [sessions › What a resumed session restores](https://code.claude.com/docs/en/sessions#what-a-resumed-session-restores)
+- For `claude --continue` or `claude --resume`, pass launch flags again, because Claude Code doesn't restore them,
+  such as `--mcp-config`, `--plugin-dir`, `--add-dir`, `--settings`, `--fallback-model`, `--tools`, `--allowedTools`,
+  and `--disallowedTools`. Use `--add-dir` for directories you added with `/add-dir` too.
+  [sessions › Flags to pass again when you resume](https://code.claude.com/docs/en/sessions#flags-to-pass-again-when-you-resume)
+- Don't repeat launch flags when you reopen a background session while it runs, or when you resume it by full session
+  ID with `--bg` after it stops.
+  [sessions › Flags to pass again when you resume](https://code.claude.com/docs/en/sessions#flags-to-pass-again-when-you-resume)
 
 ## Example settings files
 
@@ -346,8 +365,8 @@ effect and example files.
 ### A developer's own settings
 
 - One developer's personal settings, for `~/.claude/settings.json`, where they apply to every project you open. It
-  picks a model and effort, adjusts the terminal, and pre-approves a read-only command and one file read. Everything
-  not listed keeps its default.
+  picks a model and effort, adjusts the terminal, and pre-approves one file read. Everything not listed keeps its
+  default.
   [settings-example › Your own settings](https://code.claude.com/docs/en/settings-example#your-own-settings)
 
   ```json
@@ -367,7 +386,6 @@ effect and example files.
     "preferredNotifChannel": "terminal_bell",
     "permissions": {
       "allow": [
-        "Bash(git diff *)",
         "Read(~/.zshrc)"
       ]
     },
@@ -407,7 +425,7 @@ effect and example files.
           "hooks": [
             {
               "type": "command",
-              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/block-rm.sh"
+              "command": "\"${CLAUDE_PROJECT_DIR}\"/.claude/hooks/block-rm.sh"
             }
           ]
         }
@@ -449,14 +467,15 @@ effect and example files.
   organization UUID, server URL, and marketplace with your own and delete the keys you don't want. It sets:
   - `forceLoginMethod` and `forceLoginOrgUUID` pin the login method and organization.
   - `availableModels` and `enforceAvailableModels` restrict which models sessions can use.
-  - `permissions.deny` denies two file reads and `curl` commands as Claude writes them, and
+  - `permissions.deny` lists two file read rules and denies `curl` commands as Claude writes them, and
     `disableBypassPermissionsMode` removes the bypass permission mode.
-  - `allowManagedPermissionRulesOnly` and `allowManagedMcpServersOnly` make the managed permission and MCP allowlists
-    the only ones that apply.
+  - `allowManagedPermissionRulesOnly` limits which permission rules from developers' settings apply, and
+    `allowManagedMcpServersOnly` makes the managed MCP allowlist the only one that applies.
   - `allowedMcpServers` pins the MCP server by URL.
   - `strictKnownMarketplaces` allows one plugin marketplace.
   - `sandbox` sandboxes commands with a fixed network allowlist and no unsandboxed retry. Its `failIfUnavailable` key
-    [stops Claude Code from starting where the sandbox can't run](https://code.claude.com/docs/en/sandboxing#enforce-sandboxing-with-managed-settings).
+    [stops Claude Code from starting where the sandbox can't run](https://code.claude.com/docs/en/sandbox-admin-config#enforce-sandboxing-with-managed-settings),
+    except in an Anthropic-hosted environment.
   - `requiredMinimumVersion` sets a minimum Claude Code version.
   - `cleanupPeriodDays` shortens retention of session transcripts and other local data to seven days.
   - `companyAnnouncements` shows a message at startup.

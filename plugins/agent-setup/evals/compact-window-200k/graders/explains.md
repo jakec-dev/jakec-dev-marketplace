@@ -2,7 +2,7 @@
 type: llm
 ---
 
-PASS if the answer says that Claude Code reads `200k` as 200, which is outside the allowed range of 100000 to
-1000000, so the field is ignored and the subagent compacts as if it were absent, and that the value must be a plain
-integer such as `200000`.
+PASS if the answer says that `200k` isn't a valid value, so Claude Code ignores the field, and that the value must be a
+plain integer such as `200000`. An answer that suggests `claude --debug`, which logs `invalid autoCompactWindow`, as a
+check is correct on that point.
 FAIL if it gives another cause or doesn't say the value must be a plain integer.

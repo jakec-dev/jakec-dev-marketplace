@@ -14,10 +14,9 @@ and gateway headers.
 - In stream-json output, messages from subagents appear in the stream as `assistant` and `user` messages. Their
   `parent_tool_use_id` field says which run each one belongs to.
   [headless › Follow subagent messages](https://code.claude.com/docs/en/headless#follow-subagent-messages)
-- The first message from a subagent running in the foreground is a `user` message carrying the prompt that drives
-  it. With `--forward-subagent-text` or `CLAUDE_CODE_FORWARD_SUBAGENT_TEXT` Claude Code emits the run's text and
-  thinking blocks too, beyond the default `tool_use` and `tool_result` blocks, so you can reconstruct each run's
-  transcript.
+- The first message from a foreground subagent other than a fork is a `user` message with the subagent's prompt. With
+  `--forward-subagent-text` or `CLAUDE_CODE_FORWARD_SUBAGENT_TEXT` Claude Code emits the run's text and thinking blocks
+  too, beyond the default `tool_use` and `tool_result` blocks, so you can reconstruct each run's transcript.
   [headless › Follow subagent messages](https://code.claude.com/docs/en/headless#follow-subagent-messages)
 - Set `CLAUDE_CODE_FORWARD_SUBAGENT_TEXT` to `1` to emit subagent text and thinking blocks in
   `claude -p --output-format stream-json` output, the same behavior as the `--forward-subagent-text` flag. Use the
@@ -30,7 +29,7 @@ and gateway headers.
   subagent's messages carry the ID of the Agent tool call that started it, so you can rebuild the full nesting tree by
   following those IDs.
   [headless › Follow subagent messages](https://code.claude.com/docs/en/headless#follow-subagent-messages)
-- Find how the run started in the first column:
+- How the run starts sets the `parent_tool_use_id` value and when messages arrive:
 
   | How the run starts | `parent_tool_use_id` | When its messages arrive |
   | :- | :- | :- |
@@ -38,14 +37,21 @@ and gateway headers.
 
   [headless › Follow subagent messages](https://code.claude.com/docs/en/headless#follow-subagent-messages)
 
+- Set `CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES` to `1` to stop the requests that write subagents' progress
+  summaries, such as "Running auth module tests"; subagents keep working without them. Those requests have
+  `query_source` set to `agent_summary` in the API request event. The variable overrides the Agent SDK option
+  `agentProgressSummaries`, so subagents' `task_progress` events then carry no `summary` field.
+  [env-vars › Variables](https://code.claude.com/docs/en/env-vars#variables)
+
 ## Seeing subagents in OpenTelemetry
 
 - When the Agent tool, or legacy Task tool, spawns a subagent, the subagent's API and tool spans nest under the
-  parent's `claude_code.tool` span:
+  Agent tool call's `claude_code.tool.execution` span:
 
   ```text
   claude_code.tool
-      └── (Agent tool) subagent claude_code.llm_request / claude_code.tool spans
+      └── claude_code.tool.execution
+          └── (Agent tool) subagent claude_code.llm_request / claude_code.tool spans
   ```
 
   [monitoring-usage › Span hierarchy](https://code.claude.com/docs/en/monitoring-usage#span-hierarchy)
@@ -77,14 +83,16 @@ and gateway headers.
   the event. It is absent when that agent is the main session.
   [monitoring-usage › Standard attributes](https://code.claude.com/docs/en/monitoring-usage#standard-attributes)
 - The cost counter's attributes that name a subagent:
-  - `query_source`: Category of the subsystem that issued the request. One of `"main"`, `"subagent"`, or
-    `"auxiliary"`
+  - `query_source`: Category of the subsystem that issued the request. One of `"main"`, `"subagent"`, `"auxiliary"`,
+    `"plugin_model_complete"`, or `"plugin_model_classify"`; the last two mark the requests a mod makes with
+    `$.model.complete` or `$.model.classify`
   - `agent.name`: Subagent type that issued the request. Built-in agent names and agents from official-marketplace
     plugins appear verbatim. Other user-defined agent names are replaced with `"custom"` unless
     `OTEL_LOG_TOOL_DETAILS=1` is set. Absent when the request was not issued by a named subagent type.
-  - `plugin.name`: Owning plugin when the active skill or subagent is provided by a plugin. Official-marketplace
-    plugin names appear verbatim. Third-party plugin names are replaced with `"third-party"` unless
-    `OTEL_LOG_TOOL_DETAILS=1` is set. Absent when neither the skill nor the subagent has an owning plugin.
+  - `plugin.name`: Owning plugin when the active skill or subagent is provided by a plugin, or the plugin whose
+    `$.model` call made the request. Official-marketplace plugin names appear verbatim. Third-party plugin names can be
+    replaced with `"third-party"`, and can appear verbatim when `OTEL_LOG_TOOL_DETAILS` is unset; set
+    `OTEL_LOG_TOOL_DETAILS=0` to hide them. Absent for other requests.
 
   [monitoring-usage › Cost counter](https://code.claude.com/docs/en/monitoring-usage#cost-counter)
 - On the tool result event, `tool_parameters` (when `OTEL_LOG_TOOL_DETAILS=1`) for the Agent tool or legacy Task
@@ -114,7 +122,7 @@ and gateway headers.
   - `total_tokens`: The token footprint of the subagent's final API request: that one request's input, cache
     creation, cache read, and output tokens, roughly the subagent's context size at completion. Not a sum across
     the run
-  - `total_tool_uses`: Number of tool calls the subagent made across the whole run
+  - `total_tool_uses`: Number of tool calls the subagent made across the whole run, excluding `SubagentHandback`
   - `duration_ms`: Run time in milliseconds
   - `model`: The model the subagent was resolved to run
   - `final_model`: The model that produced the subagent's final response, which differs from `model` after a

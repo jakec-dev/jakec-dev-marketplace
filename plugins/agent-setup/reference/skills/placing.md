@@ -1,8 +1,8 @@
 # Placing skills
 
 Deciding where a skill or command file goes and what it is called: locations, command files, nested and monorepo
-directories, worktrees, symlinks, reserved names, name clashes, command names, plugin skill layout, and the recorded
-`/run` and `/verify` recipes.
+directories, worktrees, symlinks, reserved names, name clashes, command names, MCP skill names, plugin skill layout,
+and the recorded `/run` and `/verify` recipes.
 
 ## Contents
 
@@ -15,6 +15,7 @@ directories, worktrees, symlinks, reserved names, name clashes, command names, p
 - Run a same-named skill from an added directory
 - Synced skills that share a name
 - Command names
+- Skills from MCP servers
 - Plugin skill layout
 - Recorded run and verify recipes
 - Not stated by the documentation
@@ -32,8 +33,8 @@ directories, worktrees, symlinks, reserved names, name clashes, command names, p
   | :- | :- | :- |
   | Enterprise | `.claude/skills/<skill-name>/SKILL.md` in the [managed settings directory](https://code.claude.com/docs/en/managed-settings#delivery-mechanisms) | All users on machines where your organization deploys it |
   | Personal | `~/.claude/skills/<skill-name>/SKILL.md` | All your projects on this machine, but not [Cowork or cloud sessions](https://code.claude.com/docs/en/skills#skills-in-cowork-and-cloud-sessions) |
-  | Project | `.claude/skills/<skill-name>/SKILL.md` | Sessions in this repository, but not [cloud threads in a project](https://code.claude.com/docs/en/claude-projects#what-threads-pick-up-from-your-repositories). Commit it so your team gets it too |
-  | Nested | `<subdir>/.claude/skills/<skill-name>/SKILL.md` | Sessions started in or below `<subdir>`, but not cloud threads in a project. Outside those threads, a session started above it loads the skill once Claude works on files there. See [monorepos and subdirectories](https://code.claude.com/docs/en/skills#discovery-from-parent-and-nested-directories) |
+  | Project | `.claude/skills/<skill-name>/SKILL.md` | Sessions in this repository. For a project's cloud threads, check [which threads load it](https://code.claude.com/docs/en/claude-projects#what-threads-pick-up-from-your-repositories). Commit it so your team gets it too |
+  | Nested | `<subdir>/.claude/skills/<skill-name>/SKILL.md` | Sessions started in or below `<subdir>`. A session started above it can load the skill once Claude works on files there. See [monorepos and subdirectories](https://code.claude.com/docs/en/skills#discovery-from-parent-and-nested-directories). For a project's cloud threads, check [which threads load it](https://code.claude.com/docs/en/claude-projects#what-threads-pick-up-from-your-repositories) |
   | Additional directory | `.claude/skills/<skill-name>/SKILL.md` in a directory you pass with `--add-dir` | That session. See [directories outside the project](https://code.claude.com/docs/en/skills#skills-from-additional-directories) |
   | Plugin | `<plugin>/skills/<skill-name>/SKILL.md` | Wherever the [plugin](https://code.claude.com/docs/en/plugins/overview) is enabled, as `/plugin-name:skill-name` |
   | claude.ai account | Skills enabled for your claude.ai account | Cowork sessions, cloud sessions, and terminal sessions where you sign in with that account. See [Skills synced from claude.ai](https://code.claude.com/docs/en/skills#how-synced-skills-behave) |
@@ -46,8 +47,8 @@ directories, worktrees, symlinks, reserved names, name clashes, command names, p
   locations point at the same target. Plugin skills
   [handle symlinks differently](https://code.claude.com/docs/en/plugins/host-marketplace#share-files-within-a-marketplace-with-symlinks).
   [skills › Choose where skills load](https://code.claude.com/docs/en/skills#where-skills-live)
-- Skill folder as a plugin: add a `.claude-plugin/plugin.json` to a personal or project skill folder and it loads as
-  a plugin named `<name>@skills-dir`, so it can bundle agents, hooks, and MCP servers. In a project's
+- Skill folder as a plugin: add a `.claude-plugin/plugin.json` to a personal or project skill folder and Claude Code
+  can load it as a plugin named `<name>@skills-dir` with its own agents, hooks, and MCP servers. In a project's
   `.claude/skills/`, this requires accepting the workspace trust dialog first, and in either location it requires
   that your administrator hasn't [blocked skills-directory plugins](https://code.claude.com/docs/en/plugins/loading#skills-directory-plugins-blocked-by-managed-settings).
   [skills › Choose where skills load](https://code.claude.com/docs/en/skills#where-skills-live)
@@ -56,8 +57,8 @@ directories, worktrees, symlinks, reserved names, name clashes, command names, p
   skills and commands, doesn't search parent directories for plugins. Launch from the repository root instead, or
   move the session there with `/cd`.
   [plugins/loading › Check why a repository plugin didn't load](https://code.claude.com/docs/en/plugins/loading#check-why-a-repository-plugin-didnt-load)
-- When a skills-directory plugin shares a manifest name with another enabled plugin, the result between these
-  origins is as follows; each dropped copy gets a row in the `/plugin` **Errors** tab.
+- When a skills-directory plugin shares a manifest name with another enabled plugin, in a terminal session the
+  result between these origins is as follows; each dropped copy gets a row in the `/plugin` **Errors** tab.
   [plugins/loading › Name conflicts](https://code.claude.com/docs/en/plugins/loading#name-conflicts)
   - An enabled `--plugin-dir`, `--plugin-url`, or `CLAUDE_CODE_PLUGIN_DIRS` plugin replaces it, with a row that
     reads `Not loaded — the name "<name>" is already taken by a session-only plugin (--plugin-dir / --plugin-url),
@@ -65,7 +66,10 @@ directories, worktrees, symlinks, reserved names, name clashes, command names, p
   - An installed marketplace plugin of the same name wins, and the skills-directory plugin gets the same
     `Not loaded` row, naming the installed plugin.
   - Between two skills-directory plugins, the copy under `~/.claude/skills/` loads and the project's
-    `.claude/skills/` copy is dropped, with a row that says which path shadowed it.
+    `.claude/skills/` copy isn't loaded, with a row that says which path shadowed it.
+- In the Desktop app, a plugin your organization requires loads ahead of a `--plugin-dir` or skills-directory plugin
+  with the same name.
+  [plugins/loading › Name conflicts](https://code.claude.com/docs/en/plugins/loading#name-conflicts)
 - A disabled session-only plugin doesn't shadow, so the skills-directory copy loads. To keep a `--plugin-dir`
   plugin from shadowing anything, or to turn one off when a parent process passes the flag for you, set its id to
   `false` in any settings file; for a plugin whose manifest name is `hello-plugin`, the entry is
@@ -81,17 +85,17 @@ directories, worktrees, symlinks, reserved names, name clashes, command names, p
   [plugins/loading › Trust check and component limits for repository plugins](https://code.claude.com/docs/en/plugins/loading#trust-check-and-component-limits-for-repository-plugins)
   [plugins/loading › Check why a repository plugin didn't load](https://code.claude.com/docs/en/plugins/loading#check-why-a-repository-plugin-didnt-load)
   [permissions › What runs before you trust a folder](https://code.claude.com/docs/en/permissions#what-runs-before-you-trust-a-folder)
-- The sandbox denies sandboxed commands writes to the `.claude/skills` and `.claude/commands` directories in your
-  working directory and the directories above it, even inside directories they can write to.
-  [sandboxing › Protected paths](https://code.claude.com/docs/en/sandboxing#protected-paths)
 
 ## Command files
 
-- A file at `.claude/commands/deploy.md` and a skill at `.claude/skills/deploy/SKILL.md` both create `/deploy` and
-  work the same way, and existing `.claude/commands/` files keep working. Skills add optional features: a directory
-  for supporting files, frontmatter to control whether you or Claude invokes them, and the ability for Claude to
-  load them automatically when relevant.
+- Custom commands have been merged into skills: existing `.claude/commands/` files keep working, and Claude can
+  invoke them without you typing the command.
   [skills › Extend Claude with skills](https://code.claude.com/docs/en/skills)
+  - To stop Claude from invoking a command on its own, add `disable-model-invocation: true` to the command file's
+    frontmatter.
+  - To add supporting files such as scripts, convert the command to a skill: for example, move
+    `.claude/commands/deploy.md` to `.claude/skills/deploy/SKILL.md`. The folder name becomes the command, so you
+    still type `/deploy`.
 - A Markdown file in `.claude/commands/` is the older format and still works. It supports the same frontmatter
   except `name` and `paths`. Prefer a skill for new work, since skills also support supporting files.
   [skills › Choose where skills load](https://code.claude.com/docs/en/skills#where-skills-live)
@@ -123,29 +127,54 @@ directories, worktrees, symlinks, reserved names, name clashes, command names, p
     to work in `apps/web/`.
   - `/apps/web:deploy` runs the nested skill on its own. Its description names the directory it applies to.
 
+- Claude Code skips the folders you list in `CLAUDE_CODE_AUTOMOUNT_ROOTS` when it looks in the folders above your
+  working directory for files such as `CLAUDE.md`, skills, and `.mcp.json`. Set it when those lookups wait on your
+  automounter: absolute paths with no symlink in them, separated by `:` on Unix or `;` on Windows.
+  [env-vars › Variables](https://code.claude.com/docs/en/env-vars#variables)
+
 ## Reserved names
 
 - Don't name a skill folder `synced`, in any capitalization. Claude Code uses `~/.claude/skills/synced/` for skills
   downloaded from claude.ai and skips a skill you author at that name in the enterprise, personal, and project
   locations. [skills › Choose where skills load](https://code.claude.com/docs/en/skills#where-skills-live)
-- Claude Code reserves the name `anthropic-skills`, and every name inside that namespace such as
-  `anthropic-skills:pdf`, for skills synced from claude.ai, in every session, whether or not you sign in with a
-  claude.ai account.
+- Claude Code reserves the name `anthropic-skills`, and names that start with `anthropic-skills:`, for skills synced
+  from your claude.ai account. A skill, custom command, or saved workflow that uses one of these names outside a
+  plugin doesn't load.
   [skills › Names reserved for synced skills](https://code.claude.com/docs/en/skills#names-reserved-for-synced-skills)
   - A skill folder, a frontmatter `name`, a file or subfolder in `.claude/commands/`, or a saved workflow with that
-    name doesn't load. Claude Code shows a startup notice in the conversation view rather than on stderr, naming what
-    to change for the first item it refused: a folder or file to rename, a `name:` line to edit, or a workflow to
-    rename. When more than one item was refused, the notice ends with a count such as `· 2 more`, and the debug log
-    names each one. Rename the item or edit the `name:` line, then restart the session.
+    name counts. Claude Code shows a startup notice naming what to change for the first item it refused: a folder or
+    file to rename, a `name:` line to edit, or a workflow to rename. When more than one item was refused, the notice
+    ends with a count such as `· 2 more`, and the debug log names each one. Rename the item or edit the `name:` line,
+    then restart the session.
     [errors › A skill, command, or workflow wasn't loaded because its name is reserved](https://code.claude.com/docs/en/errors#a-skill-command-or-workflow-wasnt-loaded-because-its-name-is-reserved)
 
     ```text
     Not loaded: rename .claude/skills/anthropic-skills, then restart — its name uses "anthropic-skills", a name reserved for the skills synced from your claude.ai account
     ```
-  - A plugin named `anthropic-skills` loads. When one of its skills and a synced skill are both named `<name>`,
-    `/anthropic-skills:<name>` runs the synced skill.
-  - An MCP server named `anthropic-skills` connects and its tools work, but its prompts don't appear as commands.
-    Rename the server in your MCP configuration to list them.
+  - Prompts from an MCP server named `anthropic-skills` don't appear as commands, though its tools work. Rename the
+    server in your MCP configuration to list them.
+    [mcp › Use MCP prompts as commands](https://code.claude.com/docs/en/mcp#use-mcp-prompts-as-commands)
+- Where `/ship` is available, Claude Code doesn't load a custom skill or command named `ship`, `ship-local`, or
+  `steward`; the bundled `/ship` or `/steward` runs.
+  [skills › Resolve skills that share a name](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name)
+- These messages are about a custom skill or command whose name the built-in commands reserve.
+  [ship-command-troubleshooting › A custom /ship or /steward command stopped loading](https://code.claude.com/docs/en/ship-command-troubleshooting#a-custom-/ship-or-/steward-command-stopped-loading)
+
+  | Message | What to do |
+  | :- | :- |
+  | `Not loaded: your /ship`, `Not loaded: a custom /ship`, or `Not loaded: custom /ship, /steward` | Rename the custom skill or command, then restart Claude Code |
+  | `Nothing started. A custom /ship isn't loaded`, or the same for `/steward` | To run the built-in command, type the same line again. To run the custom one, rename it, then restart Claude Code |
+
+- Leave a repository's `.claude/skills/steward/SKILL.md` as it is, because PR Steward and the watch read it as
+  instructions. Neither message counts that file, so one that names `/steward` is about another skill or command.
+  [ship-command-troubleshooting › A custom /ship or /steward command stopped loading](https://code.claude.com/docs/en/ship-command-troubleshooting#a-custom-/ship-or-/steward-command-stopped-loading)
+- To tell Claude which checks matter and how to run the tests during a `/ship` or `/steward` watch, save
+  instructions at `.claude/skills/steward/SKILL.md` in the repository's top folder. Claude can skip a line there that
+  installs or downloads something. If you add or edit the file yourself while a watch runs, the watch ends.
+  [ship-command › Save instructions for watches in a repository](https://code.claude.com/docs/en/ship-command#save-instructions-for-watches-in-a-repository)
+- PR Steward reads the same file, and so do the `/ship` and `/steward` commands. To set how PR Steward behaves for
+  everyone in a repository, merge the file to the default branch.
+  [pr-steward-pull-requests › Save PR Steward instructions for everyone in a repository](https://code.claude.com/docs/en/pr-steward-pull-requests#save-pr-steward-instructions-for-everyone-in-a-repository)
 
 ## Refused characters in names
 
@@ -199,14 +228,15 @@ directories, worktrees, symlinks, reserved names, name clashes, command names, p
   | Same name in | Which one runs |
   | :- | :- |
   | Two of enterprise, personal, and project | Enterprise over personal, and personal over project. With `deploy` in both `~/.claude/skills/` and the project's `.claude/skills/`, `/deploy` runs the personal one |
-  | Any of those locations and a bundled skill | Your skill replaces the bundled command, but not its aliases. A project `code-review` skill replaces `/code-review`, and the bundled alias `/review` never runs your skill |
-  | Any of those locations and a [built-in command](https://code.claude.com/docs/en/commands) | In a local terminal session, your skill replaces the built-in command, but not its aliases. A project `usage` skill replaces `/usage`, and the built-in alias `/cost` still runs the built-in command |
+  | Any of those locations and a bundled skill | Your skill, unless Claude Code reserves the name. A project `doctor` skill replaces `/doctor`, and the alias `/checkup` still runs the bundled skill. To confirm yours loaded in a local terminal session, look for it in `/skills`, which omits bundled skills |
+  | Any of those locations and a [built-in command](https://code.claude.com/docs/en/commands) | In a local terminal session, your skill can replace the built-in command, but not its aliases. A project `usage` skill replaces `/usage`, and the built-in alias `/cost` still runs the built-in command |
   | A skill and a file in `.claude/commands/` | The skill |
+  | A skill or command of yours named `ship`, `ship-local`, or `steward` | Where `/ship` is available, the bundled `/ship` or `/steward`. Claude Code [doesn't load yours](https://code.claude.com/docs/en/ship-command-troubleshooting#a-custom-/ship-or-/steward-command-stopped-loading) |
   | A project-root skill and a nested skill | Both load. See Monorepos, nested directories and worktrees |
   | An enterprise, personal, or project skill and a skill in an [added directory outside the project](https://code.claude.com/docs/en/skills#skills-from-additional-directories) | The enterprise, personal, or project skill, while the added directory's skill runs under a prefixed name. See Run a same-named skill from an added directory |
   | Two [added directories](https://code.claude.com/docs/en/skills#skills-from-additional-directories) outside the project | The skill from the directory added first, in `--add-dir` or `/add-dir` order. The other runs under a prefixed name. See Run a same-named skill from an added directory |
   | A plugin skill and a skill at any of the locations above | Both load, because plugin skills are namespaced as `/plugin-name:skill-name` |
-  | Any of the above and the short name of a skill synced from your claude.ai account | The other skill or command. The synced skill is then listed and runs only under its full name. See Synced skills that share a name |
+  | Any of the above and a skill synced from your claude.ai account | See Synced skills that share a name |
 
 ## Run a same-named skill from an added directory
 
@@ -220,27 +250,18 @@ directories, worktrees, symlinks, reserved names, name clashes, command names, p
 
 ## Synced skills that share a name
 
-- You can invoke a synced skill by its short name, `/<name>`, or by its full name, `/anthropic-skills:<name>`. When
-  another command uses the short name, `/<name>` runs the other command, and the synced skill runs only as
-  `/anthropic-skills:<name>`. With a local `deploy` skill and a synced `deploy`, `/deploy` runs the local skill.
+- To run a skill synced from claude.ai that has the same name as another command, type `/` followed by the skill's
+  full name, such as `/anthropic-skills:pdf` for Anthropic's `pdf` skill. To find the full name, open `/skills` in
+  your terminal and look at the skill's row labeled `claude.ai sync`.
   [skills › When a synced skill name matches another command](https://code.claude.com/docs/en/skills#when-a-synced-skill-name-matches-another-command)
-- The command that uses the short name can be a built-in command or bundled skill (including one that's unavailable
-  in your session, for example after you turn bundled skills off), a skill at any local level or a file in
-  `.claude/commands/`, a plugin skill, or an MCP prompt.
-  [skills › When a synced skill name matches another command](https://code.claude.com/docs/en/skills#when-a-synced-skill-name-matches-another-command)
-- In the `/` menu, `/skills`, and `/context`, a synced skill appears under its short name, or under its full name
-  while another command uses the short name. A note under the `/skills` list explains each synced skill that lost
-  its short name; if one of your personal skills or command files in `~/.claude/` uses the name, the note also says
-  what to rename or delete to free it.
+- If you type the shared name, `/<name>`, in your terminal, commands such as these run instead of the synced skill:
+  a built-in command or a bundled skill, or a skill at any local level or a file in `.claude/commands/`.
   [skills › When a synced skill name matches another command](https://code.claude.com/docs/en/skills#when-a-synced-skill-name-matches-another-command)
 - The `/skills` menu and `/context` group synced skills under `claude.ai sync`, and the `/` command menu marks them
   as coming from claude.ai.
   [skills › When a synced skill name matches another command](https://code.claude.com/docs/en/skills#when-a-synced-skill-name-matches-another-command)
-- When it compares names, Claude Code ignores case, spacing, and invisible characters, and treats compatibility
-  forms such as fullwidth letters and dash variants as their plain equivalents, so a synced `Commit` and a local
-  `commit` count as the same name and `/commit` keeps running the local skill. A name that differs only by a
-  look-alike letter from another alphabet counts as a different name; the `claude.ai sync` label tells the two
-  apart.
+- A name that differs only by a look-alike letter from another alphabet counts as a different name; the
+  `claude.ai sync` label tells the two apart.
   [skills › When a synced skill name matches another command](https://code.claude.com/docs/en/skills#when-a-synced-skill-name-matches-another-command)
 
 ## Command names
@@ -260,7 +281,7 @@ directories, worktrees, symlinks, reserved names, name clashes, command names, p
   | File in a subdirectory of `.claude/commands/` | Subdirectory path relative to `commands/` with each `/` replaced by `:`, then the file name without extension | `.claude/commands/frontend/component.md` → `/frontend:component` |
   | Plugin `skills/` subdirectory | Frontmatter `name` or the directory name, namespaced by plugin | `my-plugin/skills/review/SKILL.md` → `/my-plugin:review`, or `/my-plugin:fancy` with `name: fancy` |
   | Plugin root `SKILL.md` | Frontmatter `name`, with the plugin directory name as a fallback | `my-plugin/SKILL.md` with `name: review` → `/my-plugin:review` |
-  | Skill synced from claude.ai | The skill's name on your claude.ai account, prefixed with `anthropic-skills:` | Account skill `deploy` → `/anthropic-skills:deploy`, or `/deploy` while no other command uses that name |
+  | Skill synced from claude.ai | The skill's name on your claude.ai account | Account skill `deploy` → `/deploy` while no other command uses that name |
 
 - In a plugin, a command file at `commands/<file>.md` becomes `/<plugin>:<file>`, and a subdirectory adds a segment,
   so `commands/db/migrate.md` is `/my-plugin:db:migrate`.
@@ -280,6 +301,23 @@ directories, worktrees, symlinks, reserved names, name clashes, command names, p
   also a personal skill, so you invoke it as `/my-tool`, not `/my-tool:my-tool`. Skills you add under `skills/`
   inside the plugin get the plugin-name prefix, such as `/my-tool:example`.
   [plugins/create › Name the plugin's skills](https://code.claude.com/docs/en/plugins/create#skill-names-in-a-scaffolded-plugin)
+
+## Skills from MCP servers
+
+- With Skills over MCP, an MCP server can provide skills alongside its tools: claude.ai connectors, servers you add,
+  and servers from plugins. To serve skills from a server you build, implement the MCP Skills extension.
+  [mcp › Use skills from MCP servers](https://code.claude.com/docs/en/mcp#use-skills-from-mcp-servers)
+- An MCP skill's name is `<server>:<skill>`: a server you added as `docs` with a `pdf` skill gives `docs:pdf`, and
+  `/docs:pdf report.pdf` runs it on `report.pdf`. To use a skill, ask Claude, or type its name as a command.
+  [mcp › Find and call MCP skills by name](https://code.claude.com/docs/en/mcp#run-an-mcp-skill)
+  - Connector and plugin servers add a prefix, such as `claude_ai_Docs:pdf` in the terminal for a connector named
+    Docs, or `plugin_my-plugin_docs:pdf` for a `docs` server from `my-plugin`. In `<server>`, spaces and punctuation
+    other than `-` become `_`.
+- To find an MCP skill, type `/` at the prompt in the terminal, VS Code, or the Desktop app's Code tab. In the
+  terminal or VS Code, you can also run `/skills`.
+  [mcp › Find and call MCP skills by name](https://code.claude.com/docs/en/mcp#run-an-mcp-skill)
+- Claude reads an MCP skill's supporting files from the server as MCP resources.
+  [skills › Skills from MCP servers](https://code.claude.com/docs/en/skills#skills-from-mcp-servers)
 
 ## Plugin skill layout
 

@@ -98,7 +98,7 @@ brace expansion and its budget, and invalid patterns.
 - Glob syntax treats `[` as the start of a bracket expression such as `[abc]`. A pattern with a `[` that can't be
   read as a bracket expression, such as `photos [2024/**`, is invalid: it matches nothing, and the rule's other
   patterns keep working. [memory › Path-specific rules](https://code.claude.com/docs/en/memory#path-specific-rules)
-- To match a literal `[` in a file name, escape it as `photos \[2024/**`.
+- To match a literal `[` in a file name, escape it inside single quotes, as in `'photos \[2024/**'`.
   [memory › Path-specific rules](https://code.claude.com/docs/en/memory#path-specific-rules)
 
 ## Not stated by the documentation

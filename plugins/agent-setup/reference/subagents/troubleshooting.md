@@ -15,7 +15,7 @@ teammates launched instead, and what `/context` shows.
 ## Files that do not load
 
 - Claude Code skips a file in a project, user, or managed `agents` directory, or in one under a directory you add
-  with `--add-dir`, without reporting it in the session, when the frontmatter has any of these problems:
+  with `--add-dir`, when the frontmatter has any of these problems:
   - **No `name`**: Claude Code treats the file as documentation kept beside your agents.
   - **An opening `---` that isn't the file's first line**: Claude Code reads the file as having no frontmatter and
     treats it as documentation.
@@ -183,12 +183,10 @@ teammates launched instead, and what `/context` shows.
   ```
 
   [errors › Session agent no longer available](https://code.claude.com/docs/en/errors#session-agent-no-longer-available)
-- The session-agent warning names only the directories Claude Code searched, and it appears in the resumed
-  conversation whether you wake a background session, run `/resume` or `claude --resume`, or resume in
-  non-interactive mode, where it also goes to stderr. Sessions using `--input-format stream-json` don't show it,
-  because the Agent SDK supplies agents after startup. Claude Code doesn't save the fallback to the session, so the
-  warning repeats on each resume until you act. The built-in `claude` agent doesn't trigger the warning, since
-  falling back to the default toolset changes nothing for it.
+- The session-agent warning names only the directories Claude Code searched. Sessions using `--input-format stream-json`
+  don't show it, because the Agent SDK supplies agents after startup. Claude Code doesn't save the fallback to the
+  session, so the warning repeats on each resume until you act. The built-in `claude` agent doesn't trigger the warning,
+  since falling back to the default toolset changes nothing for it.
   [errors › Session agent no longer available](https://code.claude.com/docs/en/errors#session-agent-no-longer-available)
 - Fixes for the session-agent warning:
   - Re-create the agent file at `.claude/agents/<name>.md` in the session's project, or at
@@ -198,9 +196,9 @@ teammates launched instead, and what `/context` shows.
     once, accept the trust dialog, then resume again.
 
   [errors › Session agent no longer available](https://code.claude.com/docs/en/errors#session-agent-no-longer-available)
-- When the combined descriptions of your subagents exceed the limit, the warning appears as a startup notice in the
-  conversation view rather than on stderr. Each agent counts its name plus its
-  `description` frontmatter.
+- The warning below, and its short form `agent descriptions are too long`, mean the combined descriptions of your
+  subagents other than the built-in ones exceed an estimated 15,000 tokens. Each agent counts its name plus its
+  `description` frontmatter, and Claude Code still loads every agent.
 
   ```text
   Agent descriptions are over the 15.0k-token limit (~16.2k tokens) · ask Claude to trim agent descriptions in .claude/agents/
@@ -212,18 +210,18 @@ teammates launched instead, and what `/context` shows.
 
 ## API errors and model IDs
 
-- When something cuts off a subagent's response mid-stream, and the partial response contains text but no tool
-  calls, Claude Code prompts the subagent to continue rather than ending the run. This happens in interactive
-  sessions too. The run ends on the error only once those continuations are used up.
-  [sub-agents › API errors in subagents](https://code.claude.com/docs/en/sub-agents#api-errors-in-subagents)
+- When a subagent's cut-off response contains text but no tool calls, Claude Code prompts the subagent to continue,
+  whether the session is interactive or not. The cut-off notice becomes the subagent's last message only once those
+  continuations are used up.
+  [errors › The response above may be incomplete](https://code.claude.com/docs/en/errors#the-response-above-may-be-incomplete)
 - A subagent whose run ends on an API error, such as a usage limit or a repeated server error, reports that failure
   back to Claude. What Claude receives depends on where the subagent ran:
   - **Foreground**: if a rate limit, overload, or server error cuts off a subagent that already produced text
     output, the Agent tool returns that partial output with a note that the subagent was cut off and didn't finish
     its task. A subagent that produced nothing, or whose only output was tool calls, fails with
     the `Agent terminated early due to an API error` error shown below, followed by the error detail.
-  - **Background**: the subagent is marked failed, and the message Claude receives when it ends names the API error
-    and includes the subagent's last output, so partial work isn't lost.
+  - **Background**: the subagent is marked failed, and when it ends, Claude receives a message that names the API
+    error and includes the subagent's last output.
 
   ```text
   Agent terminated early due to an API error: <error detail>
@@ -243,6 +241,13 @@ teammates launched instead, and what `/context` shows.
   being unavailable, Claude Code switches the subagent to the first model in the chain that accepts the request. The
   subagent keeps working instead of ending on the error.
   [sub-agents › API errors in subagents](https://code.claude.com/docs/en/sub-agents#api-errors-in-subagents)
+- With `CLAUDE_CODE_RETRY_WATCHDOG` set, `CLAUDE_CODE_RETRY_WATCHDOG_MAX_SUBAGENT_MODEL_LIMIT_WAIT_MS` (no cap by
+  default) is the longest time in milliseconds a subagent's request waits for a per-model weekly limit, such as the
+  Opus limit, to reset. On a Fable model, the cap also covers the session and weekly limits. When the reset is further
+  away than the cap, the request fails at once, unless usage credits have room or the API couldn't check them; then it's
+  retried, and fails if the cap passes before it succeeds. If you also set
+  `CLAUDE_CODE_RETRY_WATCHDOG_MAX_USAGE_LIMIT_WAIT_MS`, the lower cap applies.
+  [errors › Tune retry behavior](https://code.claude.com/docs/en/errors#tune-retry-behavior)
 - Once the underlying API error clears, ask Claude to retry the task or resume the subagent.
   [sub-agents › API errors in subagents](https://code.claude.com/docs/en/sub-agents#api-errors-in-subagents)
 - The `[claude-code:unrecognized_model]` line means Claude Code sent a request for a model ID your Claude Code version
@@ -278,14 +283,15 @@ teammates launched instead, and what `/context` shows.
 ## Auto mode and subagents
 
 - When a separate API safety check blocked the auto mode classifier request because of earlier conversation content,
-  a background subagent in a `-p` run without `--input-format stream-json` gets an error result containing
-  `Agent aborted: auto mode classifier request refused by the safety safeguard in headless mode`, and the run
-  continues.
+  and a background subagent in a `-p` run requested the action with `permissions.denyInsteadOfPrompting` off, the
+  action can fail instead of being denied. Its error result contains
+  `Agent aborted: auto mode classifier request refused by the safety safeguard in headless mode`, and the subagent keeps
+  going.
   [errors › Auto mode cannot determine the safety of an action](https://code.claude.com/docs/en/errors#auto-mode-cannot-determine-the-safety-of-an-action)
 - When the conversation is too long for Claude Code's classifier request and Claude Code can't compact it on its
-  own, a background subagent in a non-interactive `-p` run without `--input-format stream-json` gets an error result
-  containing `Agent aborted: auto mode classifier transcript exceeded context window in headless mode`, and the run
-  continues.
+  own, and a background subagent requested the action in a `-p` run with no permission host, the action can fail. Its
+  error result contains `Agent aborted: auto mode classifier transcript exceeded context window in headless mode`, and
+  the subagent and the run keep going.
   [errors › Auto mode cannot determine the safety of an action](https://code.claude.com/docs/en/errors#auto-mode-cannot-determine-the-safety-of-an-action)
 - When a subagent hit the limit of ten responses in a row with no safety verdict, the subagent stops before
   finishing, and Claude receives whatever it produced with a note that auto mode stopped it.

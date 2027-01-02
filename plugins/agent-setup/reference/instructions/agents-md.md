@@ -33,8 +33,7 @@ unavailable, how it differs from CLAUDE.md, earlier workarounds, and the import 
   [memory › When Claude Code reads AGENTS.md](https://code.claude.com/docs/en/memory#when-claude-code-reads-agents-md),
   [memory › AGENTS.md](https://code.claude.com/docs/en/memory#agents-md)
 - When none count, Claude reads every `AGENTS.md` and `.claude/AGENTS.md` in your working directory and the
-  directories above it at session start; an interactive session shows a line such as
-  `no CLAUDE.md found; AGENTS.md loaded: /home/you/repo/AGENTS.md`. It reads a subdirectory's `AGENTS.md` when
+  directories above it at session start. It reads a subdirectory's `AGENTS.md` when
   Claude opens a file there with the Read tool and that subdirectory has none of the three `CLAUDE.md` files.
   [memory › When Claude Code reads AGENTS.md](https://code.claude.com/docs/en/memory#when-claude-code-reads-agents-md)
 - Inside each `AGENTS.md`, `@path` imports are expanded, `claudeMdExcludes` patterns apply, and subagents that skip
@@ -49,8 +48,8 @@ unavailable, how it differs from CLAUDE.md, earlier workarounds, and the import 
 ## Project instructions setting
 
 - To change the default, for example to have Claude always read both files, read only `CLAUDE.md`, or read only your
-  organization's managed instructions, type `/config` in a session to open the settings panel, then set **Project
-  instructions** to one of `claude-md-or-agents-md`, `claude-md-and-agents-md`, `claude-md` or `managed-only`:
+  organization's managed instructions, type `/config` in a terminal session to open the settings panel, then set
+  **Project instructions** to one of `claude-md-or-agents-md`, `claude-md-and-agents-md`, `claude-md` or `managed-only`:
   [memory › AGENTS.md](https://code.claude.com/docs/en/memory#agents-md),
   [memory › Choose which instruction files load](https://code.claude.com/docs/en/memory#choose-which-instruction-files-load)
 
@@ -92,12 +91,11 @@ unavailable, how it differs from CLAUDE.md, earlier workarounds, and the import 
 - Some sessions, such as those on Amazon Bedrock or with telemetry disabled, aren't limited to `CLAUDE.md`
   files.
   [memory › When AGENTS.md support is unavailable](https://code.claude.com/docs/en/memory#when-agents-md-support-is-unavailable)
-- `/plugin` lists built-in mods under **Built-in** on its **Installed** tab. You can't update or uninstall a
-  built-in mod, and the `mods active` line omits built-in mods. The one that reads `AGENTS.md`, by the name
-  `/plugin` shows:
+- To see the built-in mods your session has, run `/plugin` and go to the **Built-in** tab; the `mods active` line omits
+  built-in mods. The one that reads `AGENTS.md`, by a name you can search for on that tab:
   [plugins/mods/overview › Mods built into Claude Code](https://code.claude.com/docs/en/plugins/mods/overview#mods-built-into-claude-code)
 
-  | Name in `/plugin` | What it does | Where it's on | How to turn it off |
+  | Name | What it does | Where it's on | How to turn it off |
   | :- | :- | :- | :- |
   | `cc-plugin-agents-md` | Loads `AGENTS.md` as project instructions | Every session, apart from [the ones that can't read `AGENTS.md`](https://code.claude.com/docs/en/memory#when-agents-md-support-is-unavailable) | Disable it in `/plugin`, or [choose which instruction files load](https://code.claude.com/docs/en/memory#choose-which-instruction-files-load) |
 
@@ -113,17 +111,15 @@ unavailable, how it differs from CLAUDE.md, earlier workarounds, and the import 
 
   | | `CLAUDE.md` | `AGENTS.md` read through the setting |
   | :- | :- | :- |
-  | [`InstructionsLoaded` hooks](https://code.claude.com/docs/en/hooks#instructionsloaded) | Fire | Don't fire. They fire as usual for an `AGENTS.md` that a `CLAUDE.md` imports or symlinks to |
   | Directories you add with `--add-dir` while [`CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD`](https://code.claude.com/docs/en/memory#load-from-additional-directories) is set | Their `CLAUDE.md` loads | Their `AGENTS.md` doesn't load |
-  | An `@path` import of a file outside your working directory | Claude Code asks you to approve [external imports](https://code.claude.com/docs/en/memory#import-additional-files) | Loads only if you already approved external imports for this project, with no prompt |
+  | An `@path` import of a file outside your working directory | Claude Code asks you to approve [external imports](https://code.claude.com/docs/en/memory#import-additional-files) when an interactive terminal session starts | Loads only if you already approved external imports for this project, with no prompt |
 
 ## Earlier workarounds
 
 - For a setup made to have Claude Code read `AGENTS.md` before it did so on its own:
   [memory › Remove an earlier AGENTS.md workaround](https://code.claude.com/docs/en/memory#remove-an-earlier-agents-md-workaround)
-  - **A `CLAUDE.md` containing `@AGENTS.md`**: you can leave it. Keeping the import never makes Claude read
-    `AGENTS.md` twice, whichever **Project instructions** value you use. Remove the `CLAUDE.md` if it holds nothing
-    else, or keep it if some of your sessions can't load `AGENTS.md` directly.
+  - **A `CLAUDE.md` containing `@AGENTS.md`**: you can leave it. Remove the `CLAUDE.md` if it contains nothing else,
+    or keep it if some of your sessions can't load `AGENTS.md` directly.
   - **A `CLAUDE.md` that tells Claude in words to read `AGENTS.md`**: Claude sees `AGENTS.md` only if it decides to
     open the file. Delete the `CLAUDE.md` so Claude reads `AGENTS.md` directly, or replace the sentence with an
     `@AGENTS.md` import.
@@ -137,7 +133,7 @@ unavailable, how it differs from CLAUDE.md, earlier workarounds, and the import 
 - When Claude isn't reading your `AGENTS.md` directly, you can still keep it as the one file every tool shares by
   putting an `@AGENTS.md` import in a `CLAUDE.md` next to it. Do this when your project also has a `CLAUDE.md`, when
   you've set **Project instructions** to `claude-md`, or in sessions that can't load `AGENTS.md`. Add any
-  Claude-specific instructions below the import, and Claude reads the imported file first, then the rest:
+  Claude-specific instructions below the import:
   [memory › Share one file with other coding tools](https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools)
 
   ```markdown
@@ -167,7 +163,8 @@ unavailable, how it differs from CLAUDE.md, earlier workarounds, and the import 
 
 ## Not stated by the documentation
 
-- A flag-gated feature can be missing in the first session after an install or upgrade, and every run in a clean
+- A flag-gated feature can be missing in the first session after an install or upgrade, or after Anthropic turns it
+  on, and every run in a clean
   environment such as a CI container, or with a gateway token and no API key, starts without freshly fetched flags;
   the documentation does not say whether such runs leave `AGENTS.md` unread, as it says for the first session after
   an upgrade.

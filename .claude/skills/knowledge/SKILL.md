@@ -144,10 +144,17 @@ table of contents, so a ledger left behind would name sections that no longer ex
 5. **Update the files.** Start one `knowledge-writer` per topic file with something to do, in parallel, saying it is a
    refresh, and giving each its packet, its new sections, and the type's other files. A file whose packet is empty
    and that gains no section is not touched. The guidance files follow once the reference is done, since they rest on
-   it.
+   it. Tell each subagent to keep its temporary files in a folder of its own: subagents share the session's scratchpad,
+   and one can overwrite another's script.
 6. **Ledgers and indexes.** Apply the rows the writers return, delete each row of `gone.tsv`, and add an `excluded` row
    for each new candidate left out. Check each key fact against its changed bullet, then regenerate the Topics.
-7. **Check and review** as in steps 7 and 8 of the build, giving each reviewer the file's packet and diff as files.
+7. **Check and review** as in steps 7 and 8 of the build, giving each reviewer the file's packet and diff as files,
+   since a reviewer has no shell. A refresh makes three faults that the checks don't find, thus name them to the
+   reviewers:
+   - a guidance `- Check:` bullet that asks more than its source, drops a condition, or still tests removed wording,
+     on unchanged lines too
+   - an `excluded` reason that names a section the new documentation no longer has
+   - a fact that two files now both state, because the documentation split its section
 8. **Rerun the evals:** `claude plugin eval plugins/agent-setup`. Where a case gets worse, check its grader against the
    new documentation before blaming the plugin.
 9. **Report** as in step 9 of the build, then delete `upstream/refresh/old` and `upstream/refresh/packets`.

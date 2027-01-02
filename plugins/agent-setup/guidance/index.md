@@ -72,6 +72,7 @@ follows and the auditor applies.
   - An external system: a CLI or MCP, with a skill for using it
   - The same setup in another repository: a plugin
   - Instructions shipped in a plugin are skills
+  - A skill published with both a plugin and an MCP server goes in one of them
 
 - [write.md](write.md): writing the content of CLAUDE.md files, AGENTS.md files and rules so that Claude follows it
   - Concrete enough to verify
@@ -104,7 +105,7 @@ follows and the auditor applies.
   - Subagent descriptions say when to delegate, and single one out
   - Subagent prompts give the steps, the checks and the shape of the report
   - Subagents return a short summary
-  - Reviewer subagents check against a spec and skip style
+  - Subagents that review against a spec skip style
   - Subagent tools are only those the task needs
   - Subagents that shouldn't delegate leave Agent out of tools
   - A subagent's partial tool limits: the prompt states them, a hook backs them
@@ -117,9 +118,10 @@ follows and the auditor applies.
 
 - [write-hooks.md](write-hooks.md): writing a hook's event, handler, command and output so that it fires when it should
   and Claude can act on what it returns
-  - Hooks enforce with a command or HTTP hook, judge with a prompt hook
+  - Hooks enforce with a command, HTTP or MCP tool hook, judge with a prompt hook
   - Production hooks prefer command hooks to agent hooks
   - A hook that must prevent a tool call runs before it
+  - Hooks that block a skill's injected commands run on both PreSkillShellCommand and PreToolUse
   - Hooks on a file's change use FileChanged
   - Hook enforcement doesn't rest on an if filter
   - Only one hook rewrites a tool's input
@@ -140,9 +142,10 @@ follows and the auditor applies.
   - bypassPermissions runs only inside a container, a VM or the sandbox runtime
   - Isolation matches what the run is exposed to
   - A container or sandbox runtime keeps secrets out and writes narrow
-  - A sandbox relied on as a control runs in strict mode and doesn't fall back
-  - A sandbox relied on as a control keeps its exceptions narrow
+  - A Bash sandbox that must hold runs in strict mode and doesn't fall back
+  - A Bash sandbox keeps its exceptions narrow
   - Routine auto mode blocks are taught to the classifier, not approved each time
+  - Shell allow rules for auto mode leave risky arguments to the classifier
   - Frequent read-only prompts in Manual mode go on an allowlist
   - A permission rule lives in the scope of the people it applies to
   - Sensitive repositories have project-specific permission settings

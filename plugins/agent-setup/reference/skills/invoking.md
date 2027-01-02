@@ -29,9 +29,9 @@ Controlling who can invoke a skill and invoking one: the invocation fields, wher
 
   | Frontmatter | You can invoke | Claude can invoke | When loaded into context |
   | :- | :- | :- | :- |
-  | (default) | Yes | Yes | Description always in context, full skill loads when invoked |
+  | (default) | Yes | Yes | Description in context, full skill loads when invoked |
   | `disable-model-invocation: true` | Yes | Not on its own | Description not in context, full skill loads when invoked |
-  | `user-invocable: false` | No | Yes | Description always in context, full skill loads when invoked |
+  | `user-invocable: false` | No | Yes | Description in context, full skill loads when invoked |
 
   ```yaml
   ---
@@ -41,19 +41,18 @@ Controlling who can invoke a skill and invoking one: the invocation fields, wher
   ---
   ```
 
-- For that `deploy` skill, if Claude tries to run it anyway, Claude Code blocks the call and instructs it not to
-  reproduce the deploy steps another way, so expect Claude to suggest running `/deploy` yourself.
+- For that `deploy` skill, if Claude tries to run it when your message doesn't include `/deploy` as a separate word
+  with no punctuation attached, Claude Code blocks the call. To deploy, run `/deploy` yourself.
   [skills › Control who invokes a skill](https://code.claude.com/docs/en/skills#control-who-invokes-a-skill)
 - When you ask Claude in plain language to review your changes, it can run the `/code-review` skill without you typing
   the command.
   [code-review-local › Let Claude start the review](https://code.claude.com/docs/en/code-review-local#let-claude-start-the-review)
-- A skill runs through the existing `Skill` tool rather than adding a new tool entry. In the tools reference's tools
-  table, the `Permission required` column shows whether the tool prompts in Manual mode for paths inside the working
-  directory. [tools-reference › Tools reference](https://code.claude.com/docs/en/tools-reference)
+- A skill runs through the existing `Skill` tool rather than adding a new tool entry.
+  [tools-reference › Tools reference](https://code.claude.com/docs/en/tools-reference)
 
-  | Tool | Description | Permission required |
-  | :- | :- | :- |
-  | `Skill` | Executes a skill within the main conversation | Yes |
+  | Tool | Description |
+  | :- | :- |
+  | `Skill` | Executes a [skill](https://code.claude.com/docs/en/skills#control-who-invokes-a-skill). Can ask for your approval before running a skill that sets `allowed-tools`, `disallowed-tools`, or `hooks`, or a [skill from an MCP server](https://code.claude.com/docs/en/mcp#approvals-for-mcp-skills) |
 
 ## Where the name goes
 
@@ -80,8 +79,17 @@ Controlling who can invoke a skill and invoking one: the invocation fields, wher
   `/code-review`, or one whose arguments may start with another command, such as `/loop`, expansion ends there. That
   token and everything after it become the argument text for every expanded skill.
   [skills › Stack several skills in one message](https://code.claude.com/docs/en/skills#stack-several-skills-in-one-message)
-- Some features are only available in the CLI. For commands and skills, the CLI supports all of them and the VS Code
-  extension a subset (type `/` to see what is available). [vs-code › VS Code extension vs. Claude Code CLI](https://code.claude.com/docs/en/vs-code#vs-code-extension-vs-claude-code-cli)
+- Some commands are available only in the CLI, not in the VS Code extension. To use them, run the CLI in VS Code's
+  terminal.
+  [vs-code-settings › VS Code extension vs. Claude Code CLI](https://code.claude.com/docs/en/vs-code-settings#vs-code-extension-vs-claude-code-cli)
+- The built-in `/ship` and `/steward` commands start only from a line that you type at the Claude Code prompt, not
+  from `claude -p` or from a program.
+  [ship-command-troubleshooting › /ship or /steward printed a message and didn't start](https://code.claude.com/docs/en/ship-command-troubleshooting#/ship-or-/steward-printed-a-message-and-didn’t-start)
+- When another command, such as a plugin's, has the same name as `/ship` or `/steward`, nothing starts and the
+  message begins `Nothing started. /ship is a command built into Claude Code`, or the same for `/steward`. To run the
+  built-in command, type the same line again. To run the other one, follow the message, which gives its name or says
+  where to find it.
+  [ship-command-troubleshooting › /ship or /steward printed a message and didn't start](https://code.claude.com/docs/en/ship-command-troubleshooting#/ship-or-/steward-printed-a-message-and-didn’t-start)
 - In a subagent's `initialPrompt`, which is auto-submitted as the first user turn when that agent runs as the main
   session agent (via `--agent` or the `agent` setting), commands and skills are processed (plugin subagents ignore
   `initialPrompt`).
@@ -123,12 +131,10 @@ Controlling who can invoke a skill and invoking one: the invocation fields, wher
 
 - When a session starts with a skill named `verify` or `simplify` in place, Claude Code's commit instructions tell
   Claude to run it right before each commit, except for changes to docs or tests. Claude gets that instruction when
-  all of these hold at the start of the session:
+  these conditions hold at the start of the session:
   [skills › Run your checks before each commit](https://code.claude.com/docs/en/skills#run-your-checks-before-each-commit)
-  - **Location**: the skill loads from the enterprise, personal, project, or additional-directory location, or from
-    a `.claude/commands/` file with that name. The recipe that `/verify` records at your repo root is a project
-    skill, so it counts. The bundled `/verify` and `/simplify`, plugin skills, and skills from your claude.ai
-    account don't count.
+  - **Location**: the skill, or a `.claude/commands/` file with the same name, loads from the enterprise, personal,
+    or project location. Bundled skills, plugin skills, and skills from your claude.ai account don't count.
   - **Invocation**: Claude can invoke the skill. With `disable-model-invocation: true`, for example, Claude doesn't
     get the instruction.
   - **Git instructions**: you haven't turned off
@@ -158,6 +164,7 @@ Controlling who can invoke a skill and invoking one: the invocation fields, wher
   | `managed-agents-onboard <quickstart-name>` | Build one of the Console's quickstart templates, such as `deep-researcher`. If you give one word that isn't a template name, Claude lists the valid names |
   | `managed-agents-secure [<agent-id>]` | Read the settings of one Managed Agent and report where they match the [Secure your Managed Agents deployment](https://platform.claude.com/docs/en/managed-agents/secure-deployment) guide or differ from it. Requires the [`ant` CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart) |
   | `prompt-audit` | Flag instructions written for older models in your prompts, skills, and tool descriptions and propose fixes as a diff |
+  | `harness-audit` | Flag agent harness code written for older models, such as loop limits, subagents, or context management, and propose fixes as a diff |
   | `cost-optimize` | Profile where your project's Claude API spend goes and propose savings from options such as prompt caching, trimming unneeded input and output tokens, batch processing, effort, and model choice, one change at a time |
   | `latency-optimize` | Find where the time goes in your existing Claude API code and propose changes that reduce how long people wait |
   | `build-eval` | Build an eval set for your Claude-powered app |
@@ -166,8 +173,8 @@ Controlling who can invoke a skill and invoking one: the invocation fields, wher
 
 ## Non-interactive runs
 
-- In `-p` mode, user-invoked skills and custom commands work. Include `/skill-name` in the prompt string and Claude
-  Code expands it before running. [headless › Create a commit](https://code.claude.com/docs/en/headless#create-a-commit)
+- In `-p` mode, user-invoked skills and custom commands work: to run one, start the prompt with `/skill-name`.
+  Skills from MCP servers aren't supported. [headless › Create a commit](https://code.claude.com/docs/en/headless#create-a-commit)
 - In GitHub Actions, the `prompt` input of `anthropics/claude-code-action` accepts a skill invocation as well as
   plain text. [github-actions › Run a skill](https://code.claude.com/docs/en/github-actions#run-a-skill)
   - For a skill in your repository's `.claude/skills/` directory, run `actions/checkout` before the
@@ -207,11 +214,11 @@ Controlling who can invoke a skill and invoking one: the invocation fields, wher
             claude_args: '--allowedTools "mcp__github_inline_comment__create_inline_comment"'
   ```
 
-- In that workflow, `--comment` makes Claude post its review on the pull request, as an inline comment on each issue
-  or one summary comment when it finds none; without it, Claude posts nothing and the findings are in the workflow
-  run log. Keep the `claude_args` line even though the skill's own `allowed-tools` frontmatter names the same tool,
-  because the Claude Code GitHub Action starts the MCP server that posts inline comments only when `--allowedTools`
-  in `claude_args` names it. [github-actions › Run a skill](https://code.claude.com/docs/en/github-actions#run-a-skill)
+- In that workflow, keep the `--comment` flag to get the review on the pull request, as an inline comment on each
+  issue that Claude finds or one summary comment when it finds none. Keep the `claude_args` line even though the
+  skill's own `allowed-tools` frontmatter names the same tool, because the Claude Code GitHub Action starts the MCP
+  server that posts inline comments only when `--allowedTools` in `claude_args` names it.
+  [github-actions › Run a skill](https://code.claude.com/docs/en/github-actions#run-a-skill)
 - On public repositories, GitHub withholds secrets from runs triggered by fork pull requests, so that review runs
   only on pull requests from branches in the same repository. Claude skips draft and closed pull requests, pull
   requests it judges not to need a review, such as automated or trivial ones, and pull requests that already have a
@@ -226,5 +233,5 @@ Controlling who can invoke a skill and invoking one: the invocation fields, wher
 - For a monitor with `"on-skill-invoke:<skill>"`, whether `<skill>` is the bare or the namespaced skill name, whether
   a run Claude invokes counts as the skill running, and whether the monitor restarts on a later run.
   [plugins/manifest-reference › `monitors`](https://code.claude.com/docs/en/plugins/manifest-reference#monitors)
-- Whether Claude can invoke skills on its own in `-p` mode; the source says only that user-invoked skills work there.
-  [headless › Create a commit](https://code.claude.com/docs/en/headless#create-a-commit)
+- Whether a `verify` or `simplify` skill from an added directory counts for the commit instruction.
+  [skills › Run your checks before each commit](https://code.claude.com/docs/en/skills#run-your-checks-before-each-commit)

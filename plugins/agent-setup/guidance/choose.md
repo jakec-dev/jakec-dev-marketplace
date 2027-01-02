@@ -26,6 +26,7 @@ Picking the kind of Claude tool that fits a goal, before writing anything.
 - An external system: a CLI or MCP, with a skill for using it
 - The same setup in another repository: a plugin
 - Instructions shipped in a plugin are skills
+- A skill published with both a plugin and an MCP server goes in one of them
 
 ## The instruction file the repository already uses
 
@@ -53,7 +54,7 @@ Picking the kind of Claude tool that fits a goal, before writing anything.
   [memory › Choose which instruction files load](https://code.claude.com/docs/en/memory#choose-which-instruction-files-load)
 - In sessions where you used `/plugin` to disable the built-in plugin that reads `AGENTS.md`, or, in some cases, in
   your first session after you upgrade from a version that couldn't read `AGENTS.md` directly, Claude reads
-  `CLAUDE.md` files only. "To give Claude your `AGENTS.md` in any of them, import it from a `CLAUDE.md`."
+  `CLAUDE.md` files only. "To give Claude your `AGENTS.md` in any of these sessions, import it from a `CLAUDE.md`."
   [memory › When AGENTS.md support is unavailable](https://code.claude.com/docs/en/memory#when-agents-md-support-is-unavailable)
 - To keep `AGENTS.md` as the one file every tool shares while adding Claude-specific instructions, put an
   `@AGENTS.md` import in a `CLAUDE.md` next to it, with the Claude-specific instructions below the import:
@@ -68,8 +69,9 @@ Picking the kind of Claude tool that fits a goal, before writing anything.
 
   [memory › Share one file with other coding tools](https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools)
 - Evidence: eval case agents-md-instruction
-- Check: where a repository relies on `AGENTS.md`, does each `CLAUDE.md` or `CLAUDE.local.md` that Claude would read
-  instead import `@AGENTS.md`, unless it is one person's `CLAUDE.local.md` and they set `claude-md-and-agents-md`?
+- Check: where a repository relies on `AGENTS.md` and has a `CLAUDE.md` or `CLAUDE.local.md` that Claude would read
+  instead, does one of those files import `@AGENTS.md`, or is `CLAUDE.md` a symlink to it, unless the only such file is
+  one person's `CLAUDE.local.md` and they set `claude-md-and-agents-md`?
 
 ## Must happen every time: a hook
 
@@ -80,8 +82,8 @@ Picking the kind of Claude tool that fits a goal, before writing anything.
 - For CLAUDE.md: "If the instruction is something that must run at a specific point, such as before every commit or
   after each file edit, write it as a hook instead."
   [memory › Claude isn't following my CLAUDE.md](https://code.claude.com/docs/en/memory#claude-isn’t-following-my-claude-md)
-- "If something has to happen every time, make it a hook, a deny rule, or a managed setting. `CLAUDE.md` is for
-  guidelines, and Claude is allowed to decide a guideline doesn't apply." A deny rule holds for the form it matches;
+- "For a rule you don't want left to Claude's judgment, use a hook, a deny rule, or a managed setting. `CLAUDE.md` is
+  for guidelines, and Claude is allowed to decide a guideline doesn't apply." A deny rule holds for the form it matches;
   a Bash command Claude writes another way is covered under "A rule on a command's text" below.
   [best-practices › Enforce the rules that can't have exceptions](https://code.claude.com/docs/en/best-practices#enforce-the-rules-that-cant-have-exceptions)
 - For managed settings and a managed CLAUDE.md: "Settings rules are enforced by the client regardless of what
@@ -92,34 +94,34 @@ Picking the kind of Claude tool that fits a goal, before writing anything.
   PreToolUse hook returns: a matching deny rule blocks the call", and "A hook that exits with code 2 stops the tool
   call before permission rules are evaluated". A mod that handles `tool.check` answers after the `PreToolUse` hooks
   have run. With managed settings or a `managed-mcp.json` file, or a Team or Enterprise `/login` as the session's
-  credential, by default "A call that a deny rule refuses stays refused", and "A call that a `PreToolUse` hook blocked
-  stays blocked, whichever settings file the hook comes from." Without managed settings, a `managed-mcp.json` file and
-  a Team or Enterprise `/login`, the mod can approve a call that a deny rule refuses or a `PreToolUse` hook blocked; a
+  credential, by default, when a mod that isn't your organization's approves Claude's call, "A call that a deny rule
+  refuses stays refused", and "A call that a `PreToolUse` hook blocked stays blocked, whichever settings file the hook
+  comes from." Without managed settings, a `managed-mcp.json` file and a Team or Enterprise `/login`, "the mod can
+  approve a call that a `PreToolUse` hook blocked, and some calls that a deny rule refuses"; a
   session that runs on an API key or a long-lived `CLAUDE_CODE_OAUTH_TOKEN` isn't using that login, even when that
   login is stored.
   [permissions › Precedence among rules, hooks, and mods](https://code.claude.com/docs/en/permissions#precedence-among-rules-hooks-and-mods)
-- Check: no instruction in CLAUDE.md, a rule or a skill is something that must hold every time or run at a fixed
-  point; each such requirement is a hook, or, to stop a tool call, a permission deny rule, backed as "A rule on a
-  command's text" asks where Claude could write the command another way.
+- Check: is each requirement that must hold every time or run at a fixed point a `command`, `http` or `mcp_tool` hook,
+  or, to stop a tool call, a permission deny rule, backed as "A rule on a command's text" asks where Claude could write
+  the command another way, rather than only an instruction in CLAUDE.md, a rule or a skill?
 
 ## Never-rules are deny rules or hooks, not auto mode
 
 - "`deny` rules hold in every permission mode, including auto and `bypassPermissions`, which is exactly why the
-  `.env` rule belongs there." "Auto mode is a classifier model judging each action rather than a hard rule. It's good
-  at that, but like any judgment call it can be wrong. You can also tune what it treats as risky, and your org can
-  turn it off entirely, so your "never" rules belong in deny rules or hooks."
+  `.env` rule belongs there." "Auto mode is a classifier model that judges actions. It's good at that, but like any
+  judgment call it can be wrong. You can also tune what it treats as risky, and your org can turn it off entirely, so
+  your "never" rules belong in deny rules or hooks."
   [best-practices › Limit access with permission rules and the sandbox](https://code.claude.com/docs/en/best-practices#limit-access-with-permission-rules-and-the-sandbox)
   Without managed settings, a `managed-mcp.json` file and a Team or Enterprise `/login`, an installed mod that handles
-  `tool.check` can still approve a call that a deny rule refuses or a `PreToolUse` hook blocked
+  `tool.check` can still approve a call that a `PreToolUse` hook blocked, and some calls that a deny rule refuses
   ([permissions › Precedence among rules, hooks, and mods](https://code.claude.com/docs/en/permissions#precedence-among-rules-hooks-and-mods)).
-- "Deny and ask rules and `PreToolUse` hooks apply before the classifier sees anything, so a deny rule blocks in auto
-  mode exactly like it does everywhere else." A boundary you state in conversation, such as `don't push until I've
-  reviewed`, is one the classifier treats as a block signal, but "It's still a model reading the transcript, and the
+- A boundary you state in conversation, such as `don't push until I've reviewed`, is one the classifier treats as a
+  block signal, but "It's still a model reading the transcript, and the
   sentence can get lost when the conversation compacts, so anything that matters belongs in a deny rule."
   [best-practices › Change the permission mode](https://code.claude.com/docs/en/best-practices#change-the-permission-mode)
 - For auto mode, the documentation's boundaries table gives `permissions.deny` for "Never run the action", which
-  "Blocks before the classifier is consulted. Neither the classifier nor user intent can override it", and says "Use
-  an ask or deny rule for a durable guarantee."
+  "Blocks before the classifier is consulted. Neither the classifier nor user intent can override it". For a one-off
+  boundary stated in conversation, it says: "To keep the boundary from being lost, use an ask or deny rule instead."
   [auto-mode-config › Add a human checkpoint](https://code.claude.com/docs/en/auto-mode-config#add-a-human-checkpoint)
 - Check: is every action that must never happen held by a deny rule or a hook, rather than left to the auto mode
   classifier or to a boundary stated in conversation, and, without managed settings, a `managed-mcp.json` file and a
@@ -127,9 +129,9 @@ Picking the kind of Claude tool that fits a goal, before writing anything.
 
 ## A standing checkpoint before an action: an ask rule
 
-- "The most direct mechanism is `permissions.ask`." Content-scoped ask rules like the ones below "always force a
-  permission prompt, even in auto mode, because an explicit ask rule is your stated intent to be prompted for that
-  action." Add the rules in your settings:
+- For auto mode: "The most direct mechanism is `permissions.ask`. The ask rules below are evaluated before the
+  classifier, so by default you see a prompt." "The classifier cannot auto-approve a matching action." Add the rules
+  in your settings:
 
   ```json
   {
@@ -145,6 +147,9 @@ Picking the kind of Claude tool that fits a goal, before writing anything.
   A boundary stated in conversation instead is one-off, as "Never-rules are deny rules or hooks, not auto mode" says,
   and a push written another way isn't matched, as "A rule on a command's text" says.
   [auto-mode-config › Add a human checkpoint](https://code.claude.com/docs/en/auto-mode-config#add-a-human-checkpoint)
+- Without managed settings, a `managed-mcp.json` file and a Team or Enterprise `/login`, a call that a mod approves can
+  skip the prompt from an ask rule or a `PreToolUse` hook.
+  [permissions › Precedence among rules, hooks, and mods](https://code.claude.com/docs/en/permissions#precedence-among-rules-hooks-and-mods)
 - Check: is each action that needs a durable checkpoint, not one stated in conversation, held by a content-scoped
   `permissions.ask` rule or, for a check on the full command text, a `PreToolUse` hook, with an ask rule backed as "A
   rule on a command's text" asks where Claude could write the command another way?
@@ -153,13 +158,13 @@ Picking the kind of Claude tool that fits a goal, before writing anything.
 
 - "Most of the time, you want Claude to decide. Almost every guideline has exceptions, and current models are good at
   reading the code in front of them and judging whether a guideline fits the situation." "The deterministic kind is
-  for when you want to make sure certain things *always* happen (or never happen), no matter what the model decides."
+  for a rule you don't want left to Claude's judgment."
   [best-practices › Deterministic and non-deterministic instructions](https://code.claude.com/docs/en/best-practices#deterministic-and-non-deterministic-instructions)
 - "Don't overdo it, though: a hook is for a rule with *zero* exceptions, and `Prefer named exports` has plenty, so
   that one stays in `CLAUDE.md`."
   [best-practices › Enforce steps with hooks](https://code.claude.com/docs/en/best-practices#enforce-steps-with-hooks)
-- Check: is each new hook a rule with zero exceptions, with any guideline that has exceptions, such as
-  `Prefer named exports`, left as an instruction?
+- Check: does each new hook that enforces a rule enforce one with zero exceptions, with any guideline that has
+  exceptions, such as `Prefer named exports`, left as an instruction?
 
 ## A rule on a command's text: keep it, and add a PreToolUse hook
 
@@ -176,20 +181,23 @@ Picking the kind of Claude tool that fits a goal, before writing anything.
   | `Bash(rm *)` | `rm -rf build/` | `/bin/rm -rf build/`, `bash -c 'rm -rf build/'` |
   | `Bash(git push *)` | `git push origin main` | `git -C . push origin main`, `git -c push.default=current push origin main` |
 
-  "Your other rules and the permission mode decide the commands in the last column." "For filesystem and network
+  "Your other rules and the permission mode decide the commands in the last column." PowerShell rules aren't a security
+  boundary either. "For filesystem and network
   enforcement that doesn't depend on the command text, use sandboxing. To inspect the full command text with your own
   logic before it runs, use a PreToolUse hook." A hook narrowed with `if` is best-effort, so "use the permission
-  system rather than a hook to enforce a hard allow or deny"
+  system rather than a hook to enforce an allow or deny"
   ([hooks › How `if` patterns match Bash commands](https://code.claude.com/docs/en/hooks#bash-if-matching)).
   [permissions › What a Bash rule doesn't match](https://code.claude.com/docs/en/permissions#bash-rule-limits)
 - For an `ask` rule such as `Bash(git push *)`, a push written as `git -C <dir> push` or `git -c <key>=<value> push`
   doesn't match the rule, so it isn't checkpointed. "For a checkpoint that inspects the full command text, add a
   PreToolUse hook."
   [auto-mode-config › Add a human checkpoint](https://code.claude.com/docs/en/auto-mode-config#add-a-human-checkpoint)
-- Bash permission patterns that try to constrain command arguments are fragile: `Bash(curl http://github.com/ *)`
-  won't match options before the URL, a different protocol, redirects or variables. More reliable options:
+- Bash permission patterns that try to constrain command arguments are fragile: if you allow
+  `Bash(curl http://github.com/*)`, the rule doesn't pre-approve a request with options before the URL, a different
+  protocol, a redirect or a variable. More reliable options:
   - Use deny rules to stop `curl`, `wget` and similar commands, then `WebFetch(domain:github.com)` permission for
-    allowed domains, paired with the sandbox network allowlist when the restriction must hold.
+    allowed domains, paired with the sandbox network allowlist, since a deny rule doesn't match the same program by
+    path or inside `sh -c`.
   - A `PreToolUse` hook that validates URLs in Bash commands and blocks disallowed domains.
   - `CLAUDE.md` guidance describing allowed `curl` patterns: it "shapes what Claude tries but doesn't enforce a
     boundary, so pair it with one of the options above".
@@ -197,15 +205,15 @@ Picking the kind of Claude tool that fits a goal, before writing anything.
   Using WebFetch alone doesn't prevent network access: if Bash is allowed, Claude can still use `curl`, `wget` or
   other tools to reach any URL.
   [permissions › Read-only commands](https://code.claude.com/docs/en/permissions#read-only-commands)
-- "Rules match tool calls, not intent": a `Read` deny rule catches `cat .env`, "because Claude Code recognizes the
-  common file-reading commands", but "It won't catch a script that opens the file." The sandbox confines Claude's
-  shell commands and "picks up your `Read` deny rules and `WebFetch(domain:...)` rules too, so for anything
-  security-related you want both."
+- "Rules match tool calls, not intent": Claude Code also applies a `Read` deny rule "to some Bash commands, such as
+  `cat .env`", but "The rule doesn't apply to a script that opens the file." "A `WebFetch` deny rule for a domain does
+  nothing about `curl` to that same domain, unless the sandbox is on." The sandbox limits Claude's shell commands on
+  macOS, Linux and WSL2, and picks up your `Read` deny rules and `WebFetch(domain:...)` rules too.
   [best-practices › Limit access with permission rules and the sandbox](https://code.claude.com/docs/en/best-practices#limit-access-with-permission-rules-and-the-sandbox)
 - Check: where a deny or ask rule guards a command Claude could write another way, or constrains its arguments, is the
-  rule backed by a `PreToolUse` hook that inspects the full command text, or by the sandbox for filesystem or network
-  enforcement that doesn't depend on the command text, and does a deny rule that guards a secret or a domain have the
-  sandbox on alongside it?
+  rule backed by a `PreToolUse` hook that inspects the full command text, or by the sandbox in strict mode
+  (write-settings.md) for filesystem or network enforcement that doesn't depend on the command text, and does a deny
+  rule that guards a secret or a domain have that sandbox on alongside it?
 
 ## Every session needs it: CLAUDE.md
 
@@ -216,7 +224,7 @@ Picking the kind of Claude tool that fits a goal, before writing anything.
   On project structure the pages disagree: best-practices says to write down only what isn't in the repo, so
   architecture and file layout stay out of CLAUDE.md
   ([best-practices › What you can stop doing](https://code.claude.com/docs/en/best-practices#what-you-can-stop-doing)).
-- Check: the instruction applies in every session, whatever part of the codebase Claude works in.
+- Check: does the instruction apply in every session, whatever part of the codebase Claude works in?
 
 ## Context that never changes: CLAUDE.md, not a hook
 
@@ -229,7 +237,7 @@ Picking the kind of Claude tool that fits a goal, before writing anything.
   that produces dynamic output, like `git log --oneline -5`". For a hook that injects context on every session start:
   "For injecting context on every session start, consider using CLAUDE.md instead."
   [hooks-guide › Re-inject context after compaction](https://code.claude.com/docs/en/hooks-guide#re-inject-context-after-compaction)
-- After compaction, a project-root CLAUDE.md and unscoped rules are "Re-injected from disk", while "Context that hooks
+- After compaction, a project-root CLAUDE.md and unscoped rules are "Reloaded from disk", while "Context that hooks
   added earlier" is "Summarized with the rest of the conversation".
   [context-window › What survives compaction](https://code.claude.com/docs/en/context-window#what-survives-compaction)
 - Check: is text that never changes held in CLAUDE.md or a rule rather than injected by a hook, with a hook kept for
@@ -247,12 +255,12 @@ Picking the kind of Claude tool that fits a goal, before writing anything.
   | Approach | File location | Loads when | Use when |
   | :- | :- | :- | :- |
   | Per-directory `CLAUDE.md` | Inside the directory, alongside its code | At launch when started from that directory, or on demand | Directory owners maintain their own conventions; instructions are versioned with the code |
-  | Path-scoped rule in `.claude/rules/` | Central `.claude/` at the repo root | When Claude works with a file matching the rule's `paths:` glob | You want all conventions in one place, or the same rule applies to many scattered paths |
+  | Path-scoped rule in `.claude/rules/` | Central `.claude/` at the repo root | [On demand](https://code.claude.com/docs/en/memory#path-specific-rules), such as when Claude uses the Read, Write, or Edit tool on a file matching the rule's `paths:` glob | You want all conventions in one place, or the same rule applies to many scattered paths |
 
   [large-codebases › Choose between per-directory CLAUDE.md and path-scoped rules](https://code.claude.com/docs/en/large-codebases#choose-between-per-directory-claude-md-and-path-scoped-rules)
 - Evidence: eval case scattered-paths-rule
-- Check: an instruction that matters for only some files is scoped to them, and the choice between the two follows
-  the table's "Use when" column.
+- Check: is an instruction that matters for only some files scoped to them, and does the choice between the two follow
+  the table's "Use when" column?
 
 ## Needed sometimes, or a procedure: a skill
 
@@ -265,7 +273,7 @@ Picking the kind of Claude tool that fits a goal, before writing anything.
   start on its own, "A long release procedure sitting in a skill doesn't weigh on your unrelated bug fix the way it
   would in `CLAUDE.md`."
   [best-practices › Put team procedures in skills](https://code.claude.com/docs/en/best-practices#put-team-procedures-in-skills)
-- Check: no multi-step procedure or occasional reference material sits in CLAUDE.md or a rule without `paths`.
+- Check: are CLAUDE.md and the rules without `paths` free of multi-step procedures and occasional reference material?
 
 ## Context Claude would otherwise explore for: a skill
 
@@ -296,17 +304,18 @@ Picking the kind of Claude tool that fits a goal, before writing anything.
   [scheduled-tasks › Run a prompt repeatedly with /loop](https://code.claude.com/docs/en/scheduled-tasks#run-a-prompt-repeatedly-with-/loop)
   [skills › Run your checks before each commit](https://code.claude.com/docs/en/skills#run-your-checks-before-each-commit)
 - Check: does each skill with side effects, or whose timing you want to control, such as one that commits, deploys or
-  sends something, set `disable-model-invocation: true`? A skill meant for subagent preload, scheduled-task or
-  `/loop` runs, or the commit-time `verify` instruction does not set it.
+  sends something, set `disable-model-invocation: true`, unless it is meant for subagent preload, scheduled-task or
+  `/loop` runs, or the commit-time `verify` or `simplify` instruction?
 
 ## Background knowledge is a skill only Claude invokes
 
 - With `user-invocable: false`, "Only Claude can invoke the skill. Use this for background knowledge that isn't
   actionable as a command." Claude Code hides it from the `/` menu and doesn't run it when you type `/name`; its
-  description stays in context ("Description always in context, full skill loads when invoked").
+  description stays in context ("Description in context, full skill loads when invoked").
   [skills › Control who invokes a skill](https://code.claude.com/docs/en/skills#control-who-invokes-a-skill)
   [skills › Frontmatter reference](https://code.claude.com/docs/en/skills#frontmatter-reference)
-- Check: use `user-invocable: false` for a skill that holds only background knowledge, with no action a user would run.
+- Check: does a skill that holds only background knowledge, with no action a user would run, set
+  `user-invocable: false`?
 
 ## About the response, not the project: an output style
 
@@ -314,7 +323,8 @@ Picking the kind of Claude tool that fits a goal, before writing anything.
   response itself and you might want it off again: length, format, how much Claude explains, or a different role
   such as a writing assistant."
   [features-overview › Compare similar features](https://code.claude.com/docs/en/features-overview#compare-similar-features)
-- Check: CLAUDE.md holds no instructions about response length, format or role.
+- Check: is CLAUDE.md free of instructions about Claude's response length, format or role that you might want to turn
+  off again?
 
 ## Side work that returns a summary: a subagent
 
@@ -326,8 +336,8 @@ Picking the kind of Claude tool that fits a goal, before writing anything.
 - The documentation's own subagent cases: tasks that produce verbose output you don't need in your main context,
   that need specific tool restrictions or permissions, or that are self-contained and can return a summary.
   [sub-agents › Choose between subagents and main conversation](https://code.claude.com/docs/en/sub-agents#choose-between-subagents-and-main-conversation)
-- For independent investigations, several subagents can work at once, and this "works best when the research paths
-  don't depend on each other."
+- "For independent investigations, spawn multiple subagents to work simultaneously": "Each subagent explores its area
+  independently, then Claude synthesizes the findings."
   [sub-agents › Run parallel research](https://code.claude.com/docs/en/sub-agents#run-parallel-research)
   In the documentation's comparison of ways to run agents in parallel, subagents are "Delegated workers inside one
   session".
@@ -458,15 +468,15 @@ Picking the kind of Claude tool that fits a goal, before writing anything.
   the server." "Skills give Claude knowledge about how to use those tools effectively, plus workflows you can
   trigger with `/<name>`."
   [features-overview › Compare similar features](https://code.claude.com/docs/en/features-overview#compare-similar-features)
-- Check: an external system with a CLI is reached through its CLI where that's the easiest way in, one without
-  through MCP, and knowledge about how to use its tools, and workflows, lives in a skill, not in the connection.
+- Check: is an external system with a CLI reached through its CLI where that's the easiest way in, and one without
+  through MCP, and does knowledge about how to use its tools live in a skill?
 
 ## The same setup in another repository: a plugin
 
 - "Use plugins when you want to reuse the same setup across multiple repositories or distribute to others via a
   marketplace."
   [features-overview › Match features to your goal](https://code.claude.com/docs/en/features-overview#match-features-to-your-goal)
-- Check: a setup copied into a second repository is proposed as a plugin instead.
+- Check: is a setup that a second repository needs packaged as a plugin instead of copied?
 
 ## Instructions shipped in a plugin are skills
 
@@ -474,3 +484,21 @@ Picking the kind of Claude tool that fits a goal, before writing anything.
   root, and `claude plugin validate` warns `CLAUDE.md at the plugin root is not loaded as project context`."
   [plugins/components › Skills](https://code.claude.com/docs/en/plugins/components#skills)
 - Check: does a plugin that must carry instructions hold them in a skill, not in a plugin-root `CLAUDE.md`?
+
+## A skill published with both a plugin and an MCP server goes in one of them
+
+- "If you publish both a plugin and an MCP server, put a skill in the plugin when the skill is the same for every
+  user. Serve a skill from the server when the skill's content depends on the user's account with your service, such
+  as the account's organization, role, or settings. To get a plugin skill, users who connect to your server need the
+  plugin too."
+  [mcp › Choose between plugin skills and MCP skills](https://code.claude.com/docs/en/mcp#choose-between-plugin-skills-and-mcp-skills)
+- "Put each skill in either the plugin or the server, because a skill in both can appear twice. For example, if
+  `my-plugin` and a server that users add as `docs` both have a `pdf` skill, users and Claude can see `my-plugin:pdf`
+  and `docs:pdf`."
+  [mcp › Choose between plugin skills and MCP skills](https://code.claude.com/docs/en/mcp#choose-between-plugin-skills-and-mcp-skills)
+- Before you serve an MCP skill, check its requirements and limits, for example: "have the server list every file in
+  the skill with its SHA-256 digest, as the Skills extension describes". "You can use the `allowed-tools` field and `!`
+  commands in a plugin skill, but not in an MCP skill."
+  [mcp › Choose between plugin skills and MCP skills](https://code.claude.com/docs/en/mcp#choose-between-plugin-skills-and-mcp-skills)
+- Check: where a plugin and an MCP server are published together, is each skill in only one of them, in the plugin
+  when it is the same for every user and served from the server when its content depends on the user's account?

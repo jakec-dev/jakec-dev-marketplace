@@ -20,6 +20,10 @@ Knowing the settings files, which sources load and how they combine.
 
 - The terminal, the VS Code and JetBrains extensions and the desktop app all read the same settings files.
   [settings › Settings files and precedence](https://code.claude.com/docs/en/settings#page-title)
+- Permission rules, hooks and environment variables are Claude Code settings that the VS Code extension shares with the
+  CLI. Set them in `~/.claude/settings.json`, share them with your team, or set them for an organization with managed
+  settings.
+  [vs-code-settings › VS Code extension settings and shortcuts](https://code.claude.com/docs/en/vs-code-settings#page-title)
 - Claude Code reads settings from four files, and an organization can also deliver managed settings from the
   claude.ai console. Each source has a scope: the set of people and projects a setting saved in it applies to, whether
   that's only you, everyone in a project, or everyone in your organization. In the File column, `~/.claude` is the
@@ -46,7 +50,7 @@ Knowing the settings files, which sources load and how they combine.
   | File | Scope | Commit | What it does | Reference |
   | - | - | - | - | - |
   | `settings.json` | Project and global | ✓ | Permissions, hooks, env vars, model defaults | [Settings](https://code.claude.com/docs/en/settings) |
-  | `settings.local.json` | Project only | | Your personal overrides, gitignored when Claude Code saves a setting to it | [Settings scopes](https://code.claude.com/docs/en/settings#compare-the-scope-of-each-settings-file) |
+  | `settings.local.json` | Project only | | Your personal overrides, gitignored when Claude Code saves a setting to it | [Settings scopes](https://code.claude.com/docs/en/settings#where-settings-live) |
   | `~/.claude.json` | Global only | | App state, account details, UI toggles, personal MCP servers. If it's missing, Claude Code creates it when you start a session or run a subcommand such as `claude auth status`, but not for `--version` or `--help`. | [Global config](https://code.claude.com/docs/en/settings-reference#global-config-settings) |
 
 ## Finding, creating and sharing the files
@@ -56,9 +60,8 @@ Knowing the settings files, which sources load and how they combine.
   committed; if not, create it at `.claude/settings.json` in the project folder.
   [settings › Find or create your settings files](https://code.claude.com/docs/en/settings#find-or-create-your-settings-files)
 - User and project local files: create them yourself, or let Claude Code create them. It writes
-  `~/.claude/settings.json` the first time you change an option in the `/config` menu that it stores in user settings,
-  such as the theme, and `.claude/settings.local.json` the first time you give a standing approval on a permission
-  prompt.
+  `~/.claude/settings.json` when you save a user setting, such as the theme, and `.claude/settings.local.json` when you
+  give a standing approval on a permission prompt.
   [settings › Find or create your settings files](https://code.claude.com/docs/en/settings#find-or-create-your-settings-files)
 - On Windows, `~/.claude` means `%USERPROFILE%\.claude`. To keep the home-directory files somewhere else, set
   [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/en/env-vars); Claude Code then stores your settings, session
@@ -73,7 +76,7 @@ Knowing the settings files, which sources load and how they combine.
   [settings › Share settings with your team](https://code.claude.com/docs/en/settings#share-settings-with-your-team)
 - To change a setting for yourself in one project without changing it for your teammates, save it in
   `.claude/settings.local.json` inside the project. Claude Code applies that file over the committed
-  `.claude/settings.json`, so if your team's file sets `"model": "claude-sonnet-5"` and you want Opus, put
+  `.claude/settings.json`, so if the committed file sets `"model": "claude-sonnet-5"` and you want Opus, put
   `"model": "claude-opus-5-5"` in your local file and only your sessions change.
   [settings › Keep personal settings out of a repository](https://code.claude.com/docs/en/settings#keep-personal-settings-out-of-a-repository)
 - Claude Code writes `.claude/settings.local.json` too and keeps it out of your commits. The first time it writes the
@@ -100,7 +103,9 @@ Knowing the settings files, which sources load and how they combine.
   isn't owned by your user.
   [settings › Where Claude Code keeps the local file in a git repository](https://code.claude.com/docs/en/settings#where-claude-code-keeps-the-local-file-in-a-git-repository)
 - Claude Code still reads a local file that an earlier version of Claude Code left in the starting directory, alongside
-  the root file. Where both set the same key, the root's value applies, and permission rules from both files apply.
+  the root file. Where both set the same single-value key, such as `model`, the root file's value applies. Permission
+  rules from both files combine unless
+  [managed settings](https://code.claude.com/docs/en/permissions#managed-settings) restrict them.
   [settings › Where Claude Code keeps the local file in a git repository](https://code.claude.com/docs/en/settings#where-claude-code-keeps-the-local-file-in-a-git-repository)
 - Paths in the file don't anchor at the repository root: a permission rule that starts with `/` or a relative sandbox
   path [anchors at the session's primary working directory](https://code.claude.com/docs/en/permissions#read-and-edit)
@@ -145,9 +150,14 @@ Knowing the settings files, which sources load and how they combine.
   [agent-view › Settings, plugins, and MCP servers](https://code.claude.com/docs/en/agent-view#settings-plugins-and-mcp-servers)
   and [cli-reference › CLI commands](https://code.claude.com/docs/en/cli-reference#cli-commands)
 - If you start the agent team lead with `--setting-sources`, teammates load from the same restricted list of sources.
-  A split-pane teammate also gets your `--settings` value.
-  [agent-teams › Context and communication](https://code.claude.com/docs/en/agent-teams#context-and-communication)
+  Settings you pass with `--settings`, such as an `env` value or `permissions.allow` rules, also reach each split-pane
+  teammate.
+  [agent-teams › Context and communication](https://code.claude.com/docs/en/agent-teams#context-and-communication),
+  [agent-teams › Permissions](https://code.claude.com/docs/en/agent-teams#permissions)
   and [tools-reference › Task-tracking tools in subagents and agent teams](https://code.claude.com/docs/en/tools-reference#task-tracking-tools-in-subagents-and-agent-teams)
+- In bare mode (`--bare`), Claude Code still reads settings files and their
+  [permission rules](https://code.claude.com/docs/en/permissions#what-runs-before-you-trust-a-folder).
+  [headless › Start faster with bare mode](https://code.claude.com/docs/en/headless#start-faster-with-bare-mode)
 - `--restricted` starts restricted mode, which loads only [managed settings](https://code.claude.com/docs/en/managed-settings)
   and `--settings`, not the machine's user and project settings.
   [cli-reference › CLI flags](https://code.claude.com/docs/en/cli-reference#cli-flags)
@@ -158,24 +168,17 @@ Knowing the settings files, which sources load and how they combine.
   key at a higher level overrides the same key anywhere below it. Highest first: managed settings, command line,
   project local, shared project, user.
   [settings › Settings precedence](https://code.claude.com/docs/en/settings#settings-precedence)
-- Managed settings are those your organization deploys, by a `managed-settings.json` file, an MDM policy, or
-  [server-managed settings](https://code.claude.com/docs/en/server-managed-settings) from the claude.ai console.
-  Nothing in your own settings files or `--settings` overrides a managed key, and a flag such as `--model` picks only
-  from the models your organization allows. A managed [`model`](https://code.claude.com/docs/en/settings-reference#model)
-  is a starting default, not a lock; the locks are
-  [`availableModels`](https://code.claude.com/docs/en/settings-reference#availablemodels) and
-  [`deniedModels`](https://code.claude.com/docs/en/settings-reference#deniedmodels).
+- Managed settings are what your organization deploys through a `managed-settings.json` file, an MDM policy, or
+  [server-managed settings](https://code.claude.com/docs/en/server-managed-settings). Nothing in your own settings files
+  or `--settings` overrides a managed key, though a flag such as `--model` can change
+  [some managed keys](https://code.claude.com/docs/en/managed-settings#what-a-developer-can-change) for one session.
   [settings › Settings precedence](https://code.claude.com/docs/en/settings#settings-precedence)
 - An organization default model that an admin set to override user selection takes precedence over `model` in user,
-  project and local settings. `--model`, `ANTHROPIC_MODEL`, managed settings and `--settings` still take precedence
-  over it.
+  project and local settings. In the terminal, a new session still starts on the model that `--model`,
+  `ANTHROPIC_MODEL`, managed settings or `--settings` sets.
   [settings-reference › `model`](https://code.claude.com/docs/en/settings-reference#model)
   and [model-config › Organization default model](https://code.claude.com/docs/en/model-config#organization-default-model)
-- Command line: JSON you pass with `--settings <file-or-json>` when you start `claude`, for that session only. A key
-  you set there overrides the same key in your project and user settings files, and a key you leave out keeps its
-  value from those files. Other flags, such as `--model`, set one thing for the session and aren't part of this stack;
-  a key's entry on the [settings reference](https://code.claude.com/docs/en/settings-reference) says which flags
-  override it.
+- The command line level is JSON you pass with `--settings <file-or-json>` when you start `claude`, for one session.
   [settings › Settings precedence](https://code.claude.com/docs/en/settings#settings-precedence)
 - Some keys have a command line flag or an environment variable that overrides the settings value regardless of which
   file set it. Whether you can get your value back depends on the key: unset the variable or drop the flag, and check
@@ -205,6 +208,7 @@ Knowing the settings files, which sources load and how they combine.
     In one settings file, a model's `effortLevel` beats the top-level `effortLevel`. Across files, the
     highest-precedence settings file that sets either an `effortLevel` for that model or a top-level `effortLevel`
     that applies to it decides, so a managed `effortLevel` outranks one in user settings.
+    [settings-reference › `modelSettings`](https://code.claude.com/docs/en/settings-reference#modelsettings)
 - Same-name entries under `extraKnownMarketplaces` do not merge: when more than one settings file defines a
   marketplace entry under the same name, Claude Code uses the entry from the highest-precedence file whole. That entry
   replaces the lower-precedence entry and inherits none of its fields, so a redefinition can't combine one file's
@@ -223,9 +227,9 @@ Each example assumes you set
   `.claude/settings.local.json` in that project to get your value back; project local sits above shared project, so
   your teammates' sessions don't change.
   [settings › Team settings override personal settings](https://code.claude.com/docs/en/settings#team-settings-override-personal-settings)
-- Your organization's managed settings set it to `true`: nothing you put in user, project, or local settings turns tips
-  off, and neither does `--settings`, because managed is the top level. Run `/status` to see which managed source
-  applies, and ask your administrator if the policy should change.
+- Your organization's managed settings set it to `true`: that value overrides user, project and local settings and the
+  `--settings` flag. To turn the tips off, ask your administrator to change the managed value. Run `/status` to see
+  which managed source applies.
   [settings › Organization settings override everything](https://code.claude.com/docs/en/settings#organization-settings-override-everything)
 - You started the session with `claude --settings '{"spinnerTipsEnabled": true}'`: command line sits above every file
   except managed, so that session shows tips even though your files say `false`. You get your value back on the next
@@ -241,15 +245,16 @@ Each example assumes you set
   | Key | Value Claude Code honors | Notes |
   | :- | :- | :- |
   | [`disableClaudeAiConnectors`](https://code.claude.com/docs/en/settings-reference#disableclaudeaiconnectors) | `true` from any scope | Honored even when a managed source sets `false` |
+  | [`disableRemoteControl`](https://code.claude.com/docs/en/settings-reference#disableremotecontrol) | `true` from any scope | Honored even when a managed source sets `false` |
   | [`enableArtifact`](https://code.claude.com/docs/en/settings-reference#enableartifact) | `false` from any scope, and `disableArtifact: true` from any scope | Honored even when a managed source sets `true`; nothing turns the [Artifact tool](https://code.claude.com/docs/en/artifacts#disable-artifacts) back on |
   | [`isolatePeerMachines`](https://code.claude.com/docs/en/settings-reference#isolatepeermachines) | `true` from any scope | Honored even when a managed source sets `false` |
   | [`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/en/settings-reference#permissions-blockreadsoutsideworkingdirectories) | `true` from any scope | Honored even when a managed source sets `false` |
   | [`permissions.blockWritesOutsideWorkingDirectories`](https://code.claude.com/docs/en/settings-reference#permissions-blockwritesoutsideworkingdirectories) | `true` from any scope | Honored even when a managed source sets `false` |
   | [`permissions.denyInsteadOfPrompting`](https://code.claude.com/docs/en/settings-reference#permissions-denyinsteadofprompting) | `true` from `~/.claude/settings.json` or `--settings` | Honored even when a managed source sets `false` |
   | [`autoMode.classifyAllShell`](https://code.claude.com/docs/en/settings-reference#automode-classifyallshell) | `true` from `~/.claude/settings.json` or `--settings` | Honored even when a managed source sets `false` |
-  | [`remoteControlAtStartup`](https://code.claude.com/docs/en/settings-reference#remotecontrolatstartup) | `false` from `.claude/settings.json` or `.claude/settings.local.json` | Honored even when a managed source sets `true`; a project or local `true` is ignored |
+  | [`remoteControlAtStartup`](https://code.claude.com/docs/en/settings-reference#remotecontrolatstartup) | `false` from `.claude/settings.json` or `.claude/settings.local.json` | Honored even when a managed source sets `true`; a project or local `true` is ignored. For a server-managed `true`, see [Enable Remote Control for all sessions](https://code.claude.com/docs/en/remote-control#enable-remote-control-for-all-sessions) |
   | [`crossSessionInbound`](https://code.claude.com/docs/en/settings-reference#crosssessioninbound) | A stricter value from `.claude/settings.json` or `.claude/settings.local.json`, on the `accept` \< `hold` \< `refuse` ladder | Honored over managed, `--settings`, and user values; a project or local value that isn't stricter is ignored |
-  | [`useAutoModeDuringPlan`](https://code.claude.com/docs/en/settings-reference#useautomodeduringplan) | `false` from any managed source, `--settings`, `~/.claude/settings.json`, or `.claude/settings.local.json` | Honored even when the winning managed source sets `true`; a `false` in `.claude/settings.json` is ignored. See [the key's entry](https://code.claude.com/docs/en/settings-reference#useautomodeduringplan) for a file you leave out at launch |
+  | [`useAutoModeDuringPlan`](https://code.claude.com/docs/en/settings-reference#useautomodeduringplan) | `false` from any managed source, `--settings`, `~/.claude/settings.json`, or `.claude/settings.local.json` | Honored even when the winning managed source sets `true`; a `false` in `.claude/settings.json` is ignored. See [the key's entry](https://code.claude.com/docs/en/settings-reference#useautomodeduringplan) for when a user or local `false` doesn't apply |
   | [`syncClaudeAiPlugins`](https://code.claude.com/docs/en/settings-reference#syncclaudeaiplugins) | `false` from any managed source, `--settings`, `~/.claude/settings.json`, or `.claude/settings.local.json` | Honored even when the winning managed source sets `true`; a `false` in `.claude/settings.json` is ignored |
   | [`maxEffortLevel`](https://code.claude.com/docs/en/settings-reference#maxeffortlevel) | A lower cap from any scope, including `--settings` | Honored even when the managed settings Claude Code applies set a higher cap; the lowest cap applies |
 
@@ -278,17 +283,27 @@ Each example assumes you set
   root: most `.claude/` configuration is not discovered from additional directories, though a few types are loaded as
   exceptions; skills, command files and subagents also load from `--add-dir` directories.
   [permissions › Additional directories grant file access, not configuration](https://code.claude.com/docs/en/permissions#additional-directories-grant-file-access-not-configuration)
-- Directories listed in `permissions.additionalDirectories` in a settings file grant file access only and don't load
-  any of the configuration that `--add-dir` and `/add-dir` directories load.
+- The exceptions apply to directories added with `--add-dir` or `/add-dir`. To load skills, commands and subagents from
+  a `permissions.additionalDirectories` entry, list the directory in `.claude/settings.local.json`, which has
+  [trust and git conditions](https://code.claude.com/docs/en/permissions#load-skills-from-a-listed-directory).
   [permissions › Additional directories grant file access, not configuration](https://code.claude.com/docs/en/permissions#additional-directories-grant-file-access-not-configuration)
 - From directories added with `--add-dir` or `/add-dir`, these also load:
   [permissions › Additional directories grant file access, not configuration](https://code.claude.com/docs/en/permissions#additional-directories-grant-file-access-not-configuration)
 
   | Configuration | Loaded from `--add-dir` |
   | :- | :- |
-  | [Settings](https://code.claude.com/docs/en/settings) in `.claude/settings.json` and `.claude/settings.local.json` | `enabledPlugins` and [`extraKnownMarketplaces`](https://code.claude.com/docs/en/settings-reference#extraknownmarketplaces) keys only |
+  | [Settings](https://code.claude.com/docs/en/settings) in `.claude/settings.json` and `.claude/settings.local.json` | `enabledPlugins` and [`extraKnownMarketplaces`](https://code.claude.com/docs/en/settings-reference#extraknownmarketplaces) keys only. For when Claude Code skips them, see [Enabled in an `--add-dir` directory but not loaded](https://code.claude.com/docs/en/plugins/loading#enabled-in-an-add-dir-directory-but-not-loaded) |
   | [CLAUDE.md](https://code.claude.com/docs/en/memory) files, `.claude/rules/`, and `CLAUDE.local.md` | Only when `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1` is set. `CLAUDE.local.md` additionally requires the `local` setting source, which is enabled by default |
 
+- Until you save trust for the added directory, Claude Code skips its `extraKnownMarketplaces` entries, and in an
+  interactive terminal session its `enabledPlugins` entries set to `true`. Answering the prompt that `--add-dir` shows
+  doesn't save that trust: start a session in the directory and accept the workspace trust dialog, or
+  [set the trust key yourself](https://code.claude.com/docs/en/permissions#what-runs-before-you-trust-a-folder) if no
+  dialog appears.
+  [plugins/loading › Enabled in an `--add-dir` directory but not loaded](https://code.claude.com/docs/en/plugins/loading#enabled-in-an-add-dir-directory-but-not-loaded)
+- A directory inside a pull request worktree can be skipped even after you trust it, so pass your main checkout's copy
+  to `--add-dir` instead.
+  [plugins/loading › Enabled in an `--add-dir` directory but not loaded](https://code.claude.com/docs/en/plugins/loading#enabled-in-an-add-dir-directory-but-not-loaded)
 - Claude Code reads an `enabledPlugins` entry of `true` in an added directory's `.claude/settings.json` only when the
   `project` setting source is on, and in its `.claude/settings.local.json` only when `project` and `local` are on. For
   example, `claude --setting-sources user --add-dir ./shared` reads neither file in `./shared`; pass
@@ -302,10 +317,10 @@ Each example assumes you set
   details, [MCP server](https://code.claude.com/docs/en/mcp) configurations, and per-project state such as trust
   decisions.
   [settings › Find or create your settings files](https://code.claude.com/docs/en/settings#find-or-create-your-settings-files)
-- When `CLAUDE_CONFIG_DIR` is set, `.claude.json` sits inside that directory; otherwise it's `~/.claude.json`. To keep
-  it across container rebuilds, mount a volume at `~/.claude` and set `CLAUDE_CONFIG_DIR` to the same path; without
-  `CLAUDE_CONFIG_DIR`, `~/.claude.json` stays in the home directory and is discarded on rebuild.
-  [claude-directory › Explore the .claude directory](https://code.claude.com/docs/en/claude-directory#explore-the-directory)
+- To move `.claude.json` out of `~/.claude.json`, along with your personal settings, session history and plugins, set
+  `CLAUDE_CONFIG_DIR`. In a dev container, mount a volume at `~/.claude` and set `CLAUDE_CONFIG_DIR` to the same path;
+  without `CLAUDE_CONFIG_DIR`, `~/.claude.json` stays in the home directory and is discarded on rebuild.
+  [claude-directory › Directory locations](https://code.claude.com/docs/en/claude-directory#directory-locations)
   and [devcontainer › Persist authentication and settings across rebuilds](https://code.claude.com/docs/en/devcontainer#persist-authentication-and-settings-across-rebuilds)
 - Global config keys are saved in `~/.claude.json`, not in a settings file. Claude Code ignores them anywhere else.
   Claude Code and `/config` write most of them for you, and you can also edit them by hand.

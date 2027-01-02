@@ -9,7 +9,7 @@ the job.
 - Subagent descriptions say when to delegate, and single one out
 - Subagent prompts give the steps, the checks and the shape of the report
 - Subagents return a short summary
-- Reviewer subagents check against a spec and skip style
+- Subagents that review against a spec skip style
 - Subagent tools are only those the task needs
 - Subagents that shouldn't delegate leave Agent out of tools
 - A subagent's partial tool limits: the prompt states them, a hook backs them
@@ -44,15 +44,17 @@ the job.
   ```
 
   [sub-agents › Debugger](https://code.claude.com/docs/en/sub-agents#debugger)
-- Over the budget, Claude Code shows a startup warning and still loads every agent; the fix is to shorten the
+- Over the budget, Claude Code shows a warning and still loads every agent; the fix is to shorten the
   `description` frontmatter, or remove agent files you no longer use.
   [errors › Agent descriptions are over the 15.0k-token limit](https://code.claude.com/docs/en/errors#agent-descriptions-are-over-the-15000-token-limit)
 - Check: does each description say when to delegate, specifically enough to route to this subagent and no other?
 
 ## Subagent prompts give the steps, the checks and the shape of the report
 
-- The documentation's code reviewer has "a detailed prompt that specifies exactly what to look for and how to format
-  output". Its prompt, shortened:
+- The documentation's example subagents "demonstrate effective patterns for building subagents".
+  [sub-agents › Example subagents](https://code.claude.com/docs/en/sub-agents#example-subagents)
+- The code reviewer's prompt gives the steps to take when invoked, a checklist of what to look for and the shape of
+  the feedback. Shortened:
   [sub-agents › Code reviewer](https://code.claude.com/docs/en/sub-agents#code-reviewer)
 
   ```markdown
@@ -72,11 +74,10 @@ the job.
   - Suggestions (consider improving)
   ```
 
-- The documentation's debugger example has "a clear workflow from diagnosis to verification": capture the error
-  message and stack trace, identify reproduction steps, isolate the failure location, implement a minimal fix, then
-  verify the solution works.
+- The debugger's prompt numbers its steps from diagnosis to verification: capture the error message and stack trace,
+  identify reproduction steps, isolate the failure location, implement a minimal fix, then verify the solution works.
   [sub-agents › Debugger](https://code.claude.com/docs/en/sub-agents#debugger)
-- Check: does the subagent's prompt specify what to look for and how to format its output?
+- Check: does the subagent's prompt give the steps to take, what to check and the shape of its report?
 
 ## Subagents return a short summary
 
@@ -95,7 +96,7 @@ the job.
 - Check: does the subagent's prompt, or the delegation, ask only for the result the caller needs, such as the failing
   tests with their errors?
 
-## Reviewer subagents check against a spec and skip style
+## Subagents that review against a spec skip style
 
 - In a review prompt that checks work against your plan, name the spec and end with `skip style`:
   [best-practices › Review against your spec](https://code.claude.com/docs/en/best-practices#review-against-your-spec)
@@ -123,22 +124,25 @@ the job.
 
   Asking Claude to `have the reviewer compare the rate limiter against SPEC.md` brings the gaps back into the session,
   where Claude can fix them.
-- Check: does a reviewer subagent's prompt name what to review against and say to skip style?
+- Check: does a subagent that reviews work against a spec or plan say so in its prompt, and say to skip style?
 
 ## Subagent tools are only those the task needs
 
 - "Limit tool access: grant only necessary permissions for security and focus."
   [sub-agents › Example subagents](https://code.claude.com/docs/en/sub-agents#example-subagents)
-- The documentation's code reviewer is read-only: its `tools` is `Read, Grep, Glob, Bash`, which excludes Edit and
-  Write and keeps Bash. The debugger, by contrast, includes Edit "because fixing bugs requires modifying code".
+- The documentation's code reviewer sets `tools` to `Read, Grep, Glob, Bash`, and "It can change files through Bash":
+  a `tools` list that keeps Bash doesn't make a subagent read-only.
   [sub-agents › Code reviewer](https://code.claude.com/docs/en/sub-agents#code-reviewer)
+- The debugger "includes Edit because fixing bugs requires modifying code".
+  [sub-agents › Debugger](https://code.claude.com/docs/en/sub-agents#debugger)
 - Giving a custom subagent in `.claude/agents/` only `tools: Read, Grep, Glob` makes a reviewer that can't edit
   anything, "and that limit is enforced by Claude Code rather than requested in a prompt."
   [best-practices › Know what subagents cost](https://code.claude.com/docs/en/best-practices#know-what-subagents-cost)
-- With `memory` set, "Read, Write, and Edit tools are automatically enabled so the subagent can manage its memory
-  files".
+- With `memory` enabled, "Claude Code adds Read, Write, and Edit to the subagent's tools, and they work outside the
+  memory directory too. To remove one, list it in `disallowedTools`."
   [sub-agents › Enable persistent memory](https://code.claude.com/docs/en/sub-agents#enable-persistent-memory)
-- Check: does each subagent's `tools` list only the tools its task needs?
+- Check: does each subagent's `tools` list only the tools its task needs, and does a subagent that must not change files
+  leave out Bash and either leave `memory` unset or list Write and Edit in `disallowedTools`?
 
 ## Subagents that shouldn't delegate leave Agent out of tools
 
@@ -156,8 +160,8 @@ the job.
 
 ## A subagent's partial tool limits: the prompt states them, a hook backs them
 
-- Use `PreToolUse` hooks for conditional validation "when you need finer control than the `tools` field provides". The
-  documentation's `db-reader` allows Bash but validates each command to permit only read-only SQL queries; its
+- "Use a `PreToolUse` hook like this when you need finer control than the `tools` field provides." The documentation's
+  `db-reader` is "A subagent with Bash access whose hook blocks commands that contain common SQL write keywords"; its
   frontmatter, shortened:
   [sub-agents › Database query validator](https://code.claude.com/docs/en/sub-agents#database-query-validator)
 
@@ -172,23 +176,27 @@ the job.
             command: "./scripts/validate-readonly-query.sh"
   ```
 
-- "The system prompt tells the subagent to refuse write requests, so the hook is a backstop: if the subagent attempts
-  a write anyway, Claude Code blocks the command and the subagent sees the `Blocked: Write operations not allowed. Use
-  SELECT queries only.` message." Write both: the prompt says what the subagent may not do, and the hook blocks it.
+- "The system prompt tells the subagent to refuse write requests, so the hook is a backstop. If a command contains one
+  of the keywords in the script, Claude Code blocks the command and the subagent sees the `Blocked: Write operations
+  not allowed. Use SELECT queries only.` message." Write both: the prompt says what the subagent may not do, and the
+  hook blocks it.
+  [sub-agents › Database query validator](https://code.claude.com/docs/en/sub-agents#database-query-validator)
+- For `db-reader`, whose hook matches keywords: "The hook lets other writes through, so connect with a read-only
+  database user."
   [sub-agents › Database query validator](https://code.claude.com/docs/en/sub-agents#database-query-validator)
 - To block specific commands for the main conversation and every subagent alike, a Bash deny rule such as
   `Bash(git push *)` in `permissions.deny` does it; a `disallowedTools` entry with a specifier removes the whole tool.
   [sub-agents › Restrict which tools a subagent can use](https://code.claude.com/docs/en/sub-agents#restrict-which-tools-a-subagent-can-use)
 - A plugin agent ignores `hooks`, so put this hook in a project or user agent, not a plugin's.
   [plugins/components › Frontmatter fields in plugin agents](https://code.claude.com/docs/en/plugins/components#frontmatter-fields-in-plugin-agents)
-- Check: where a subagent may use a tool only in some ways, is the rest blocked by a `PreToolUse` hook in a
-  non-plugin agent's frontmatter or, for specific Bash commands, by a deny rule in `permissions.deny`?
+- Check: where a subagent may use a tool only in some ways, does its prompt state the limit, and is the rest blocked by
+  a `PreToolUse` hook in a non-plugin agent's frontmatter or, where the main conversation must be blocked too, by a deny
+  rule in `permissions.deny`?
 
 ## An MCP server only one subagent needs is defined in its mcpServers
 
 - "To keep an MCP server out of the main conversation entirely and avoid its tool descriptions consuming context
-  there, define it inline here rather than in `.mcp.json`. The subagent gets the tools; the parent conversation
-  doesn't." The documentation's example, shortened:
+  there, define it inline here rather than in `.mcp.json`." The documentation's example, shortened:
   [sub-agents › Scope MCP servers to a subagent](https://code.claude.com/docs/en/sub-agents#scope-mcp-servers-to-a-subagent)
 
   ```yaml
@@ -206,13 +214,12 @@ the job.
   check. A parent folder's trust, and the automatic trust a `-p` or SDK session gets for hooks in settings files,
   don't count.
   [sub-agents › Trust required for inline MCP servers](https://code.claude.com/docs/en/sub-agents#inline-server-trust)
-- A `tools` allowlist with no MCP entry gives the subagent no MCP tools, so with `tools` set, list the server's tools
-  too, such as `mcp__playwright__*`.
+- In `tools`, an entry such as `mcp__github__*` gives the subagent every tool from one server.
   [sub-agents › Restrict which tools a subagent can use](https://code.claude.com/docs/en/sub-agents#restrict-which-tools-a-subagent-can-use)
 - A plugin agent ignores `mcpServers`.
   [sub-agents › Frontmatter reference](https://code.claude.com/docs/en/sub-agents#supported-frontmatter-fields)
-- Check: is an MCP server that only one subagent uses, and that the main conversation doesn't need, defined inline in
-  that subagent's `mcpServers` so its tools stay out of the main conversation?
+- Check: is an MCP server that only one non-plugin subagent uses, and that the main conversation doesn't need, defined
+  inline in that subagent's `mcpServers` so its tools stay out of the main conversation?
 
 ## omitClaudeMd only for subagents that take everything they need from the delegation prompt
 
@@ -220,7 +227,7 @@ the job.
   context; managed policy files still load, except for managed subagents. "Use it for subagents that take everything
   they need from the delegation prompt."
   [sub-agents › Frontmatter reference](https://code.claude.com/docs/en/sub-agents#supported-frontmatter-fields)
-- "The main conversation still has your full CLAUDE.md when it reads these subagents' results, so most rules don't
+- "The main conversation still has your CLAUDE.md when it reads these subagents' results, so most rules don't
   need to reach the subagent itself." The subagents meant are Explore, Plan and subagents with `omitClaudeMd`. "If a
   rule must, such as 'ignore the `vendor/` directory,' restate it in the prompt you give Claude when delegating."
   [sub-agents › What loads at startup](https://code.claude.com/docs/en/sub-agents#what-loads-at-startup)
@@ -234,9 +241,10 @@ the job.
   [best-practices › Know what subagents cost](https://code.claude.com/docs/en/best-practices#know-what-subagents-cost)
 - "A switch to Opus also applies to the subagents that inherit your session's model."
   [costs › Choose the right model](https://code.claude.com/docs/en/costs#choose-the-right-model)
-- A `model` Claude passes for one invocation takes precedence over the definition's `model`, and while
-  `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` is on, Claude Code ignores the `model` field in subagent definitions.
+- A `model` Claude passes for one invocation takes precedence over the definition's `model`.
   [sub-agents › Choose a model](https://code.claude.com/docs/en/sub-agents#choose-a-model)
+- While `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` is on, Claude Code ignores the `model` field in subagent definitions.
+  [sub-agents › Run every subagent on one model](https://code.claude.com/docs/en/sub-agents#run-every-subagent-on-one-model)
 - Check: does a subagent whose work is simple, such as collecting the files that import a module, set `model: haiku`?
 
 ## Subagent memory defaults to project scope
@@ -260,10 +268,10 @@ the job.
   [sub-agents › Persistent memory tips](https://code.claude.com/docs/en/sub-agents#enable-persistent-memory)
 
   ```markdown
-  Update your agent memory as you discover codepaths, patterns, library
-  locations, and key architectural decisions. This builds up institutional
-  knowledge across conversations. Write concise notes about what you found
-  and where.
+  Update your agent memory as you learn the team's preferences, project
+  constraints, and the reasons behind key decisions. This builds up
+  institutional knowledge across conversations. Write concise notes about
+  what you learned and why it matters.
   ```
 
 - Check: does the prompt of a subagent with `memory` tell it what to record?
@@ -274,10 +282,10 @@ the job.
   use a separate worktree."
   [agents › Choose an approach](https://code.claude.com/docs/en/agents#choose-an-approach)
 - For a subagent, set `isolation: worktree` in its frontmatter, which runs it in a temporary git worktree, an isolated
-  copy of the repository branched by default from your default branch rather than the parent session's `HEAD`.
+  copy of the repository that by default branches from your default branch rather than the parent session's `HEAD`.
   [sub-agents › Frontmatter reference](https://code.claude.com/docs/en/sub-agents#supported-frontmatter-fields)
-  For subagents that need to work on unpushed commits or feature-branch state, set `worktree.baseRef` to `"head"` in
-  settings, not frontmatter, which makes every new worktree branch from your current local `HEAD`; a
+  For a worktree that carries your unpushed commits, set `worktree.baseRef` to `"head"` in settings, not
+  frontmatter, which makes new worktrees branch from your current local `HEAD`; a
   worktree is a fresh checkout, so gitignored files such as `.env` are copied in only when a `.worktreeinclude` file
   at the project root names them.
   [worktrees › Choose the base branch](https://code.claude.com/docs/en/worktrees#choose-the-base-branch)

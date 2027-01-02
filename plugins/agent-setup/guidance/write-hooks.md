@@ -9,9 +9,10 @@ handler enforces a rule.
 
 ## Contents
 
-- Hooks enforce with a command or HTTP hook, judge with a prompt hook
+- Hooks enforce with a command, HTTP or MCP tool hook, judge with a prompt hook
 - Production hooks prefer command hooks to agent hooks
 - A hook that must prevent a tool call runs before it
+- Hooks that block a skill's injected commands run on both PreSkillShellCommand and PreToolUse
 - Hooks on a file's change use FileChanged
 - Hook enforcement doesn't rest on an if filter
 - Only one hook rewrites a tool's input
@@ -26,32 +27,36 @@ handler enforces a rule.
 - Long-running hooks run async when they needn't block
 - Hooks on every session, prompt or message stay fast
 
-## Hooks enforce with a command or HTTP hook, judge with a prompt hook
+## Hooks enforce with a command, HTTP or MCP tool hook, judge with a prompt hook
 
 - Hooks give "deterministic control: certain actions always happen rather than relying on the LLM to choose to run
   them".
   [hooks-guide › Automate actions with hooks](https://code.claude.com/docs/en/hooks-guide#page-title)
 - "For decisions that require judgment rather than deterministic rules, use `type: "prompt"` hooks."
   [hooks-guide › Prompt-based hooks](https://code.claude.com/docs/en/hooks-guide#prompt-based-hooks)
-- "A `prompt` or `agent` hook asks *another model* to decide, so it isn't deterministic either. For real enforcement,
-  use a `command` or `http` hook, and add `onFailure: "block"` if the action should also be stopped when the hook
-  itself crashes or times out."
+- "A `prompt` or `agent` hook asks *another model* to decide, so it isn't deterministic either. To enforce a rule, use
+  a `command`, `http`, or `mcp_tool` hook. On events such as `PreToolUse`, add `onFailure: "block"` to that hook so a
+  crash or timeout also stops the action."
   [best-practices › Enforce steps with hooks](https://code.claude.com/docs/en/best-practices#enforce-steps-with-hooks)
 - A Stop hook "can run a script for deterministic checks or a prompt for model-evaluated ones."
   [goal › Compare ways to keep a session running](https://code.claude.com/docs/en/goal#compare-ways-to-keep-a-session-running)
 - Prompt hooks run only on the events that support them; the events without them include `SessionStart`, `Setup`,
-  `Notification`, `FileChanged` and `PreCompact`, where a decision needs a command hook.
+  `Notification`, `FileChanged` and `PreCompact`. There a decision takes another hook type: `command` only on `Setup`,
+  `command` or `mcp_tool` on `SessionStart`, and `command`, `http` or `mcp_tool` on the other three.
   [hooks › Prompt-based hooks](https://code.claude.com/docs/en/hooks#prompt-based-hooks)
-- Check: is each hook that enforces a fixed rule a `command` or `http` hook, with `onFailure: "block"` where the action
-  must also stop when the hook fails, and, on an event that supports prompt hooks, is each hook whose decision needs
-  judgement a `prompt` hook?
+- `onFailure` has no effect on `Stop`, `SubagentStop`, `TaskCompleted` and `TeammateIdle` hooks, or on async hooks.
+  [hooks › Block the action when a hook fails](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)
+- Check: is each hook that enforces a fixed rule a `command`, `http` or `mcp_tool` hook, with `onFailure: "block"` on an
+  event such as `PreToolUse` where a failure must also stop the action, and, on an event that supports them, is each
+  hook whose decision needs judgement a `prompt` hook, or an `agent` hook where it must read files or run commands?
 
 ## Production hooks prefer command hooks to agent hooks
 
 - "Agent hooks are experimental. Behavior and configuration may change in future releases. For production workflows,
   prefer command hooks."
   [hooks-guide › Agent-based hooks](https://code.claude.com/docs/en/hooks-guide#agent-based-hooks)
-- Check: is each hook in a production workflow a command hook, with any agent hook there on purpose?
+- Check: does each production workflow use a command hook rather than an agent hook, unless the agent hook is there on
+  purpose?
 
 ## A hook that must prevent a tool call runs before it
 
@@ -71,6 +76,21 @@ handler enforces a rule.
   them, `CLAUDE_CODE_DISABLE_FILE_MENTIONS=1` set outside project and local settings, so that a read Claude makes of
   those paths reaches the hooks?
 
+## Hooks that block a skill's injected commands run on both PreSkillShellCommand and PreToolUse
+
+- `PreToolUse` "doesn't fire for injected commands, the shell commands that pass a permission check and run while a
+  skill loads. To log or block those, add a PreSkillShellCommand hook."
+  [hooks › PreToolUse](https://code.claude.com/docs/en/hooks#pretooluse)
+- "In auto mode, a command that would otherwise need approval doesn't run while the skill loads. Claude can run it
+  afterward as a tool call, which fires `PreToolUse` and not this event, so keep your script on both events."
+  [hooks › Commands that reach a PreSkillShellCommand hook](https://code.claude.com/docs/en/hooks#commands-that-reach-a-preskillshellcommand-hook)
+- A skill's injected commands run without the hooks in its own frontmatter on its first load in a session and on loads
+  inside a subagent, and a `prompt` or `agent` hook on `PreSkillShellCommand` can't run and blocks each command it
+  matches. Define the hook in a settings file or a plugin, as a `command`, `http` or `mcp_tool` hook.
+  [hooks › PreSkillShellCommand](https://code.claude.com/docs/en/hooks#preskillshellcommand)
+- Check: is each script that must block a command a skill injects configured on both `PreSkillShellCommand` and
+  `PreToolUse`, in a settings file or a plugin rather than the skill's frontmatter?
+
 ## Hooks on a file's change use FileChanged
 
 - "To run a hook when a specific file changes on disk, whatever wrote it, use FileChanged instead of matching
@@ -82,11 +102,10 @@ handler enforces a rule.
 
 ## Hook enforcement doesn't rest on an if filter
 
-- "When Claude Code can't determine which commands the Bash input runs, it runs your hook regardless of the pattern.
-  Because the `if` filter is best-effort, use the permission system rather than a hook to enforce a hard allow or
-  deny."
+- "When Claude Code can't split the Bash input into subcommands, it runs your hook without applying the pattern.
+  Because the `if` filter is best-effort, use the permission system rather than a hook to enforce an allow or deny."
   [hooks › How `if` patterns match Bash commands](https://code.claude.com/docs/en/hooks#bash-if-matching)
-- Check: does every hard allow or deny sit in a permission rule rather than in a hook selected by `if`?
+- Check: does every allow or deny that must hold sit in a permission rule rather than in a hook selected by `if`?
 
 ## Only one hook rewrites a tool's input
 
@@ -134,12 +153,8 @@ handler enforces a rule.
   ```
 - "Hooks are ideal for side effects (linting, logging) that don't need to affect Claude's context."
   [features-overview › Understand how features load](https://code.claude.com/docs/en/features-overview#understand-how-features-load)
-- When a `PostToolUse` hook replaces a tool's output, "Stripping error details that Claude needs can cause it to
-  proceed on a false assumption."
-  [hooks › PostToolUse decision control](https://code.claude.com/docs/en/hooks#posttooluse-decision-control)
 - Check: does each hook that puts text in front of Claude, through its own output or by rewriting a command, cut it to
-  what Claude acts on, and does each hook that replaces a tool's output keep the error details
-  Claude needs?
+  what Claude acts on?
 
 ## Hook context is written as facts
 
@@ -193,8 +208,8 @@ handler enforces a rule.
 - "Use absolute paths: specify full paths for scripts. In exec form, use `${CLAUDE_PROJECT_DIR}` and the path needs no
   quoting. In shell form, wrap it in double quotes."
   [hooks › Security best practices](https://code.claude.com/docs/en/hooks#security-best-practices)
-- `${CLAUDE_PROJECT_DIR}` is the project root, and `${CLAUDE_PLUGIN_ROOT}` the plugin's installation directory "for
-  scripts bundled with a plugin".
+- `${CLAUDE_PROJECT_DIR}` is the directory the session started in, and `${CLAUDE_PLUGIN_ROOT}` the plugin's
+  installation directory "for scripts bundled with a plugin".
   [hooks › Reference scripts by path](https://code.claude.com/docs/en/hooks#reference-scripts-by-path)
 - Check: does each hook `command` reach its script by an absolute path, `${CLAUDE_PROJECT_DIR}` or, in a plugin,
   `${CLAUDE_PLUGIN_ROOT}`, in exec form or double-quoted in shell form?
@@ -220,7 +235,7 @@ handler enforces a rule.
 
 ## Long-running hooks run async when they needn't block
 
-- "By default, hooks block Claude's execution until they complete. For long-running tasks like deployments, test
+- "On most events, hooks block Claude's execution until they complete. For long-running tasks like deployments, test
   suites, or external API calls, set `"async": true` to run the hook in the background while Claude continues
   working. Async hooks can't block or control Claude's behavior: response fields like `decision`,
   `permissionDecision`, and `continue` have no effect, because the action they would have controlled has already
@@ -241,11 +256,13 @@ handler enforces a rule.
 
 ## Hooks on every session, prompt or message stay fast
 
-- "SessionStart runs on every session, so keep these hooks fast."
+- "After you start a terminal session or run `/clear` in one, Claude Code sends your prompt once the synchronous
+  SessionStart hooks finish, so Claude has their context."
   [hooks › SessionStart](https://code.claude.com/docs/en/hooks#sessionstart)
 - Because a `UserPromptSubmit` hook "runs before every prompt and blocks model processing until it completes, a stuck
   hook stalls the session."
   [hooks › UserPromptSubmit](https://code.claude.com/docs/en/hooks#userpromptsubmit)
-- For `MessageDisplay`: "Claude Code holds each batch until your hook returns, so keep the hook fast."
+- For `MessageDisplay`: "In the terminal, Claude Code waits for your hook to return before it displays each batch, so
+  keep the hook fast."
   [hooks › MessageDisplay](https://code.claude.com/docs/en/hooks#messagedisplay)
-- Check: does each `SessionStart`, `UserPromptSubmit` and `MessageDisplay` hook do only quick work?
+- Check: does each synchronous `SessionStart`, `UserPromptSubmit` and `MessageDisplay` hook do only quick work?

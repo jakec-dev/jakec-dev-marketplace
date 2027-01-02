@@ -24,7 +24,8 @@
   skills synced from claude.ai)
 - `excluding.md`: stopping skills from loading or being seen (`skillOverrides`, `disableBundledSkills`,
   `CLAUDE_CODE_DISABLE_POLICY_SKILLS`, `strictPluginOnlyCustomization`, skills-directory plugins blocked by managed
-  settings, `syncClaudeAiSkills`, removal, `--bare`, `--safe-mode`, `--disable-slash-commands`)
+  settings, `syncClaudeAiSkills`, MCP skills, `/ship` and `/steward`, removal, `--bare`, `--safe-mode`,
+  `--disable-slash-commands`)
 - `troubleshooting.md`: checking whether a skill loads, triggers and works, and why not (troubleshooting sections,
   evals and skill-creator, `/skills`, `/skill-doctor`, validation, error messages, OpenTelemetry)
 
