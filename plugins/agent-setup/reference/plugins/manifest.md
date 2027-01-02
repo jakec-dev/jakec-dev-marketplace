@@ -459,7 +459,7 @@ the manifest combines with a marketplace entry.
 ## Referencing a saved value
 
 - `${user_config.KEY}` is substituted in LSP server config, as it is in MCP server config, exec-form hook `args`, and
-  skill and agent content, where only non-sensitive values are substituted.
+  skill and agent content. In skill and agent content only, sensitive values are not substituted.
   [plugins/manifest-reference › Reference a saved value](https://code.claude.com/docs/en/plugins/manifest-reference#reference-a-saved-value)
 - Shell-form hook commands, monitor commands, and MCP
   [`headersHelper`](https://code.claude.com/docs/en/mcp#use-dynamic-headers-for-custom-authentication) reject
@@ -549,7 +549,8 @@ the manifest combines with a marketplace entry.
   [plugins/manifest-reference › How entry fields combine with `plugin.json`](https://code.claude.com/docs/en/plugins/manifest-reference#how-entry-fields-combine-with-plugin-json)
   - No `plugin.json`: the entry is the manifest, regardless of the `strict` field.
   - `plugin.json` present, `strict` unset or `true`: Claude Code loads the manifest and appends the entry's
-    `commands`, `agents`, `skills`, `outputStyles`, and `themes` to it. The entry's `hooks` combine by event instead.
+    `commands`, `agents`, `skills`, `outputStyles`, and `themes` to it. For `hooks`, the entry's matchers for an event
+    replace the manifest's matchers for that event instead.
   - `plugin.json` present, `strict: false`: an entry that declares any of `commands`, `agents`, `skills`, `hooks`,
     `outputStyles`, or `themes` is a conflict, and the plugin fails to load with
     `Plugin <name> has conflicting manifests`.

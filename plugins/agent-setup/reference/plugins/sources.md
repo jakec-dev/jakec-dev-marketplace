@@ -622,9 +622,9 @@ Where a plugin or a marketplace is fetched from: each source type and its fields
   - `<plugin>@<marketplace>`, typed or picked from the command's suggestion list, for the official marketplace or one
     declared in user settings, a `--settings` file, or managed settings.
   - A git address such as `owner/repo`, alone or after `--marketplace`.
-- On any operation other than a single-plugin install or update, Claude Code neither runs an entry's command nor
-  downloads its archive. The plugin stays at its installed version or stays uninstalled, and the user sees one of these
-  results:
+- On any operation other than a single-plugin install or update, Claude Code neither runs an entry's `headersHelper`
+  command nor downloads its archive. The plugin stays at its installed version or stays uninstalled, and the user sees
+  one of these results:
   [plugins/host-marketplace › Installs and updates that refuse a command instead of asking](https://code.claude.com/docs/en/plugins/host-marketplace#installs-and-updates-that-refuse-the-command-instead-of-asking)
   - Installing several plugins at once, from a plugin suggestion, or as another plugin's dependency: Claude Code
     refuses the plugin that has the command and directs the user to that plugin's own view in `/plugin`. The other

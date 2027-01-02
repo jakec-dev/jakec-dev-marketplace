@@ -198,7 +198,8 @@ fields, reserved names, plugin entries, strict mode, and the messages.
     `userConfig` apply, as `mcpServers` does.
   - **`plugin.json` present**: `plugin.json` is the manifest. Strict mode decides whether the entry's six component
     fields, `commands`, `agents`, `skills`, `hooks`, `outputStyles`, and `themes`, are combined with it or rejected as
-    a conflict. Entry `lspServers` and `userConfig` don't apply. Declare them in `plugin.json`.
+    a conflict. Entry `lspServers` and `userConfig` don't apply, and neither does `mcpServers`. Declare them in
+    `plugin.json`.
 - Both the entry and the plugin's own `plugin.json` can set the display fields `displayName`, `description`, `author`,
   `homepage`, `repository`, `license`, and `keywords`. Users see these values in plugin listings and details, before
   and after install:

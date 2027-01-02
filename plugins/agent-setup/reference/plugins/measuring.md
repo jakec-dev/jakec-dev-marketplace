@@ -316,7 +316,8 @@ one user sees a plugin's use, and the telemetry an organisation reads.
   described under
   [Access data programmatically](https://code.claude.com/docs/en/analytics#access-data-programmatically).
   [plugins/measure › Query the Analytics API](https://code.claude.com/docs/en/plugins/measure#query-the-analytics-api)
-- The endpoint reference gives the parameters and response fields.
+- The [endpoint reference](https://platform.claude.com/docs/en/api/beta/organization/analytics/plugins/list) gives the
+  parameters and response fields.
   [plugins/measure › Query the Analytics API](https://code.claude.com/docs/en/plugins/measure#query-the-analytics-api)
 
 ## Not stated by the documentation

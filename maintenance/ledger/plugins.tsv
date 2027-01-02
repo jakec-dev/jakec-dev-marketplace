@@ -92,13 +92,13 @@ errors	plugin eval is currently in early access	excluded		repeats plugin-evals �
 errors	Marketplace is registered from an untrusted source	excluded		only links
 errors	Marketplace name is another spelling of a reserved name	included	troubleshooting.md	the warning for an entry already registered under another spelling, the add-time message when the name needs shell quoting, and the What to do bullets
 errors	Marketplace name is another spelling of a reserved name	excluded		rest of the section: repeats plugins/marketplace-reference › Reserved names
-errors	Claude Code refuses the marketplace name	included	troubleshooting.md	the What to do bullets
+errors	Claude Code refuses the marketplace name	included	troubleshooting.md	the marketplace's own error for an imitating name, and the What to do bullets
 errors	Claude Code refuses the marketplace name	excluded		rest of the section: repeats plugins/marketplace-reference › Reserved names
 errors	Marketplace is already added from a different source	excluded		repeats plugins/troubleshooting › `Marketplace "<name>" is already added from a different source`
 errors	Plugin command references user_config in a shell command	included	troubleshooting.md	the monitor and `headersHelper` messages and their What to do bullets
 errors	Plugin command references user_config in a shell command	excluded		rest of the section: repeats plugins/manifest-reference › Fields that run through a shell, or is taken by hooks
 errors	Plugin archive integrity check failed	excluded		only links
-errors	Path escapes plugin directory	included	troubleshooting.md	the `claude plugin` command output form, the symlink form's `it resolves to` text, the paragraph on a message that gives the full path of a plugin's own file with its three component names, and the What to do steps on reporting to the author, moving the file inside the plugin and replacing a symlink with a copy
+errors	Path escapes plugin directory	included	troubleshooting.md	the `claude plugin` command output form, the symlink form's `it resolves to` text, the paragraph on a message that gives the full path of a plugin's own file with its three component names, and the What to do steps on `EACCES`, on reporting to the author, moving the file inside the plugin and replacing a symlink with a copy
 errors	Path escapes plugin directory	excluded		rest of the section: repeats plugins/loading › Paths that escape the plugin directory and plugins/manifest-reference › Containment and existence, or is taken by hooks and skills; version history
 errors	Server file path not read	excluded		belongs to another tool type (MCP, mcp/troubleshooting.md); the `..` rule repeats plugins/manifest-reference › Containment and existence
 errors	Plugin not loaded: its manifest was not read	included	troubleshooting.md	
@@ -544,6 +544,7 @@ plugins/components	Commands	excluded		naming, frontmatter and that skills supers
 plugins/components	Define commands in the manifest	included	components.md	
 plugins/components	Agents	excluded		stated by subagents
 plugins/components	Organize agents in subfolders	excluded		stated by subagents
+plugins/components	Frontmatter fields in plugin agents	included	components.md	the sentence that an agent file can't add hooks or MCP servers
 plugins/components	Frontmatter fields in plugin agents	excluded		stated by subagents and hooks
 plugins/components	Hooks	excluded		stated by hooks
 plugins/components	When plugin hooks fire	excluded		stated by hooks
@@ -640,8 +641,7 @@ plugins/host-marketplace	Avoid relative-path entries in a URL-hosted marketplace
 plugins/host-marketplace	Stay within the download limits for hosted files	included	releasing.md	
 plugins/host-marketplace	Edit plugins in place on a shared directory	included	releasing.md	
 plugins/host-marketplace	Keep plugin files out of Git LFS	included	releasing.md	
-plugins/host-marketplace	Share files within a marketplace with symlinks	included	releasing.md	the sentence that you create symbolic links inside your plugin directory, the `ln -s` example and the Windows sentence
-plugins/host-marketplace	Share files within a marketplace with symlinks	excluded		the rest: how the cache copy handles each symlink is stated by the skills reference, skills/placing.md
+plugins/host-marketplace	Share files within a marketplace with symlinks	excluded		stated by the skills reference (skills/placing.md)
 plugins/host-marketplace	Distribute through organization settings	included	releasing.md	
 plugins/host-marketplace	Grant access to a private marketplace	included	sources.md	
 plugins/host-marketplace	Serve users who have no git-host account	included	sources.md	

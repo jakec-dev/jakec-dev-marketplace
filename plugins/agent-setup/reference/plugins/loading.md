@@ -257,7 +257,8 @@ computed, auto-update, `/reload-plugins`, and name conflicts.
   - `--plugin-dir` and skills-directory plugins: on your machine, the directory loads in place. A `--plugin-url` archive
     or a `--plugin-dir` `.zip` is extracted into a session temp directory first.
   - Relative-path plugins in a marketplace you added from a local path: the plugin loads in place from its path inside
-    the marketplace folder, so edits to the source directory need no version bump. Its LSP servers, like its hook
+    the marketplace folder. Your edits to the source directory take effect at the next session start or
+    `/reload-plugins`, without a version bump. Its LSP servers, like its hook
     processes and MCP servers, receive a `CLAUDE_PLUGIN_ROOT` that points at the source directory.
   - `command`-source plugins in
     [link mode](https://code.claude.com/docs/en/plugins/marketplace-reference#command-plugin-source): the directory that
@@ -523,9 +524,9 @@ computed, auto-update, `/reload-plugins`, and name conflicts.
 
 ## Prompt cache
 
-- Claude Code never invalidates the cache for a plugin's commands, agents, monitors, or themes. It appends their
-  content after the existing conversation, so the next request pays for that content and still reads everything before
-  it from the cache.
+- Claude Code never invalidates the cache for a plugin's skills, commands, agents, hooks, monitors, or themes. It
+  appends their content after the existing conversation, so the next request pays for that content and still reads
+  everything before it from the cache.
   [prompt-caching › Plugin components that keep the cache](https://code.claude.com/docs/en/prompt-caching#plugin-components-that-keep-the-cache)
 - When you disable a plugin you enabled earlier in the session, Claude Code restores the previous request shape. If
   that prefix is still within its cache lifetime, the next request reads the older cache entry instead of rebuilding.

@@ -49,7 +49,9 @@ the values and paths a component can use.
 - On Linux and WSL, `CLAUDE_CODE_TOOL_MEMORY_LIMIT` caps the memory of Bash, PowerShell and Monitor tool commands, and
   Claude Code can also count other kinds of processes it starts against the same limit. One kind is `plugin`: commands
   that plugins run. Set `CLAUDE_CODE_TOOL_MEMORY_CGROUP_EXCLUDE` to a comma-separated list of the kinds to exempt;
-  Claude Code applies the cap to every kind not on the list.
+  Claude Code applies the cap to every kind not on the list. `none` caps every kind, and `all-new` caps only those three
+  tools' commands. When it is unset, configuration that Anthropic delivers from the server decides the other capped
+  kinds, and can change over time.
   [tools-reference › Memory limit on Linux and WSL](https://code.claude.com/docs/en/tools-reference#memory-limit-on-linux-and-wsl)
 
 ## Skills and commands
@@ -87,11 +89,13 @@ the values and paths a component can use.
 ## Agents and hooks
 
 - Each Markdown file under `agents/` defines one subagent: the frontmatter names it and says when to use it, and the
-  body is its system prompt. A plugin agent's frontmatter can't add hooks or MCP servers.
+  body is its system prompt.
   [plugins/components › Explore the plugin directory](https://code.claude.com/docs/en/plugins/components#explore-the-plugin-directory)
+- An agent file can't add hooks or MCP servers on its own, so add those as plugin hooks and MCP servers instead.
+  [plugins/components › Frontmatter fields in plugin agents](https://code.claude.com/docs/en/plugins/components#frontmatter-fields-in-plugin-agents)
 - A hook runs something automatically at a point in Claude Code's lifecycle, such as after every file edit: a shell
   command, an HTTP request, an MCP tool call, a prompt to a model, or a subagent. A plugin's hooks go in
-  `hooks/hooks.json` at the plugin root, and fire from the time a session loads the plugin.
+  `hooks/hooks.json` at the plugin root.
   [plugins/components › Explore the plugin directory](https://code.claude.com/docs/en/plugins/components#explore-the-plugin-directory)
 
 ## Workflows

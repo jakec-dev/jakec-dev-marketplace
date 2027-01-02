@@ -116,7 +116,7 @@ supplies plugins to containers and CI.
 
 - To cover one repository's contributors instead of your whole fleet, set `extraKnownMarketplaces` and
   `enabledPlugins` in that repository's `.claude/settings.json`. The `extraKnownMarketplaces` entries apply only in a
-  folder the contributor has trusted.
+  folder the contributor has trusted, and in an untrusted folder Claude Code ignores them without a message.
   [plugins/org › Require plugins per repository](https://code.claude.com/docs/en/plugins/org#require-plugins-per-repository)
 - Setting `enabledPlugins` in the repository doesn't install the plugin. Once the marketplace is registered, ask each
   contributor to run `claude plugin install <name>@<marketplace> --scope project`. Until they do, the `/plugin`
@@ -496,7 +496,8 @@ supplies plugins to containers and CI.
   work the same way.
   [plugins/org › Turn updates off for the whole fleet](https://code.claude.com/docs/en/plugins/org#turn-updates-off-for-the-whole-fleet)
 - `DISABLE_AUTOUPDATER` doesn't cover plugins with a `command` source. Claude Code re-runs each enabled one's command
-  every session and installs the output when it changed.
+  every session and installs the output when it changed. `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` stops the
+  background runs.
   [plugins/org › Turn updates off for the whole fleet](https://code.claude.com/docs/en/plugins/org#turn-updates-off-for-the-whole-fleet)
 
 ## Release channels for user groups

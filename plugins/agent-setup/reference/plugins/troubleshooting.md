@@ -169,9 +169,9 @@ grouped by what you were doing. A message that names a plugin or marketplace is 
 - If a settings file declares a marketplace with such a reserved name under `extraKnownMarketplaces`, Claude Code's
   attempt to add it at startup fails the same way, and the message appears on the **Errors** tab in `/plugin`.
   [plugins/troubleshooting › `Cannot add marketplace "<name>": Claude Code reserves this name and cannot register a marketplace under it`](https://code.claude.com/docs/en/plugins/troubleshooting#claude-code-reserves-this-name)
-- A `Cannot add marketplace "<name>":` refusal that continues as below: the `name` in the marketplace's
-  `marketplace.json` already has an `extraKnownMarketplaces` entry in your user settings or managed settings, and the
-  source you gave differs from the one that entry lists. Claude Code refuses the add and registers nothing.
+- `Cannot add marketplace "<name>": its source doesn't match its extraKnownMarketplaces entry in user or managed
+  settings`: the `name` in the marketplace's `marketplace.json` already has an `extraKnownMarketplaces` entry there, and
+  the source you gave differs from the one that entry lists. Claude Code refuses the add and registers nothing.
   [plugins/troubleshooting › `Cannot add marketplace "<name>": its source doesn't match its extraKnownMarketplaces entry in user or managed settings`](https://code.claude.com/docs/en/plugins/troubleshooting#cannot-add-marketplace-source-doesnt-match)
   - Two sources match when they have the same type and the same value in every field. An entry that sets a `ref` you
     didn't pass counts as different. A `github` entry also counts as different when you gave the repository as an
@@ -333,7 +333,8 @@ grouped by what you were doing. A message that names a plugin or marketplace is 
   ```
 
 - When `claude plugin list` or the **Errors** tab reports `Claude Code refuses the marketplace name "<name>"` for a
-  registered marketplace whose name impersonates an official Anthropic marketplace, choose one of these.
+  registered marketplace whose name impersonates an official Anthropic marketplace, choose one of these. The
+  marketplace's own error reads `Claude Code refuses this marketplace's name: it looks like one of Anthropic's own`.
   [errors › Claude Code refuses the marketplace name](https://code.claude.com/docs/en/errors#claude-code-refuses-the-marketplace-name)
   - To keep a marketplace that a settings file declares inline with `"source": "settings"`, rename it before you
     remove the old name, because removing the marketplace also deletes its entry from your settings files. The
@@ -648,7 +649,7 @@ grouped by what you were doing. A message that names a plugin or marketplace is 
     plugins inside the marketplace repository. `claude plugin update` rewrites the plugin's recorded version.
   - `claude plugin update` changes one scope's block per run. For a block still showing `unknown`, rerun it with that
     block's `Scope:` value, as in `claude plugin update formatter@my-marketplace --scope project`.
-- On macOS, logging out removes plugin secrets with your other saved credentials. After you run `/logout` and log in
+- Logging out removes plugin secrets with your other saved credentials. On macOS, after you run `/logout` and log in
   again to move your login back into the Keychain, re-enter plugin secrets.
   [troubleshoot-install › Not logged in or token expired](https://code.claude.com/docs/en/troubleshoot-install#not-logged-in-or-token-expired)
 
@@ -680,6 +681,9 @@ grouped by what you were doing. A message that names a plugin or marketplace is 
     with a `./` relative path.
   - If the path, or a folder above it inside the plugin, is a symlink leading outside the plugin, replace the symlink
     with a copy of what it points to.
+  - If the message ends with `EACCES`, restore your execute permission on every directory leading to the file or folder
+    the path names, and on those leading to where each symlink on the way points. For any other error code, use the
+    causes and steps for a path that couldn't be checked.
 - `<component> path couldn't be checked: <path> (<code>)` in `/plugin`, such as
   `skills path couldn't be checked: /home/user/my-plugin/skills (ELOOP)`, or in `claude plugin list`
   `Path not found: /home/user/my-plugin/skills (skills, ELOOP)`: Claude Code asked the operating system whether a
@@ -866,6 +870,7 @@ grouped by what you were doing. A message that names a plugin or marketplace is 
   | Message | Cause | Fix |
   | :- | :- | :- |
   | `File not found: <path>` | The path has no manifest, or doesn't exist. | Run the command against the plugin or marketplace root, the directory that contains `.claude-plugin/`. |
+  | `Invalid JSON syntax: <parse error>` | The manifest, or `hooks/hooks.json`, isn't valid JSON. | Fix the JSON. Until you fix `hooks/hooks.json`, a session loads the plugin without the hooks in that file. |
   | `No manifest found in directory. Expected .claude-plugin/marketplace.json or .claude-plugin/plugin.json` | The directory has no `.claude-plugin/` manifest. | Create the manifest, or point at the right directory. |
   | `Path not found: <path>. The runtime loader will report this as a load failure.` | A component path in the manifest doesn't exist. | Fix the path or create the directory. |
   | `Path contains ".." which could be a path traversal attempt: <path>` | A component path escapes the plugin directory. | Use paths inside the plugin root. |
@@ -985,7 +990,8 @@ grouped by what you were doing. A message that names a plugin or marketplace is 
     `Plugin "<name>" is blocked by your organization's policy and can't be installed` and
     `Can't install "<name>": dependency "<dep>" is blocked by your organization's policy`.
 - `--plugin-dir is disabled by your organization's managed settings (disableSideloadFlags)`: you started `claude` with
-  `--plugin-dir`, `--plugin-url`, `--agents`, or `--mcp-config`, and Claude Code exited. Your administrator set
+  `--plugin-dir`, `--plugin-url`, `--agents`, or `--mcp-config`, and Claude Code exited with this message and
+  `Plugins, custom agents, and MCP servers can only be loaded from sources your administrator has approved.` They set
   `disableSideloadFlags` in managed settings, which turns off the flags that load plugins, agents, and servers from
   arbitrary paths. Load the plugin from an approved marketplace instead, or ask your administrator to remove the
   setting.

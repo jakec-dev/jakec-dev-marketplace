@@ -255,7 +255,8 @@ Suggesting a plugin to people who don't have it: a `relevance` block in a market
   [plugins/cli-hints › Emit the hint](https://code.claude.com/docs/en/plugins/cli-hints#emit-the-hint)
   - `CLAUDECODE` is set by every Claude Code version. IDE extensions also set it in their integrated terminals, so a
     gate on `CLAUDECODE` alone also emits the tag when a person runs your CLI themselves in one of those terminals.
-  - `CLAUDE_CODE_CHILD_SESSION` is set only in subprocesses Claude Code itself starts.
+  - `CLAUDE_CODE_CHILD_SESSION` is set only in subprocesses Claude Code itself starts. Older Claude Code versions don't
+    set it, so gate on it alone only when you can require the version that the linked section gives.
 - This shell example gates on `CLAUDECODE`, which the documentation's examples use for the widest reach, and emits a
   hint for a plugin named `example-cli` in the official marketplace. Replace `example-cli` with your plugin's name in
   the official marketplace.

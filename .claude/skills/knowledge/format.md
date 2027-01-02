@@ -91,6 +91,9 @@ maintenance/ledger/<type>.tsv                     every section considered, and 
   also takes that detail from the linked section, whatever its type, by name in the ledger, if an agent writing or
   checking a tool of this type would act differently knowing it. Take only the part that applies to this type;
   where the owned sentence still means what it says without the detail, leave the detail out.
+- A type whose reader needs many facts that other types own, such as plugins, lists them in `index.md` between the key
+  facts and the topics, under `## Stated in other references`: one bullet per question, with the file and its `##`
+  heading as a code span, never the fact.
 
 ## Writing facts
 
@@ -138,6 +141,8 @@ maintenance/ledger/<type>.tsv                     every section considered, and 
   what is true now, in the source's words and inside the setting it came from; where the sentence states only the
   old behaviour, the current behaviour is its opposite, linked to that sentence, unless the file already states the
   current behaviour from another sentence. The changelog and release notes are never a source.
+  One minimum version stays in words: where an author ships to people who may run an older Claude Code, say that older
+  versions lack the feature and that the linked section gives the version, not the number.
 - Sections about the Agent SDK, the web or the desktop app, and sections whose point is to compare tool types or
   recommend one over another, which belong to guidance. These are excluded at the section level; inside an
   included section, keep each sentence with its subject.

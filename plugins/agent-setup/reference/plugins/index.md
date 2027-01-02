@@ -25,18 +25,18 @@ step.
 - An installed plugin is usually a cached copy of its own directory, so a script can't reach a file outside it, and a
   component path that resolves outside the plugin is rejected.
   See [loading.md › In-place and copied plugins](loading.md).
-- A path in `commands`, `agents`, `outputStyles` or `workflows` replaces the scan of the default directory.
+- A path in `commands`, `agents`, `outputStyles`, `workflows`, `experimental.themes` or `experimental.monitors` replaces
+  the scan of the default directory.
   See [manifest.md › How a key combines with its default location](manifest.md).
 - In a marketplace that users add by the URL of its JSON file, an entry whose `source` is a relative path fails at
   install.
   See [releasing.md › Hosting a marketplace](releasing.md).
-- Auto-update is on by default for Anthropic's official marketplaces and off for the others, so your users stay on an
-  old
-  version until they update or turn it on.
+- Auto-update is off by default for most marketplaces that aren't Anthropic's official ones or from claude.ai, so your
+  users stay on an old version until they update or turn it on.
   See [loading.md › Marketplace refresh and auto-update](loading.md).
 - After you copy a `.claude/` setup into a plugin, the originals stay loaded beside it, and a hook that is in both
-  places
-  runs twice. See [creating.md › Convert an existing `.claude/` setup](creating.md).
+  places runs twice.
+  See [creating.md › Convert an existing `.claude/` setup](creating.md).
 - Claude Code's permission rules and sandbox cover the tool calls Claude makes, not the code a plugin runs by itself.
   See [installing.md › What an enabled plugin adds and can do](installing.md).
 
@@ -58,7 +58,24 @@ These facts belong to another type's reference, in the directory beside this one
 - How an eval shows that a skill was used, and which graders don't count toward a score: `skills/troubleshooting.md ›
   Measure a skill with evals`.
 - How policy blocks plugins in a skills directory: `skills/excluding.md › Skills-directory plugins`.
+- What the cache does with a symlink inside a plugin, by where it leads: `skills/placing.md › Plugin skill layout`.
+- Why the path variables are empty in commands Claude runs through the Bash tool, and what skill and agent content write
+  instead: `skills/writing.md › Plugin skills`.
+- What makes a plugin in a repository's `.claude/skills/` load, and which copy wins a shared name: `skills/placing.md
+  › Locations`.
+- Which plugins keep `allowed-tools` when only managed permission rules apply: `skills/permissions.md › When only
+  managed permission rules apply`.
+- When a monitor starts, by its `when` field: `skills/invoking.md › Monitors started by a skill`.
 - Which frontmatter fields a plugin's agent ignores: `subagents/frontmatter.md › Plugin agents`.
+- How a plugin's agents are named: `subagents/placing.md › Plugin agents`.
+- When telemetry shows the real name of a plugin that isn't Anthropic's, and how to hide it: `subagents/observing.md ›
+  Seeing subagents in OpenTelemetry`.
+- How a folder gets the trust that `extraKnownMarketplaces` needs, also for `claude -p`: `settings/permissions.md ›
+  Project allow rules and workspace trust`.
+- Why a plugin enabled in an `--add-dir` directory doesn't load: `settings/placing.md › Additional directories and
+  worktrees`.
+- Why a plugin command succeeds but changes nothing, with `does not load (...), so Claude Code ignores the whole file`:
+  `settings/troubleshooting.md › Settings file errors and warnings`.
 - How a plugin ships an MCP server: `mcp/placing.md › Declaring servers in a plugin`.
 - Why a plugin's MCP server doesn't start: `mcp/troubleshooting.md › Plugin servers`.
 

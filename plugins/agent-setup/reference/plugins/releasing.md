@@ -177,15 +177,6 @@ removals, and Anthropic's directory.
   a git-based plugin it lists, Claude Code clones that marketplace or plugin repository onto their machine. The clone
   never downloads LFS content, so LFS-tracked files arrive as pointer files.
   [plugins/host-marketplace › Keep plugin files out of Git LFS](https://code.claude.com/docs/en/plugins/host-marketplace#keep-plugin-files-out-of-git-lfs)
-- To share files between your plugin and other parts of the same marketplace, create symbolic links inside your plugin
-  directory. What the cache copy does with each link depends on where its target resolves. This command creates a
-  link from inside a marketplace plugin to a shared skill defined by a sibling plugin. On Windows, use `mklink /D`
-  from an elevated Command Prompt or enable Developer Mode.
-  [plugins/host-marketplace › Share files within a marketplace with symlinks](https://code.claude.com/docs/en/plugins/host-marketplace#share-files-within-a-marketplace-with-symlinks)
-
-  ```bash
-  ln -s ../../shared-plugin/skills/foo ./skills/foo
-  ```
 
 ## Organisation settings and company rollout
 
@@ -349,7 +340,7 @@ removals, and Anthropic's directory.
 
 - To keep serving users whose Claude Code version is outside your newest release's `engines` range, tag an earlier
   release that supports their version. Those users can then get that release when they install from your marketplace
-  or update from a lower version.
+  or update from a lower version, if their Claude Code is at least the version that the linked section gives.
   [plugins/publish › Offer an earlier compatible release](https://code.claude.com/docs/en/plugins/publish#offer-an-earlier-compatible-release)
 - For a `github`, `url`, `git-subdir`, or relative-path source, set up your tags and marketplace entry so that Claude
   Code can find the release:

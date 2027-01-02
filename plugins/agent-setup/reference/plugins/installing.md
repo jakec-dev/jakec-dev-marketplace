@@ -91,8 +91,7 @@ updates, trust and review before an install, and Anthropic's marketplaces.
     monitors, MCP servers and LSP servers outside the sandbox.
   - A call to one of the plugin's MCP tools, and a Bash command that runs an executable from the plugin's `bin/`, are
     tool calls, so your permission rules apply to them.
-- Installing a plugin also enables it, unless its manifest or marketplace entry sets `defaultEnabled: false` and you
-  haven't enabled it yourself.
+- Installing a plugin also enables it, unless its `defaultEnabled` field is `false` and you haven't enabled it yourself.
   [plugins/security › Understand what a plugin can do](https://code.claude.com/docs/en/plugins/security#understand-what-a-plugin-can-do)
 
 ## Install scopes
@@ -107,9 +106,8 @@ updates, trust and review before an install, and Anthropic's marketplaces.
     `claude plugin install <name>@<marketplace> --scope project` once per clone.
   - **Local scope**: the plugin is enabled for you in this repository only. The entry goes in
     `.claude/settings.local.json`.
-- Some plugins are set by their author to start turned off, through the `defaultEnabled` field. Such a plugin is
-  installed but stays off until you turn it on with `claude plugin enable <name>` in your shell, or from the
-  **Installed** tab of `/plugin` in a session.
+- A plugin whose author set `defaultEnabled` to start it turned off is installed but stays off until you turn it on with
+  `claude plugin enable <name>` in your shell, or from the **Installed** tab of `/plugin` in a session.
   [plugins/install › Choose an install scope](https://code.claude.com/docs/en/plugins/install#choose-an-install-scope)
 - When the same plugin is set at several scopes, the local setting overrides the project setting, and the project
   setting overrides the user setting.
@@ -126,7 +124,7 @@ updates, trust and review before an install, and Anthropic's marketplaces.
 ## Installing in a session
 
 - To install at user scope without a confirmation step, type `/plugin install` with the plugin's name and marketplace,
-  or pick the plugin from the command's suggestion list.
+  or pick the plugin from the command's suggestion list. A command that the install runs can then run without a prompt.
   [plugins/install › Install a plugin](https://code.claude.com/docs/en/plugins/install#install-a-plugin)
 
   ```text
@@ -580,7 +578,7 @@ updates, trust and review before an install, and Anthropic's marketplaces.
   plugin stored inside the marketplace, or `Component summary not available for remote plugin` for one fetched from
   elsewhere.
   [plugins/security › Review a plugin before you install](https://code.claude.com/docs/en/plugins/security#review-a-plugin-before-you-install)
-- The **Will install** section shows that a component exists but not what it runs. In the plugin's directory in its
+- The **Will install** section shows that a hook exists but not what it runs. In the plugin's directory in its
   repository, besides `hooks/hooks.json`, read these files:
   [plugins/security › Review a plugin before you install](https://code.claude.com/docs/en/plugins/security#review-a-plugin-before-you-install)
   - **`.mcp.json`**: each server's command or URL
@@ -662,8 +660,8 @@ updates, trust and review before an install, and Anthropic's marketplaces.
   [plugins/cli-reference › plugin disable](https://code.claude.com/docs/en/plugins/cli-reference#plugin-disable)
   - **Another enabled plugin depends on it**: the command fails and names the dependents to disable first
   - **Your organization requires it as a synced plugin**: the command fails and saves nothing
-- When another enabled plugin still needs the one you named to disable, Claude Code refuses and prints a chained
-  command that disables both in the right order.
+- When you disable a plugin from a marketplace and another enabled plugin still needs it, Claude Code refuses and prints
+  a chained command that disables both in the right order.
   [plugins/install › Plugins with dependencies](https://code.claude.com/docs/en/plugins/install#plugins-with-dependencies)
 
 ## Uninstalling
@@ -717,8 +715,8 @@ updates, trust and review before an install, and Anthropic's marketplaces.
   - **Disable for me**: Claude Code writes `false` for the plugin in your `.claude/settings.local.json` and leaves it
     installed for the project.
   - **Uninstall for everyone**: Claude Code removes the plugin from the shared `.claude/settings.json`.
-- When you uninstall a plugin with dependencies, auto-installed dependencies stay until you run `claude plugin prune`
-  in your shell.
+- When you uninstall a plugin from a marketplace that has dependencies, auto-installed dependencies stay until you run
+  `claude plugin prune` in your shell.
   [plugins/install › Plugins with dependencies](https://code.claude.com/docs/en/plugins/install#plugins-with-dependencies)
 - To remove a plugin you no longer trust, run `claude plugin uninstall <plugin>` in your shell with the `--scope` you
   installed it at. Add `--prune` to also remove auto-installed dependencies that no remaining plugin needs. Then
@@ -1098,9 +1096,9 @@ updates, trust and review before an install, and Anthropic's marketplaces.
 - After you install the binary, confirm it's on the `PATH` of the shell you start `claude` from, for example with
   `which typescript-language-server`, or `Get-Command typescript-language-server` in PowerShell.
   [plugins/code-intelligence › Install a code intelligence plugin](https://code.claude.com/docs/en/plugins/code-intelligence#install-a-code-intelligence-plugin)
-- In a terminal session, run `/plugin install typescript-lsp@claude-plugins-official` with your language's plugin in
-  place of `typescript-lsp`. In the panel that opens, select **Install for you (user scope)**. The install is done when
-  you see `Plugin is now active.`
+- In a terminal session, paste `/plugin install typescript-lsp@claude-plugins-official` at the prompt, with your
+  language's plugin in place of `typescript-lsp`. If a panel opens, select **Install for you (user scope)**. The install
+  is done when you see `Plugin is now active.`
   [plugins/code-intelligence › Install a code intelligence plugin](https://code.claude.com/docs/en/plugins/code-intelligence#install-a-code-intelligence-plugin)
 - The language server starts the first time Claude edits a file with one of the plugin's extensions. To see it work,
   ask Claude to introduce a type error in a file of that language and then fix it, then check the conversation for a
