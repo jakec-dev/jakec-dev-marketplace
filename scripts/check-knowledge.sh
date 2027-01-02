@@ -51,7 +51,8 @@ check_topic() {
       }
     }
     !fence && tolower($0) ~ /(^|[^a-z])(since|before|until) v?[0-9]+\.[0-9]+/ { print file ":" FNR ": version history" }
-    !fence && /(^|[^0-9a-z])v[0-9]+\.[0-9]+\.[0-9]+/ { print file ":" FNR ": version history" }
+    # A version right after one of these characters is an example of a git tag or a ref, such as my-plugin--v1.0.0.
+    !fence && /(^|[^0-9a-z#"`-])v[0-9]+\.[0-9]+\.[0-9]+/ { print file ":" FNR ": version history" }
     # A guideline'"'"'s closing Check and Evidence bullets rest on the bullets above them, so they need no link.
     !fence && /^- / { flush(); if (!in_contents && !/^- (Check|Evidence): /) bullet = FNR }
     !fence && /^#/ { flush() }

@@ -1,14 +1,14 @@
 ---
 name: find-setup-content
-description: Audits a repository's Claude Code setup and finds what it is missing. Reports what is broken, stale, unsafe, duplicated or weak in its CLAUDE.md, AGENTS.md, rules, skills, subagents, hooks, settings and .mcp.json, and what the codebase shows should be added, each with its evidence and, where reading can't settle it, the result of a with-and-without test. Use when the user asks what to put in any of these, wants to set Claude Code up for a repository, or wants an existing setup audited, reviewed, improved or cleaned up.
+description: Audits a repository's Claude Code setup and finds what it is missing. Reports what is broken, stale, unsafe, duplicated or weak in its CLAUDE.md, AGENTS.md, rules, skills, subagents, hooks, settings, plugins and .mcp.json, and what the codebase shows should be added, each with its evidence and, where reading can't settle it, the result of a with-and-without test. Use when the user asks what to put in any of these, wants to set Claude Code up for a repository, or wants an existing setup audited, reviewed, improved or cleaned up.
 allowed-tools: Read, Glob, Grep, Bash(git log *), Bash(git show *), Bash(git ls-files *), Bash(git shortlog *), Bash(mktemp *), Bash(${CLAUDE_SKILL_DIR}/scripts/try-content.sh *)
 ---
 
 # Find setup content
 
 Produces a report of proposals; it writes no tool into the repository, and tests each proposal in
-throwaway clones. The `write-instructions`, `write-skill`, `write-subagent`, `write-hook`, `write-mcp` and `write-settings`
-skills write each proposal the user accepts.
+throwaway clones. The `write-instructions`, `write-skill`, `write-subagent`, `write-hook`, `write-mcp`,
+`write-plugin` and `write-settings` skills write each proposal the user accepts.
 
 Base every proposal on evidence from this repository, not on a list of what repositories usually hold. Most of what a
 setup could say makes no difference: Claude copies what the code already shows. What earns its place is what Claude

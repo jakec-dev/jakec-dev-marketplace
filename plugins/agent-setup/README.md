@@ -10,7 +10,7 @@ fix as a pull request for review.
 
 ## Status
 
-In development. Seven skills are ready to use; the rest of the setup, and the automatic updates, are still to come.
+In development. Eight skills are ready to use; the rest of the setup, and the automatic updates, are still to come.
 
 ## Skills
 
@@ -20,6 +20,7 @@ In development. Seven skills are ready to use; the rest of the setup, and the au
 | `/agent-setup:write-hook` | Writes, fixes or explains a hook, or says when another tool fits better |
 | `/agent-setup:write-instructions` | Writes, fixes, shortens or explains `CLAUDE.md`, `AGENTS.md` and rules in `.claude/rules/`, or says when another tool fits better |
 | `/agent-setup:write-mcp` | Adds, fixes or explains MCP servers, their scope, sign-in and policy, or says when another tool fits better |
+| `/agent-setup:write-plugin` | Creates, fixes, tests, publishes or explains a plugin or a marketplace, or says when another tool fits better |
 | `/agent-setup:write-settings` | Writes, fixes or explains settings: permission rules and modes, auto mode, the sandbox and managed settings, or says when another tool fits better |
 | `/agent-setup:write-skill` | Writes, fixes or explains a skill or custom command, or says when another tool fits better |
 | `/agent-setup:write-subagent` | Writes, fixes or explains a subagent, or says when another tool fits better |
@@ -39,6 +40,7 @@ The reference in `reference/` covers these tool types, one directory each, with 
 | `hooks` | Hooks in settings, plugins, skills and subagents |
 | `subagents` | Subagent definitions, built-in agents, forks, isolation and running in the background |
 | `mcp` | MCP servers: adding, scopes, sign-in, tools, connectors, managed control, and writing a server for Claude Code |
+| `plugins` | Plugins and marketplaces: layout, manifest, sources, releases, installing, loading, managed control, evals and cost |
 | `settings` | Settings files and precedence, `env`, permission rules and modes, auto mode, the sandbox and managed settings |
 
 ## Install
