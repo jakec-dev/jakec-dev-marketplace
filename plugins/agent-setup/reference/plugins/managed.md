@@ -52,6 +52,9 @@ supplies plugins to containers and CI.
   [plugins/org › Which managed source applies on a machine](https://code.claude.com/docs/en/plugins/org#which-managed-source-applies-on-a-machine)
 - To apply every source instead, set `managedSourcesBehavior` to `"merge"`.
   [plugins/org › Which managed source applies on a machine](https://code.claude.com/docs/en/plugins/org#which-managed-source-applies-on-a-machine)
+- With `"merge"`, an allowlist such as `strictKnownMarketplaces` still comes whole from the highest source that sets
+  it, without entries from lower sources.
+  [settings-reference › `managedSourcesBehavior`](https://code.claude.com/docs/en/settings-reference#managedsourcesbehavior)
 - With managed settings, an administrator can allowlist or blocklist marketplace sources, force-enable plugins, turn
   off the `--plugin-dir` and `--plugin-url` flags and the `CLAUDE_CODE_PLUGIN_DIRS` variable, limit hooks to those from
   managed settings and force-enabled plugins, and stop plugins from members' claude.ai accounts from loading in terminal
@@ -201,6 +204,9 @@ supplies plugins to containers and CI.
   seeds, separate their paths with `:` on Unix or `;` on Windows. Claude Code uses the first seed that contains a given
   marketplace or plugin cache.
   [plugins/org › Seed containers and CI](https://code.claude.com/docs/en/plugins/org#seed-containers-and-ci)
+- Claude Code ignores `CLAUDE_CODE_PLUGIN_CACHE_DIR`, `CLAUDE_CODE_PLUGIN_SEED_DIR` and `CLAUDE_CODE_SYNC_PLUGINS` in
+  the `env` of project and local settings.
+  [settings-reference › Variables Claude Code ignores in `env`](https://code.claude.com/docs/en/settings-reference#variables-claude-code-ignores-in-env)
 - The plugins in a seed aren't enabled on their own. Set `enabledPlugins` for each seed plugin you want loaded, in
   managed settings or in the repository's `.claude/settings.json`.
   [plugins/org › Seed containers and CI](https://code.claude.com/docs/en/plugins/org#seed-containers-and-ci)
@@ -234,6 +240,10 @@ supplies plugins to containers and CI.
   | - | - | - |
   | `plugin_marketplaces` | Newline-separated list of plugin marketplace Git URLs | No |
   | `plugins` | Newline-separated list of plugin names to install before execution | No |
+
+- The `plugins` input takes `plugin-name@marketplace-name`, where the marketplace name comes from the marketplace's own
+  manifest rather than its repository URL.
+  [github-actions › Run a skill](https://code.claude.com/docs/en/github-actions#run-a-skill)
 
 ## Restricting marketplace sources
 

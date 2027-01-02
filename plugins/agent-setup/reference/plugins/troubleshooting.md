@@ -807,6 +807,8 @@ grouped by what you were doing. A message that names a plugin or marketplace is 
 
 ## Building a plugin
 
+- `hooks.json declares PreToolUse/PermissionRequest`: put the events under a `hooks` key in the file.
+  [errors › Find your error](https://code.claude.com/docs/en/errors#find-your-error)
 - `claude --plugin-dir <path>` with no error, but the plugin's skills, agents, and hooks aren't there: `--plugin-dir`
   takes the plugin's root directory, the one that contains `.claude-plugin/plugin.json` and the component directories
   such as `skills/`. If you point it at a marketplace root instead, Claude Code doesn't read `marketplace.json`, so a
@@ -989,6 +991,11 @@ grouped by what you were doing. A message that names a plugin or marketplace is 
   - When you install from `/plugin`, other forms include
     `Plugin "<name>" is blocked by your organization's policy and can't be installed` and
     `Can't install "<name>": dependency "<dep>" is blocked by your organization's policy`.
+- `--plugin-dir copy of "<name>" ignored: your organization requires its own copy`: to load your copy too, change the
+  `name` field in your copy's manifest.
+  [errors › Find your error](https://code.claude.com/docs/en/errors#find-your-error)
+- `is not added on this machine, so your organization's marketplace policy keeps its plugins off`: add the marketplace.
+  [errors › Find your error](https://code.claude.com/docs/en/errors#find-your-error)
 - `--plugin-dir is disabled by your organization's managed settings (disableSideloadFlags)`: you started `claude` with
   `--plugin-dir`, `--plugin-url`, `--agents`, or `--mcp-config`, and Claude Code exited with this message and
   `Plugins, custom agents, and MCP servers can only be loaded from sources your administrator has approved.` They set

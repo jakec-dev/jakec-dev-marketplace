@@ -455,6 +455,10 @@ the manifest combines with a marketplace entry.
   Keychain rejects the write; on platforms without a supported keychain, it stores them in
   `~/.claude/.credentials.json`.
   [settings-reference › `pluginConfigs`](https://code.claude.com/docs/en/settings-reference#pluginconfigs)
+- `pluginConfigs` works in user and managed settings, and maps a plugin ID to an object whose `options` field maps each
+  option name to a string, number, Boolean, or array of strings. Claude Code ignores project and local entries, because
+  a cloned repository must not be able to supply values that go into hook, MCP, and LSP configurations.
+  [settings-reference › `pluginConfigs`](https://code.claude.com/docs/en/settings-reference#pluginconfigs)
 
 ## Referencing a saved value
 

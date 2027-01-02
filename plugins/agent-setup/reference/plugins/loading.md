@@ -231,6 +231,9 @@ computed, auto-update, `/reload-plugins`, and name conflicts.
   | `flagged-plugins.json` | Plugins Claude Code flagged as removed because their marketplace delisted them; see [Host a marketplace](https://code.claude.com/docs/en/plugins/host-marketplace) |
   | `installed_plugins.set-aside.<date>.<hash>.json` and `installed_plugins.unreadable.<date>.<hash>.kept` | Dated copies Claude Code keeps before it drops install records that no version of Claude Code can use or rebuilds an unreadable `installed_plugins.json`. See [the recovery notes](https://code.claude.com/docs/en/plugins/troubleshooting#installed-plugins-json-could-not-be-read-and-was-rebuilt). They age out on the [`cleanupPeriodDays`](https://code.claude.com/docs/en/settings-reference#cleanupperioddays) schedule |
 
+- Don't delete `~/.claude/plugins/`, which holds your installed plugins. Its `.trash/` is where you can recover synced
+  plugins that Claude Code removed.
+  [claude-directory › Clear local data](https://code.claude.com/docs/en/claude-directory#clear-local-data)
 - `CLAUDE_CONFIG_DIR` overrides the configuration directory (default: `~/.claude`), and plugins are stored under that
   path. [env-vars › Variables](https://code.claude.com/docs/en/env-vars#variables)
 - When you update or uninstall a plugin, Claude Code writes an `.orphaned_at` marker into the previous version
@@ -511,6 +514,11 @@ computed, auto-update, `/reload-plugins`, and name conflicts.
   | - | - |
   | A plugin | `--plugin-dir <path>`, `--plugin-url <url>` |
 
+- In bare mode, the hooks of a plugin you load with a flag still don't run.
+  [headless › Start faster with bare mode](https://code.claude.com/docs/en/headless#start-faster-with-bare-mode)
+- `claude --safe-mode` starts a session with plugins disabled. In a plugin that managed settings force-enable, the
+  command, HTTP, prompt, and agent hooks stay on, and the skills, agents, commands, and MCP servers are turned off.
+  [debug-your-config › Test against a clean configuration](https://code.claude.com/docs/en/debug-your-config#test-against-a-clean-configuration)
 - Agent view applies `--plugin-dir` to itself and passes it through to the sessions you dispatch from it, so a plugin
   you load this way is available in those sessions. Repeat `--plugin-dir` once per value: `claude agents` doesn't
   support the space-separated form. You can place `--plugin-dir` before or after `agents`.

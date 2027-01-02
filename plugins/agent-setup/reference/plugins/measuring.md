@@ -260,7 +260,8 @@ one user sees a plugin's use, and the telemetry an organisation reads.
     marketplaces and the built-in bundle are identified by name. The `plugin_id_hash` and `plugin.name` attributes flow
     to your own monitoring backend and are not sent to Anthropic
 - On `claude_code.user_prompt`, `command_source` is the origin of the command when present: `builtin`, `custom`, or
-  `mcp`. Plugin-provided commands report as `custom`.
+  `mcp`. Plugin-provided commands report as `custom`. `command_name` is also `custom` for them, unless
+  `OTEL_LOG_TOOL_DETAILS=1` is set.
   [monitoring-usage › User prompt event](https://code.claude.com/docs/en/monitoring-usage#user-prompt-event)
 - `plugin.name` and `marketplace.name` are also attributes of these records, with the cost counter's definitions and
   redaction:
@@ -268,8 +269,15 @@ one user sees a plugin's use, and the telemetry an organisation reads.
   - the [API request event](https://code.claude.com/docs/en/monitoring-usage#api-request-event),
     `claude_code.api_request`
   - the [API error event](https://code.claude.com/docs/en/monitoring-usage#api-error-event), `claude_code.api_error`
+  - the [API refusal event](https://code.claude.com/docs/en/monitoring-usage#api-refusal-event),
+    `claude_code.api_refusal`
 - On the cost counter, `marketplace.name` is the marketplace the owning plugin was installed from. It is only emitted
   for official-marketplace plugins, even with `OTEL_LOG_TOOL_DETAILS=1` set, and is absent otherwise.
+  [monitoring-usage › Cost counter](https://code.claude.com/docs/en/monitoring-usage#cost-counter)
+- On the cost counter, `mcp_server.name` shows a remote server with a fixed URL that an official-marketplace plugin
+  declares as `plugin_<plugin>_<server>`. The name is `custom` when the plugin's marketplace copy didn't come from
+  Anthropic's registered source, such as one mounted from a seed directory in a cloud session. `mcp_tool.name` can read
+  `custom` where `mcp_server.name` shows the name.
   [monitoring-usage › Cost counter](https://code.claude.com/docs/en/monitoring-usage#cost-counter)
 
 ## Which plugin names reach the backend

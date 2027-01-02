@@ -25,6 +25,7 @@ claude-directory	Directory locations	excluded		belongs to the settings type (set
 claude-directory	Frontmatter fields by file	excluded		repeats plugins/components › Agents; the rest belongs to other types' frontmatter
 claude-directory	Cleaned up automatically	included	loading.md	the `.trash/` row's early-deletion rule, the `plugins/data/.set-aside/` row and the `plugins/mcpb/` row's age sentence
 claude-directory	Cleaned up automatically	excluded		rest of the section: repeats plugins/loading › Find plugins on disk, about mods, or belongs to other tool types
+claude-directory	Clear local data	included	loading.md	the sentence not to delete `~/.claude/plugins/`, and the recovery of synced plugins from `.trash/`
 claude-directory	Clear local data	excluded		repeats plugins/loading › Find plugins on disk
 claude-projects	How a project is organized	excluded		about the web, desktop, mobile, VS Code or self-hosted surfaces
 claude-projects	What threads pick up from your repositories	excluded		about the web, desktop, mobile, VS Code or self-hosted surfaces
@@ -51,6 +52,7 @@ code-review-customize	Write a skill line that Code Review includes	excluded		bel
 common-workflows	Find relevant code	excluded		only names plugins in passing
 common-workflows	Next steps	excluded		only links
 debug-your-config	See what loaded into context	excluded		belongs to the instructions, skills and subagents types (`/skills` lists plugin skills); nothing more about plugins
+debug-your-config	Test against a clean configuration	included	loading.md	the lines on plugins and on force-enabled plugins in safe mode
 debug-your-config	Test against a clean configuration	excluded		belongs to other tool types (settings, instructions, hooks, MCP, subagents, skills take the safe mode facts)
 debug-your-config	Check common causes	excluded		belongs to the hooks type (the `hooks/hooks.json` row) and settings; nothing more about plugins
 desktop	Use the prompt box	excluded		about the web, desktop, mobile, VS Code or self-hosted surfaces
@@ -75,7 +77,7 @@ desktop-ssh-admin	Deploy `sshHostCommands` to your team	excluded		about the web,
 desktop-ssh-troubleshooting	Plugin hooks that don't run in an SSH session	excluded		about the web, desktop, mobile, VS Code or self-hosted surfaces
 desktop-ssh-troubleshooting	Install a plugin on the remote machine	excluded		about the web, desktop, mobile, VS Code or self-hosted surfaces
 desktop-wsl	What works in a WSL session	excluded		about the web, desktop, mobile, VS Code or self-hosted surfaces
-errors	Find your error	included	troubleshooting.md	the rows `Couldn't finish the checkout. Run with --debug.`, `npm did not load the script that saves it`, `Plugin path not found: <path>`, `<file>: changed while it was read` and `a settings change wasn't saved` / `couldn't turn on <plugin>`
+errors	Find your error	included	troubleshooting.md	the rows `hooks.json declares PreToolUse/PermissionRequest`, `--plugin-dir copy of "<name>" ignored: your organization requires its own copy`, `is not added on this machine, so your organization's marketplace policy keeps its plugins off`, `Couldn't finish the checkout. Run with --debug.`, `npm did not load the script that saves it`, `Plugin path not found: <path>`, `<file>: changed while it was read` and `a settings change wasn't saved` / `couldn't turn on <plugin>`
 errors	Find your error	excluded		rest of the section: only links; rows about mods; rows belonging to other tool types
 errors	`a hook changed this call's input after auto mode reviewed it`	excluded		belongs to the hooks type; only names `/plugin` for listing active mods
 errors	Invalid API key	excluded		only names plugins in passing (shell plugins, not Claude Code plugins)
@@ -123,6 +125,7 @@ features-overview	Build your setup over time	excluded		compares or recommends to
 features-overview	Precedence among personal, project, and organization features	excluded		repeats plugins/components › Skills
 features-overview	Understand how features load	excluded		compares tool types (guidance takes parts); the LSP plugin sentences repeat plugins/code-intelligence; the plugin-skills-in-subagents sentence belongs to skills and subagents
 features-overview	Learn more	excluded		only links
+github-actions	Run a skill	included	managed.md	the format of the `plugins` input
 github-actions	Run a skill	excluded		belongs to another tool type (skills, skills/invoking.md)
 github-actions	Action parameters	included	managed.md	the `plugin_marketplaces` and `plugins` rows, with the sentence that each maps to a `with:` key of `anthropics/claude-code-action`
 github-actions	Action parameters	excluded		the other rows are GitHub Actions inputs; nothing more about plugins
@@ -138,7 +141,7 @@ github-enterprise-server	Troubleshooting	excluded		only names plugins in passing
 github-enterprise-server	Marketplace add fails with a policy error	excluded		repeats plugins/org › Allowlist with `strictKnownMarketplaces` (`hostPattern` for a GHES host)
 github-enterprise-server	Marketplace add on claude.ai fails with a GitHub access error	excluded		about the web surface (claude.ai)
 github-enterprise-server	Related resources	excluded		only links
-headless	Start faster with bare mode	included	loading.md	the `A plugin` row of the table of flags that load context in bare mode, with its header and lead-in sentence
+headless	Start faster with bare mode	included	loading.md	the `A plugin` row of the table of flags that load context in bare mode, with its header and lead-in sentence; the sentence that the hooks of a plugin loaded with a flag do not run
 headless	Start faster with bare mode	excluded		the rest belongs to the settings, instructions, hooks, mcp, subagents and skills types, which take it
 headless	Read session metadata	excluded		repeats headless › Track plugin installs (`plugin_install` events) and plugins/org › Confirm the rollout (`init` event lists loaded plugins)
 headless	Fail CI when a plugin or MCP server doesn't load	included	managed.md	the `plugins` and `plugin_errors` rows of `system/init` with the sentence introducing them, and the paragraph on the `path` of a failed `--plugin-dir`
@@ -338,17 +341,18 @@ managed-settings	Keys that fail closed	excluded		belongs to another tool type (s
 managed-settings	Keys only a managed source can set	excluded		repeats plugins/org › Control matrix and plugins/host-marketplace › When Claude Code skips a headersHelper command
 monitoring-usage	Common configuration variables	excluded		repeats plugins/measure › Measure across a fleet; skills/troubleshooting takes the `OTEL_LOG_TOOL_DETAILS` row
 monitoring-usage	Standard attributes	excluded		only names plugins in passing (`plugin_loaded` named among startup events)
-monitoring-usage	Cost counter	included	measuring.md	the `marketplace.name` bullet
+monitoring-usage	Cost counter	included	measuring.md	the `marketplace.name` bullet, and the plugin parts of the `mcp_server.name` and `mcp_tool.name` bullets
 monitoring-usage	Cost counter	excluded		the `plugin.name` bullet and the `OTEL_LOG_TOOL_DETAILS` sentences are stated by the subagents and skills references; the rest is not about plugins
 monitoring-usage	Token counter	included	measuring.md	the clause that `plugin.name` and `marketplace.name` are attributes, with the Cost counter definitions and redaction
 monitoring-usage	Token counter	excluded		the rest is not about plugins, or is about mods
-monitoring-usage	User prompt event	included	measuring.md	the `command_source` bullet, with the event name
+monitoring-usage	User prompt event	included	measuring.md	the `command_source` bullet with the event name, and the `command_name` redaction for plugin commands
 monitoring-usage	User prompt event	excluded		the rest is not about plugins
 monitoring-usage	API request event	included	measuring.md	the clause that `plugin.name` and `marketplace.name` are attributes, with the Cost counter definitions and redaction
 monitoring-usage	API request event	excluded		the rest is not about plugins, or is about mods
 monitoring-usage	API error event	included	measuring.md	the clause that `plugin.name` and `marketplace.name` are attributes, with the Cost counter definitions and redaction
 monitoring-usage	API error event	excluded		the rest is not about plugins, or is about mods
-monitoring-usage	API refusal event	excluded		repeats plugins/measure › OpenTelemetry events for plugin installs and use
+monitoring-usage	API refusal event	included	measuring.md	the clause that `plugin.name` and `marketplace.name` are attributes
+monitoring-usage	API refusal event	excluded		the rest is not about plugins
 monitoring-usage	MCP server connection event	included	measuring.md	the `is_plugin`, `plugin_id_hash` and `plugin.name` attribute bullets, with the event name and when it is logged
 monitoring-usage	MCP server connection event	excluded		the rest is about MCP connections, which belongs to another tool type (mcp)
 monitoring-usage	Plugin installed event	included	measuring.md	
@@ -1083,6 +1087,7 @@ settings-reference	`permissions.ask`	excluded		about mods
 settings-reference	`permissions.blockReadsOutsideWorkingDirectories`	excluded		belongs to settings (permissions); only names plugins in passing
 settings-reference	Sandboxed commands under the block	excluded		belongs to settings (sandbox); only names plugins in passing
 settings-reference	`permissions.defaultMode`	excluded		about mods
+settings-reference	Variables Claude Code ignores in `env`	included	managed.md	the three plugin variables in the group on starting and syncing
 settings-reference	Variables Claude Code ignores in `env`	excluded		belongs to settings, which already states it (the ignored `env` variables)
 settings-reference	`theme`	excluded		belongs to settings; only names plugins in passing
 settings-reference	`allowManagedHooksOnly`	excluded		belongs to the hooks type (hooks/excluding.md takes the whole section); nothing more about plugins
@@ -1118,7 +1123,7 @@ settings-reference	Marketplace source types	included	sources.md	the **`strict`**
 settings-reference	Marketplace source types	excluded		rest of the section: repeats plugins/marketplace-reference › Fields by type and plugins/host-marketplace › Authenticate archive downloads
 settings-reference	Marketplace key aliases	included	managed.md	the sentence that Claude Code may rewrite `additionalMarketplaces` to `extraKnownMarketplaces` when it updates the file
 settings-reference	Marketplace key aliases	excluded		the rest repeats plugins/org › Aliases for the marketplace keys
-settings-reference	`pluginConfigs`	included	manifest.md	the sentence that sensitive options go to the macOS Keychain, falling back to `~/.claude/.credentials.json`, and to that file on platforms without a supported keychain
+settings-reference	`pluginConfigs`	included	manifest.md	the sentence that sensitive options go to the macOS Keychain, falling back to `~/.claude/.credentials.json`, and to that file on platforms without a supported keychain; the scope, the shape of `options`, and the sentence that project and local entries are ignored
 settings-reference	`pluginConfigs`	excluded		rest of the section: repeats plugins/manifest-reference › Where values are stored, or is taken by instructions and MCP
 settings-reference	`prependPlugins`	excluded		about mods (the Scope line is taken by settings)
 settings-reference	`appendPlugins`	excluded		about mods (the Scope line is taken by settings)
@@ -1128,6 +1133,7 @@ settings-reference	`preferredNotifChannel`	excluded		about mods
 settings-reference	`customHeadersHelper`	included	sources.md	the clause that plugin marketplace requests do not carry the headers
 settings-reference	`customHeadersHelper`	excluded		the rest belongs to another tool type (authentication); says nothing more about plugins
 settings-reference	`disableSideloadFlags`	excluded		repeats plugins/org › Control matrix and plugins/cli-reference › Flags that load a plugin for one session (settings/managed.md also takes it); Agent SDK and desktop app paragraphs
+settings-reference	`managedSourcesBehavior`	included	managed.md	the rule that an allowlist comes whole from the highest source, for `strictKnownMarketplaces`
 settings-reference	`managedSourcesBehavior`	excluded		belongs to settings, which already states it
 setup	Additional dependencies	excluded		repeats plugin-evals › Requirements
 setup	Remove configuration files	excluded		only names plugins in passing (the JetBrains plugin)

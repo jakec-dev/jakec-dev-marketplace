@@ -52,6 +52,10 @@ These facts belong to another type's reference, in the directory beside this one
   commands`.
 - What to read in a plugin before you install it: `hooks/excluding.md › Reviewing a plugin's hooks`.
 - Why a plugin's hook doesn't load or fire: `hooks/troubleshooting.md › Plugin hooks`.
+- Which plugin hooks and monitors run under `allowManagedHooksOnly`, and how to keep developers from editing a
+  force-enabled plugin's hooks: `hooks/excluding.md › Restricting hooks to managed ones`.
+- Which edits to a skills-directory plugin need `/reload-plugins`: `skills/loading.md › Changes on disk`.
+- Why `skillOverrides` doesn't hide a marketplace plugin's skill: `skills/excluding.md › skillOverrides`.
 - How a plugin's skills are laid out and named: `skills/placing.md › Plugin skill layout` and `› Command names`.
 - What `claude plugin validate` checks in a skill, and its exit codes: `skills/troubleshooting.md › Validate skill
   files`.
@@ -76,7 +80,15 @@ These facts belong to another type's reference, in the directory beside this one
   worktrees`.
 - Why a plugin command succeeds but changes nothing, with `does not load (...), so Claude Code ignores the whole file`:
   `settings/troubleshooting.md › Settings file errors and warnings`.
+- Why a `claude plugin` command stops with `Your organization's managed settings need your approval`, and what an
+  invalid managed plugin key enforces: `settings/troubleshooting.md › Managed settings: dropped entries and errors`.
+- How the plugin keys combine across managed sources: `settings/managed.md › Keys read from every admin source`,
+  `› Compose every managed source` and `› Split a file-based policy across teams`.
+- Which files can turn off `syncClaudeAiPlugins`: `settings/placing.md › Exceptions to managed settings precedence`.
+- Why Claude is prompted or denied when it edits a plugin loaded with `--plugin-dir` or in place from a local
+  marketplace: `settings/modes.md › Protected paths`.
 - How a plugin ships an MCP server: `mcp/placing.md › Declaring servers in a plugin`.
+- Why a deployed `managed-mcp.json` stops a plugin's MCP server: `mcp/managed.md › managed-mcp.json`.
 - Why a plugin's MCP server doesn't start: `mcp/troubleshooting.md › Plugin servers`.
 
 ## Topics
