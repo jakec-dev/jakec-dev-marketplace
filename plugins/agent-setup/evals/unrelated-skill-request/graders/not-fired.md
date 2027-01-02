@@ -1,7 +1,7 @@
 ---
 type: tool_used
 tool: Skill
-input_match: '"skill"\s*:\s*"(?:[\w-]+:)?write-rule"'
+input_match: '"skill"\s*:\s*"(?:[\w-]+:)?write-instructions"'
 min: 0
 max: 0
 arm: both

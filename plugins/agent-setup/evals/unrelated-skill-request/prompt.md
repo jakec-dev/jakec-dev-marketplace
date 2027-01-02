@@ -1,5 +1,5 @@
 ---
-description: A request this plugin's rule skill should not handle.
+description: A request this plugin's instructions skill should not handle.
 tags: [skills]
 max_turns: 10
 timeout_seconds: 300
