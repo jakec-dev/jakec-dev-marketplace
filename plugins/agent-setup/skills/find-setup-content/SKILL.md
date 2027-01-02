@@ -7,8 +7,8 @@ allowed-tools: Read, Glob, Grep, Bash(git log *), Bash(git show *), Bash(git ls-
 # Find setup content
 
 Produces a report of proposals; it writes no tool into the repository, and tests each proposal in
-throwaway clones. The `write-instructions`, `write-skill`, `write-subagent`, `write-hook` and `write-settings` skills write
-each proposal the user accepts.
+throwaway clones. The `write-instructions`, `write-skill`, `write-subagent`, `write-hook`, `write-mcp` and `write-settings`
+skills write each proposal the user accepts.
 
 Base every proposal on evidence from this repository, not on a list of what repositories usually hold. Most of what a
 setup could say makes no difference: Claude copies what the code already shows. What earns its place is what Claude
