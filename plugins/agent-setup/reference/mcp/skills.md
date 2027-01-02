@@ -31,13 +31,6 @@ Finding, approving and limiting the skills an MCP server provides, and turning t
   [mcp › Find and call MCP skills by name](https://code.claude.com/docs/en/mcp#run-an-mcp-skill)
 - Claude reads a skill's supporting files from the server as MCP resources.
   [skills › Skills from MCP servers](https://code.claude.com/docs/en/skills#skills-from-mcp-servers)
-- You can't use these features of local skills in an MCP skill:
-  [skills › Features Claude Code ignores in MCP skills](https://code.claude.com/docs/en/skills#features-claude-code-ignores-in-mcp-skills)
-  - Frontmatter fields: `allowed-tools`, `disallowed-tools`, `hooks`, `model`, `effort`, `context`, `agent`,
-    `background`, `shell`, `paths` and `metadata`
-  - `!` commands
-  - `@` file references
-  - `${CLAUDE_PROJECT_DIR}` and `${CLAUDE_SESSION_ID}` substitution
 
 ## Approval
 
@@ -211,7 +204,12 @@ Finding, approving and limiting the skills an MCP server provides, and turning t
   - `disableClaudeAiConnectors`: turns off the connectors Claude Code fetches, including their skills and tools.
 - Normal resource reads from MCP servers are still allowed when skills are turned off.
   [mcp › Restrict MCP skills for organizations](https://code.claude.com/docs/en/mcp#restrict-mcp-skills-for-organizations)
-- If any admin source sets `disableDirectMcpSkills` to `true`, the skills stay off.
+- `disableDirectMcpSkills` set to `false` allows these skills on Team and Enterprise plans. They stay off for servers
+  you lock out with `strictPluginOnlyCustomization`, and if your organisation isn't eligible. On other plans, `false` is
+  the same as unset.
+  [settings-reference › `disableDirectMcpSkills`](https://code.claude.com/docs/en/settings-reference#disabledirectmcpskills)
+- If any admin source sets `disableDirectMcpSkills` to `true`, the skills stay off. The servers keep their tools, and
+  claude.ai connectors keep their skills.
   [settings-reference › `disableDirectMcpSkills`](https://code.claude.com/docs/en/settings-reference#disabledirectmcpskills)
 - Claude Code ignores a `disableDirectMcpSkills` value of `false` in the Windows HKCU registry.
   [settings-reference › `disableDirectMcpSkills`](https://code.claude.com/docs/en/settings-reference#disabledirectmcpskills)

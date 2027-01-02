@@ -79,9 +79,9 @@ time limits, background calls, MCP tasks, events and channels.
   `MCP_TIMEOUT` startup timeout, 30 seconds by default. A remote server with a cached tool list skips the wait and
   shows `pending` in `system/init`. In a self-hosted environment, a shorter wait applies.
   [headless › Fail CI when a plugin or MCP server doesn’t load](https://code.claude.com/docs/en/headless#fail-ci-when-a-plugin-or-mcp-server-doesn’t-load)
-- In `-p` mode without `--input-format stream-json`, Claude Code waits for still-pending servers before the first turn
-  even without `--mcp-config`, whatever `MCP_CONNECTION_NONBLOCKING` says. Set that variable to `0` to make a
-  non-interactive session wait for MCP servers at startup.
+- In `-p` mode without `--input-format stream-json`, Claude Code waits for still-pending servers before the first turn,
+  whatever `MCP_CONNECTION_NONBLOCKING` says. When you pass `--mcp-config`, that wait has a longer deadline. Set that
+  variable to `0` to make a non-interactive session wait for MCP servers at startup.
   [env-vars › Variables](https://code.claude.com/docs/en/env-vars#variables)
 - `CLAUDE_CODE_MCP_STARTUP_WAIT_MS` sets how long in milliseconds the first turn of a non-interactive session waits for
   servers still connecting, in place of the default first-turn wait. In a self-hosted environment, it changes only how
@@ -127,7 +127,7 @@ time limits, background calls, MCP tasks, events and channels.
   for example after the server exits when asked. If an upgraded stdio server still connects on the earlier handshake,
   set the variable to `auto`. To stop Claude Code asking servers about revision 2026-07-28, set it to `legacy`.
   [mcp › MCP client runtimes](https://code.claude.com/docs/en/mcp#mcp-client-runtimes)
-- `MCP_SDK_GENERATION=v1` runs the v2 runtime in compatibility mode:
+- Starting Claude Code with `MCP_SDK_GENERATION=v1` runs the v2 runtime in compatibility mode:
   [mcp › Compatibility mode](https://code.claude.com/docs/en/mcp#compatibility-mode)
   - Every server connects with the earlier handshake, whatever `MCP_PROTOCOL_NEGOTIATION` says.
   - Tool calls don't become MCP tasks.
@@ -419,11 +419,14 @@ time limits, background calls, MCP tasks, events and channels.
     `.mcp.json`. claude.ai connectors aren't supported.
 - Claude can't subscribe in some permission modes, such as `bypassPermissions` and `dontAsk`.
   [mcp › Subscribe to events from an MCP server](https://code.claude.com/docs/en/mcp#mcp-events)
-- To turn events on, start Claude Code with `CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1`, ask Claude which events it can
-  subscribe to, name one, such as `Subscribe to build.finished for the main branch`, and approve the permission prompt.
+- To turn events on, start Claude Code from your shell with `CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1` set, ask Claude
+  which events it can subscribe to, name one, such as `Subscribe to build.finished for the main branch`, and approve the
+  permission prompt.
   If Claude has no tool for events and you meet the requirements, also set `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE` to `0`
   and start a new session.
   [mcp › Subscribe to events from an MCP server](https://code.claude.com/docs/en/mcp#mcp-events)
+- Claude Code ignores `CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS` in project and local settings.
+  [env-vars › Variables](https://code.claude.com/docs/en/env-vars#variables)
 - To stop a subscription, ask Claude, or run `/tasks`, select it and press `x`. Exiting or `/clear` also ends it.
   Claude stops responding to events after 20 responses without a message from you; send a message to resume.
   [mcp › Subscribe to events from an MCP server](https://code.claude.com/docs/en/mcp#mcp-events)
@@ -436,5 +439,7 @@ time limits, background calls, MCP tasks, events and channels.
 
 ## Not stated by the documentation
 
+- How long the first-turn wait lasts in `-p` mode without `--mcp-config`.
+  [env-vars › Variables](https://code.claude.com/docs/en/env-vars#variables)
 - Whether the environment scrub also removes a credential set in a stdio server's own `env` block.
   [env-vars › What the subprocess environment scrub removes](https://code.claude.com/docs/en/env-vars#what-the-subprocess-environment-scrub-removes)

@@ -293,6 +293,13 @@ On a managed machine, run both checks:
   allowlist. Both also filter `--mcp-config` servers, other than in-process `type: "sdk"` entries, and
   `--strict-mcp-config` bypasses neither.
   [managed-mcp › Policy-based control with allowlists and denylists](https://code.claude.com/docs/en/managed-mcp#policy-based-control-with-allowlists-and-denylists)
+- The allowlist doesn't filter claude.ai connectors in the desktop app's local and SSH sessions. In cloud sessions, a
+  connector can have a different URL that your `serverUrl` entry doesn't match.
+  [managed-mcp › How `serverCommand` entries match](https://code.claude.com/docs/en/managed-mcp#how-servercommand-entries-match)
+- By default, Claude Desktop checks the `claude_desktop_config.json` servers and desktop extensions that users add
+  against your managed `allowedMcpServers` and `deniedMcpServers` lists, in local Code tab sessions but not in Chat or
+  Cowork. `desktopMcpServersListScope` changes where they apply.
+  [managed-mcp › How managed lists apply to servers users add to Claude Desktop](https://code.claude.com/docs/en/managed-mcp#local-servers-in-claude-desktop)
 - To make the allowlist authoritative, set `allowedMcpServers` and `allowManagedMcpServersOnly: true` together in a
   managed settings source. With the lock off, users can broaden your allowlist from any settings file, including
   `~/.claude/settings.json`.
@@ -391,7 +398,9 @@ On a managed machine, run both checks:
   1. Merge the lists: allowlist entries from every settings scope combine. With `allowManagedMcpServersOnly` set to
      `true` in managed settings, allowlists outside managed settings don't count.
   2. Check the denylist: a match in managed settings, user settings or the `--settings` flag blocks the server, even
-     if it is on the allowlist.
+     if it is on the allowlist. The
+     [errors page](https://code.claude.com/docs/en/errors#mcp-server-is-blocked-by-enterprise-managed-policy) also lists
+     a matching entry in the project's `.claude/settings.json` as a cause of a block.
   3. Check the allowlist, unless the server skips it. If `allowedMcpServers` is set, the server must match by type:
 
 | Server type | Allowed when it matches |
@@ -461,9 +470,7 @@ These include, besides in-process `type: "sdk"` servers:
   - `allowManagedMcpServersOnly`: a `true` in any admin source turns the lock on. The managed `allowedMcpServers`
     list then comes from the highest-ranked admin source that sets one; a server-managed list replaces a lower
     source's list rather than combining with it.
-  - `disableDirectMcpSkills`: a `true` in any admin source turns off skills from MCP servers other than claude.ai
-    connectors. To turn them on, set `false` in the highest-ranked admin source you use; a `false` in the HKCU
-    registry is ignored.
+  - `disableDirectMcpSkills`, the switch for skills from MCP servers other than claude.ai connectors.
 - The lock blocks servers only when a managed source or parent settings supply an `allowedMcpServers` list.
   [managed-settings › Keys read from every admin source](https://code.claude.com/docs/en/managed-settings#keys-read-from-every-admin-source)
 - Without the lock, `allowedMcpServers` is read from the managed source Claude Code applies, so under `"first-wins"`
@@ -485,6 +492,7 @@ These include, besides in-process `type: "sdk"` servers:
   | Field | Behavior when present but invalid |
   | :- | :- |
   | `allowedMcpServers` | Enforced as an empty allowlist until the value is fixed, so no MCP servers that users add are admitted. Servers your organization delivers through [`managedMcpServers`](https://code.claude.com/docs/en/settings-reference#managedmcpservers) still load, and `managed-mcp.json` servers load per [Servers that skip the allowlist check](https://code.claude.com/docs/en/managed-mcp#servers-that-skip-the-allowlist-check). An individual invalid entry is stripped and the valid subset is enforced. |
+  | `strictPluginOnlyCustomization` | Treated as `true`, locking all four surfaces, when the value is neither a boolean nor an array. An array entry that this version doesn't recognize as a surface locks nothing; a status note counts such entries so you can check them for typos. |
   | `deniedMcpServers` | An individual invalid entry is stripped and the valid subset is enforced. A wholly invalid value is dropped with a warning, since denying every server would block servers the policy never named. |
 
 ## Other managed controls

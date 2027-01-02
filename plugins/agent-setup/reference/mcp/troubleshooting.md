@@ -64,7 +64,8 @@ fix.
 - `MCP server <name> is blocked by enterprise managed policy` appears when you **Reconnect** or turn a disabled server
   back on in `/mcp`. Any of these can cause it: a matching `deniedMcpServers` entry (including one in your own
   `~/.claude/settings.json` or the project's `.claude/settings.json`), an `allowedMcpServers` list the server does not
-  match, `strictPluginOnlyCustomization` with `mcp` locked, or `disableClaudeAiConnectors` for a claude.ai connector.
+  match, `strictPluginOnlyCustomization` with `mcp` locked for a server in `~/.claude.json` or `.mcp.json`, or
+  `disableClaudeAiConnectors` for a claude.ai connector.
   [errors › MCP server is blocked by enterprise managed policy](https://code.claude.com/docs/en/errors#mcp-server-is-blocked-by-enterprise-managed-policy)
   - Check your own user and project settings first; if none explains the block, ask your administrator which managed
     setting does.
@@ -107,28 +108,29 @@ fix.
   [errors › Cannot add MCP server when managed settings allow only plugin servers](https://code.claude.com/docs/en/errors#cannot-add-mcp-server-when-managed-settings-allow-only-plugin-servers)
   - Install a plugin that provides the server, or ask your administrator to distribute one or, for a remote HTTP or SSE
     server, to use `managedMcpServers`.
-- `Can't read .mcp.json: it isn't a regular file or is larger than 2097152 bytes. …` from a command that reads it, such
-  as `claude mcp add --scope project` or `claude mcp remove`: replace the file in the current directory with an ordinary
-  JSON file, or delete it, then rerun.
+- `Can't read .mcp.json: it isn't a regular file or is larger than 2097152 bytes. …` from a command that reads
+  it, such as `claude mcp add --scope project` or `claude mcp remove`: replace the file in the current directory
+  with an ordinary JSON file, or delete it, then rerun.
   [errors › Can't read .mcp.json](https://code.claude.com/docs/en/errors#cant-read-mcp-json)
 - `MCP server "<name>" was not saved to <path>` (or `was not removed from`): the change did not reach `~/.claude.json`.
   If other Claude Code processes may hold its lock, rerun with a longer `CLAUDE_CODE_CONFIG_LOCK_WAIT_MS`, such as
   `60000`. If the file is read-only or sandbox-protected, make it writable or run outside the sandbox.
   [errors › MCP server was not saved or removed](https://code.claude.com/docs/en/errors#mcp-server-was-not-saved-or-removed)
 - `MCP server "<name>" may not have been saved` (or `may not have been removed`), for `user` or `local` scope: run
-  `claude mcp get <name>` (for local scope, from the server's project directory). If the change is missing, repeat the
-  command.
+  `claude mcp get <name>` (for local scope, from the server's project directory). If the server is missing after
+  an add, or still listed after a remove, repeat the command. With the reason `the file was not found`, a server you
+  removed may still be configured.
   [errors › MCP server may not have been saved or removed](https://code.claude.com/docs/en/errors#mcp-server-may-not-have-been-saved-or-removed)
 
 ## A server fails to connect
 
-- `✘ Failed to connect` and `✘ Connection error` mean the server did not start or the URL did not respond. They can also
-  mean an HTTP server rejected the token in `headers.Authorization`; one wanting a token you have not configured shows
-  `! Needs authentication`.
+- `✘ Failed to connect` and `✘ Connection error` mean the server did not start or the URL did not respond. They
+  can also mean an HTTP server rejected the token in `headers.Authorization`; one wanting a token you have not
+  configured shows `! Needs authentication`.
   [mcp-quickstart › Status shows Failed to connect or Connection error](https://code.claude.com/docs/en/mcp-quickstart#status-shows-failed-to-connect-or-connection-error)
-- For `Failed to connect`, `claude mcp list` (on the status line), `claude mcp get <name>` (`Issue:` line) and the
-  `/mcp` detail view (`Issue:` row) give the HTTP status or error code and the server's error text. Credential-like text
-  is redacted and the expanded URL is never included.
+- For `Failed to connect`, `claude mcp list` (on the status line) and `claude mcp get <name>` (`Issue:` line) give the
+  HTTP status or error code, plus any error text the server returned. The `/mcp` detail view shows the same
+  server-reported text in its `Issue:` row. Credential-like text is redacted and the expanded URL is never included.
   [mcp › Server status detail](https://code.claude.com/docs/en/mcp#server-status-detail)
 - `Connection error` carries no detail, because the exception text can embed the URL.
   [mcp › Server status detail](https://code.claude.com/docs/en/mcp#server-status-detail)
@@ -156,18 +158,18 @@ fix.
   [debug-your-config › Check MCP servers](https://code.claude.com/docs/en/debug-your-config#check-mcp-servers)
 - Use absolute paths for local scripts; executables on `PATH` such as `npx` or `uvx` work as they are.
   [debug-your-config › Check common causes](https://code.claude.com/docs/en/debug-your-config#check-common-causes)
-- A startup timeout means the server took over 30 seconds (a first `npx` run downloads the package). Raise
-  `MCP_TIMEOUT` in milliseconds, such as `MCP_TIMEOUT=60000 claude`.
+- A startup timeout means the server took longer than the default 30-second startup timeout (a first `npx` run
+  downloads the package). Raise `MCP_TIMEOUT` in milliseconds, such as `MCP_TIMEOUT=60000 claude`.
   [mcp-quickstart › Connection timed out at startup](https://code.claude.com/docs/en/mcp-quickstart#connection-timed-out-at-startup)
 - `MCP server "<name>" connection timed out. Your computer went to sleep or its clock changed while connecting.`:
   reconnect with the computer kept awake (`/mcp` › **Reconnect**, or rerun the `claude -p`, `claude mcp list` or
   `claude mcp get` command).
   [errors › MCP server connection timed out during a sleep or clock change](https://code.claude.com/docs/en/errors#mcp-server-connection-timed-out-during-a-sleep-or-clock-change)
   - If a rerun then starts `Skipping connection (recent failure cached`, wait 15 minutes and run it again.
-- `This server (Java MCP SDK 0.17.0 or older) rejected Claude Code's elicitation capability. …`: servers on Java MCP SDK
-  0.11.0 through 0.17.0 cannot parse the elicitation modes Claude Code declares. Upgrade the server to 0.17.1 or later
-  (Spring AI 1.0.7+ or 1.1.6+), or add `"bareElicitationCapability": true` to its entry (stdio, `sse`, `http` or `ws`)
-  and restart Claude Code.
+- `This server (Java MCP SDK 0.17.0 or older) rejected Claude Code's elicitation capability. …`: servers on Java
+  MCP SDK 0.11.0 through 0.17.0 cannot parse the elicitation modes Claude Code declares. Upgrade the server to
+  0.17.1 or later (Spring AI 1.0.7+ or 1.1.6+), or add `"bareElicitationCapability": true` to its entry (stdio,
+  `sse`, `http` or `ws`) and restart Claude Code.
   [errors › MCP server rejected the elicitation capability](https://code.claude.com/docs/en/errors#mcp-server-rejected-the-elicitation-capability)
   - Remove the field after upgrading. The server can also fail with its own text, such as `Unrecognized field "form"`;
     the same fixes apply.
@@ -207,22 +209,22 @@ fix.
 - `No available ports for OAuth redirect`: something, such as security software or a sandbox policy, stops Claude Code
   listening on `127.0.0.1`. Allow it, then sign in again.
   [errors › No available ports for OAuth redirect](https://code.claude.com/docs/en/errors#no-available-ports-for-oauth-redirect)
-- `This server's URL is missing or not a valid URL, so sign-in can't start. …`: the configured `url` does not parse. Fix
-  it, or set the variable its `${VAR}` names, then sign in again.
+- `This server's URL is missing or not a valid URL, so sign-in can't start. …`: the configured `url` does not
+  parse. Fix it, or set the variable its `${VAR}` names, then sign in again.
   [errors › MCP server URL is missing or not a valid URL](https://code.claude.com/docs/en/errors#mcp-server-url-is-missing-or-not-a-valid-url)
-- `Issuer mismatch in authorization response (RFC 9207): expected "…", received "…"`: the redirect's `iss` is not the
-  issuer in the server's OAuth metadata. A redirect with no `iss` passes unless the metadata sets
+- `Issuer mismatch in authorization response (RFC 9207): expected "…", received "…"`: the redirect's `iss` is
+  not the issuer in the server's OAuth metadata. A redirect with no `iss` passes unless the metadata sets
   `authorization_response_iss_parameter_supported`.
   [errors › Issuer mismatch in authorization response](https://code.claude.com/docs/en/errors#issuer-mismatch-in-authorization-response)
   - Retry from `/mcp`; if it repeats, report it to the server operator, as the fix is server-side. Meanwhile
     `MCP_SDK_GENERATION=v1` turns the check off, losing mix-up attack protection for every server and letting token
     requests go over plain HTTP.
-- `Stopped an OAuth request …: <first> redirected it …`: an OAuth endpoint redirected the request. Ask whoever runs the
-  first address to remove or fix the redirect, then retry from `/mcp`.
+- `Stopped an OAuth request …: <first> redirected it …`: an OAuth endpoint redirected the request. Ask whoever
+  runs the first address to remove or fix the redirect, then retry from `/mcp`.
   [errors › Stopped an OAuth request](https://code.claude.com/docs/en/errors#stopped-an-oauth-request)
-- `Refusing to send credentials to non-https token endpoint '<url>'. …` appears after browser sign-in and again on token
-  refresh. On the v2 runtime, by default, token requests need HTTPS except at `localhost`, `*.localhost`, `127.0.0.1` or
-  `::1`.
+- `Refusing to send credentials to non-https token endpoint '<url>'. …` appears after browser sign-in and again
+  on token refresh. On the v2 runtime, by default, token requests need HTTPS except at `localhost`,
+  `*.localhost`, `127.0.0.1` or `::1`.
   [errors › Refusing to send credentials to non-https token endpoint](https://code.claude.com/docs/en/errors#refusing-to-send-credentials-to-non-https-token-endpoint)
   - Serve the token endpoint over HTTPS (such as behind a TLS-terminating reverse proxy or tunnel) and advertise that
     address. Or start with `MCP_SDK_GENERATION=v1` and sign in again: credentials can then cross the network
@@ -261,8 +263,8 @@ fix.
 - `Couldn't read the stored credentials for MCP server "<name>", so the request didn't run. …`: stored sign-ins are
   unchanged. Retry once the store can be read, and sign in again only if the server then asks.
   [errors › Couldn't read the stored credentials for MCP server](https://code.claude.com/docs/en/errors#couldnt-read-the-stored-credentials-for-mcp-server)
-- `A request to MCP server "<name>" was sent without your stored credentials, so the server rejected it. …`: on macOS in
-  `claude -p`, the keychain became readable after the request had gone. Try again.
+- `A request to MCP server "<name>" was sent without your stored credentials, so the server rejected it. …`: on
+  macOS in `claude -p`, the keychain became readable after the request had gone. Try again.
   [errors › Couldn't read the stored credentials for MCP server](https://code.claude.com/docs/en/errors#couldnt-read-the-stored-credentials-for-mcp-server)
   - If the message says to unlock the keychain, run `claude doctor` in the same shell. If it warns
     `macOS Keychain is not writable` (or there is no `claude` command), run
@@ -284,8 +286,12 @@ fix.
 - `The server's response is not a valid MCP response, so it was not read`: check whether the request ran before
   retrying, and report the error to the server's author.
   [errors › Find your error](https://code.claude.com/docs/en/errors#find-your-error)
-- `Couldn't revoke the MCP sign-in for …` or `Couldn't revoke <N> MCP sign-ins`: revoke each sign-in at the service the
-  message names.
+- `MCP server "<name>" has stopped. Call one of its tools or reconnect it.`: a stdio server's process exited. Select
+  **Reconnect** from the server's menu in `/mcp`; in a `claude -p` run, Claude's next call to one of its tools starts it
+  again.
+  [mcp › Stdio servers that exit or fail to start](https://code.claude.com/docs/en/mcp#stdio-servers-that-exit-or-fail-to-start)
+- `Couldn't revoke the MCP sign-in for …` or `Couldn't revoke <N> MCP sign-ins`: revoke each sign-in at the
+  service the message names.
   [errors › Find your error](https://code.claude.com/docs/en/errors#find-your-error)
 - In non-interactive mode, `MCP server "<name>" tool "<tool>" timed out after <N>s. The server asked the user a
   question, …` means an elicitation went unanswered. Answer it with an `Elicitation` hook, set a longer per-server
@@ -319,8 +325,9 @@ fix.
     that is not a valid absolute URL.
   - Warnings: `http://` or `ws://` to a non-loopback host, and a header value that looks like a literal credential.
 - `Skipping connection (recent failure cached; retries automatically in 15 min, or edit the plugin config to retry now)`
-  means a plugin's stdio server failed under 15 minutes earlier. That session does not retry on its own; a new session
-  or run at least 15 minutes after the last failure does. To retry sooner:
+  means a plugin's stdio server failed under 15 minutes earlier. The message replaces that failure's error; if a new
+  attempt fails too, Claude Code reports that attempt's error instead. That session does not retry on its own; a new
+  session or run at least 15 minutes after the last failure does. To retry sooner:
   [errors › Skipping connection (recent failure cached)](https://code.claude.com/docs/en/errors#skipping-connection-recent-failure-cached)
   - Interactive: `/mcp`, select the server, **Reconnect**.
   - `claude -p`: reconnect it in an interactive session that loads the same plugin, on the same machine, OS account and
@@ -348,9 +355,12 @@ fix.
   - Confirm the server is `connected` in the init line's `mcp_servers` (`--output-format stream-json --verbose`), and
     the name matches `mcp__<server>__<tool>`. The wait is the `MCP_TIMEOUT` connection timeout, 30 seconds; raise it for
     a slower server.
-- `Permission prompt tool returned an invalid result. …`: the waiting call did not run, even if allowed. Return one text
-  block whose text is `{"behavior": "allow"}` (optionally with `updatedInput`) or
-  `{"behavior": "deny", "message": "<reason>"}`, and no `structuredContent`, which your MCP SDK may add on its own.
+- `Permission prompt tool returned an invalid result. …`: the waiting call did not run, even if allowed. Return
+  one text block whose text is `{"behavior": "allow"}` (optionally with `updatedInput`) or `{"behavior": "deny",
+  "message": "<reason>"}`, and no `structuredContent`, which your MCP SDK may add on its own.
   [errors › Permission prompt tool returned an invalid result](https://code.claude.com/docs/en/errors#permission-prompt-tool-returned-an-invalid-result)
+  - To stop the SDK adding `structuredContent`, register the tool with `structured_output=False` (`FastMCP` or
+    `MCPServer` from `mcp.server`), with `output_schema=None` and a string return (`FastMCP` from `fastmcp`), or without
+    `outputSchema` (MCP TypeScript SDK).
   - If it happens only with inputs of about 40 KB or more, do not copy the input into `updatedInput` or `message`; to
     change one that large, raise the prompt tool's output limit.

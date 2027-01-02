@@ -425,9 +425,9 @@ Signing in to a remote MCP server: OAuth, callback ports, pre-configured credent
   telling you how to grant the trust.
   [mcp › Trust a folder before its headersHelper runs](https://code.claude.com/docs/en/mcp#trust-a-folder-before-its-headershelper-runs)
 - To trust without a dialog, set `projects["<path>"].hasTrustDialogAccepted` to `true` in `~/.claude.json`, where
-  `<path>` is the folder Claude Code
-  [keys the trust on](https://code.claude.com/docs/en/permissions#project-allow-rules-and-workspace-trust).
-  [mcp › Trust a folder before its headersHelper runs](https://code.claude.com/docs/en/mcp#trust-a-folder-before-its-headershelper-runs)
+  `<path>` is the repository root, or the folder itself outside a repository. The `headersHelper not run` line prints
+  the exact key.
+  [permissions › What runs before you trust a folder](https://code.claude.com/docs/en/permissions#what-runs-before-you-trust-a-folder)
 - Claude Code applies the same rule to a server declared inline in an agent file, checking where that file came from:
   your project, for a file in its `.claude/agents/` directory, or an `--add-dir` directory. Until you trust that project
   or directory itself, Claude Code doesn't load the server at all, so its helper never runs.

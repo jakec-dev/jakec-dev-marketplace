@@ -38,6 +38,12 @@ elicitation, tasks and the stdio environment), and how to use Claude Code itself
 - A user can set `CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH` to a number of characters, which Claude Code then uses for
   both limits, for the MCP servers in their session: `8192` raises the 4,096 limit and lowers the 16,384 one.
   [mcp › Change the description length limits](https://code.claude.com/docs/en/mcp#change-the-description-length-limits)
+- `CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH` accepts a positive whole number in plain digits. Anything else is ignored and
+  the defaults apply.
+  [env-vars › Variables](https://code.claude.com/docs/en/env-vars#variables)
+- Descriptions and instructions from some of the MCP servers that Anthropic hosts at `api.anthropic.com` reach Claude in
+  full, and that variable doesn't cut them.
+  [mcp › Change the description length limits](https://code.claude.com/docs/en/mcp#change-the-description-length-limits)
 
 ## Loading upfront or deferred
 
@@ -128,6 +134,9 @@ elicitation, tasks and the stdio environment), and how to use Claude Code itself
   `bypassPermissions` modes, and offers no "don't ask again" option. Allow rules that match the tool don't skip the
   prompt. In `dontAsk` mode, or a `-p` run with nothing to answer the prompt, Claude Code denies the call.
   [mcp › Require approval for a specific tool](https://code.claude.com/docs/en/mcp#require-approval-for-a-specific-tool)
+- On a surface that normally lets you approve tool calls with one tap, such as Remote Control, Claude Code withholds the
+  one-tap action for a flagged tool and shows the tool's full permission prompt instead.
+  [mcp › Require approval for a specific tool](https://code.claude.com/docs/en/mcp#require-approval-for-a-specific-tool)
 - In non-interactive mode with `--permission-prompt-tool`, an `allow` result from the prompt tool for a flagged tool
   becomes a deny with the message `MCP tool requires user interaction; not supported via --permission-prompt-tool`.
   [mcp › Require approval for a specific tool](https://code.claude.com/docs/en/mcp#require-approval-for-a-specific-tool)
@@ -176,12 +185,9 @@ elicitation, tasks and the stdio environment), and how to use Claude Code itself
   `Unsupported result type 'task' for tools/call`. It fails the same way if your answer has no `taskId` or no valid
   `status`.
   [mcp › Answer the call with a task](https://code.claude.com/docs/en/mcp#answer-the-call-with-a-task)
-- On an HTTP or claude.ai connector server, the task answer has to start within the per-request timer, so accept the
-  job and answer first, then do the work.
+- On an HTTP or claude.ai connector server, the task answer has to start within the per-request timer (60 seconds by
+  default), so accept the job and answer first, then do the work.
   [mcp › Answer the call with a task](https://code.claude.com/docs/en/mcp#answer-the-call-with-a-task)
-- That timer is 60 seconds by default; a user can raise it with `MCP_TIMEOUT` or the server's `timeout` field above
-  `60000`.
-  [mcp › Time limits on MCP tool calls](https://code.claude.com/docs/en/mcp#time-limits-on-mcp-tool-calls)
 - The task object is the JSON-RPC `result` of your `tools/call` response and needs no `content` array. Claude Code
   accepts one that omits `createdAt`, `lastUpdatedAt` or `ttlMs`, or that sets `pollIntervalMs` to `null`.
   [mcp › Answer the call with a task](https://code.claude.com/docs/en/mcp#answer-the-call-with-a-task)
@@ -267,9 +273,13 @@ elicitation, tasks and the stdio environment), and how to use Claude Code itself
 - Put a skill in either your plugin or your server, because a skill in both can appear twice: `my-plugin:pdf` and
   `docs:pdf`, for example.
   [mcp › Choose between plugin skills and MCP skills](https://code.claude.com/docs/en/mcp#choose-between-plugin-skills-and-mcp-skills)
-- The [`allowed-tools` field](https://code.claude.com/docs/en/skills#pre-approve-tools-for-a-skill) and
-  [`!` commands](https://code.claude.com/docs/en/skills#inject-dynamic-context) don't work in a skill that a server provides.
-  [mcp › Choose between plugin skills and MCP skills](https://code.claude.com/docs/en/mcp#choose-between-plugin-skills-and-mcp-skills)
+- You can't use these features of local skills in an MCP skill:
+  [skills › Features Claude Code ignores in MCP skills](https://code.claude.com/docs/en/skills#features-claude-code-ignores-in-mcp-skills)
+  - Frontmatter fields: `allowed-tools`, `disallowed-tools`, `hooks`, `model`, `effort`, `context`, `agent`,
+    `background`, `shell`, `paths` and `metadata`
+  - `!` commands
+  - `@` file references
+  - `${CLAUDE_PROJECT_DIR}` and `${CLAUDE_SESSION_ID}` substitution
 
 ## What a server receives from Claude Code
 
@@ -332,6 +342,6 @@ elicitation, tasks and the stdio environment), and how to use Claude Code itself
 
 - What values the `com.anthropic/tool-search` and `com.anthropic/code-mode` keys carry.
   [env-vars › Variables](https://code.claude.com/docs/en/env-vars#variables)
-- Which tools `claude mcp serve` exposes, and whether the permission rules and hooks in the user's settings apply to a
-  client's calls.
+- Which of Claude Code's tools `claude mcp serve` exposes besides Bash, PowerShell and `Read`, and whether the
+  permission rules and hooks in the user's settings apply to a client's calls.
   [mcp › Use Claude Code as an MCP server](https://code.claude.com/docs/en/mcp#use-claude-code-as-an-mcp-server)

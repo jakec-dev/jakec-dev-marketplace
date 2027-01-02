@@ -43,8 +43,8 @@ to turn them off.
   `claude.ai/customize/connectors`; the connector then appears in Claude Code
   automatically.
   [mcp › Use MCP servers from claude.ai](https://code.claude.com/docs/en/mcp#use-mcp-servers-from-claude-ai)
-- In terminal sessions Claude Code fetches connectors from claude.ai itself, and the settings under Turning connectors
-  off and managed MCP configuration govern them. In cloud sessions the cloud host passes them in, and in the desktop
+- In terminal and JetBrains sessions Claude Code fetches connectors from claude.ai itself, and the settings in this file
+  and managed MCP configuration govern them. In cloud sessions the cloud host passes them in, and in the desktop
   app's local and SSH sessions the app delivers them.
   [mcp › How connectors reach Claude Code](https://code.claude.com/docs/en/mcp#how-connectors-reach-claude-code)
 - Connector traffic routes through `mcp-proxy.anthropic.com`, so allow it in your proxy configuration and firewall
@@ -53,6 +53,9 @@ to turn them off.
 
 ## When a connector is missing or needs signing in
 
+- For a connector delivered to a cloud session, reconnect it at `claude.ai/customize/connectors` when it needs
+  authorizing again. The session uses the authorization you granted in claude.ai.
+  [mcp › Authenticate with remote MCP servers](https://code.claude.com/docs/en/mcp#authenticate-with-remote-mcp-servers)
 - Connectors are fetched only when your active authentication method is a claude.ai subscription login. They aren't
   loaded, even if you previously ran `/login`, when:
   [mcp › Use MCP servers from claude.ai](https://code.claude.com/docs/en/mcp#use-mcp-servers-from-claude-ai)
@@ -84,8 +87,8 @@ to turn them off.
 ## Adding a connector from the terminal
 
 - `claude mcp add --web <name> <url>` adds a remote MCP server with an `https://` address to your claude.ai account as
-  a connector. It needs a claude.ai login on a Pro, Max, Team or Enterprise plan. Your Claude Code configuration
-  doesn't change: to add the server there instead, or to set a scope, headers or OAuth options, use
+  a connector. It needs a claude.ai login on a Pro, Max, Ultra, Team or Enterprise plan. Your Claude Code
+  configuration doesn't change: to add the server there instead, or to set a scope, headers or OAuth options, use
   `claude mcp add --transport http`. Put the address in quotes if it has a `?` or `&`.
   [mcp › Add a connector from your terminal](https://code.claude.com/docs/en/mcp#add-a-connector-from-your-terminal)
 
@@ -106,9 +109,9 @@ to turn them off.
     listing's name, not the name you typed.
   - **Add the connector, then connect it**: the address didn't match a verified listing. Check the name and address on
     the form, and make sure you trust the server before you add it.
-  - **Finish connecting**: a connector at that address is already on your account. Sign in on the page that opens. If
-    it shows no Connect and the command is still waiting, press Enter to check whether the server works without a
-    sign-in.
+  - **Finish connecting**: a connector at that address is already on your account. Sign in on the page that opens, or
+    connect it at `claude.ai/customize/connectors`. If the page shows no Connect and the command is still waiting, press
+    Enter to check whether the server works without a sign-in.
 - The command ends by itself once the connector is connected; press Enter to check right away. It waits up to 10
   minutes; if you need longer, finish on claude.ai and run it again.
   [mcp › Add a connector from your terminal](https://code.claude.com/docs/en/mcp#add-a-connector-from-your-terminal)

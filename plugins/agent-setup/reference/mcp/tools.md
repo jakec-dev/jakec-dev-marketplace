@@ -29,7 +29,7 @@ How the tools, resources and prompts of an MCP server reach Claude: names, tool 
   [permissions › MCP](https://code.claude.com/docs/en/permissions#mcp)
 - Claude Code leaves an MCP tool out of the tools it sends to Claude when its full name is over 128 characters, because
   the Claude API rejects a request that includes such a tool. The server's other tools keep working. If `/mcp` lists a
-  tool that Claude can't call, check this length. A shorter server name in your configuration shortens the full name.
+  tool that Claude can't call, check this length.
   [mcp › Tools with names longer than 128 characters](https://code.claude.com/docs/en/mcp#tools-with-names-longer-than-128-characters)
 
 ## What loads at session start
@@ -139,6 +139,11 @@ ENABLE_TOOL_SEARCH=auto:5 claude
 | A server drops out with no action on your part, such as a stdio server's process exiting | Kept | The server's definitions stay unchanged |
 | A remote server [reconnects automatically](https://code.claude.com/docs/en/mcp#automatic-reconnection) after its connection drops | Kept, unless a request sent while the server reconnects adds the `WaitForMcpServers` tool, which invalidates the cache once | The server's definitions stay unchanged. A request sent while the server reconnects can add `WaitForMcpServers` when the conversation hasn't listed it yet, and the tool then stays listed for the rest of the conversation |
 | You remove a tool on purpose, such as with a [deny rule](https://code.claude.com/docs/en/prompt-caching#denying-an-entire-tool) or by disabling its server in `/mcp` | Invalidated | The definition is removed |
+
+- When you resume a conversation whose tools load upfront, a server can still be connecting as the first request goes
+  out. If the transcript recorded that server's tool definitions, the request includes them as recorded, so it doesn't
+  change when the server finishes connecting with the same tools.
+  [prompt-caching › Connecting or removing an MCP server](https://code.claude.com/docs/en/prompt-caching#connecting-or-removing-an-mcp-server)
 
 ## Output limits
 

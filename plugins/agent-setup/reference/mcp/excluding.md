@@ -27,7 +27,8 @@ of them.
 
 - `--strict-mcp-config` skips the MCP servers configured in places such as `.mcp.json`, `~/.claude.json` or a plugin,
   and loads the ones you pass with `--mcp-config`. Claude Code can still load the built-in `claude-artifacts` server
-  unless artifacts are turned off for the session. Under a managed MCP file the flag behaves differently.
+  unless artifacts are turned off for the session. Where a `managed-mcp.json` file is deployed, Claude Code exits at
+  startup when you pass the flag.
   [cli-reference › CLI flags](https://code.claude.com/docs/en/cli-reference#cli-flags)
 
   ```bash
@@ -63,6 +64,9 @@ of them.
 
 ## Not stated by the documentation
 
+- Does safe mode stop claude.ai connectors from loading? The list of what it disables names MCP servers, not connectors,
+  but a set `CLAUDE_CODE_SAFE_MODE` is one listed cause of `Claude Code couldn't read your claude.ai connectors`.
+  [debug-your-config › Test against a clean configuration](https://code.claude.com/docs/en/debug-your-config#test-against-a-clean-configuration)
 - Does `--strict-mcp-config` skip claude.ai connectors? The CLI reference names places such as `.mcp.json`,
   `~/.claude.json` and plugins; the Agent SDK's Python reference says its `strict_mcp_config` option, which maps to the
   flag, ignores them.

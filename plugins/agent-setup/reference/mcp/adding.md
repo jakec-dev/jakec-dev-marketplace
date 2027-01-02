@@ -25,6 +25,8 @@ Adding a server with a command or for one run, importing servers from other clie
 - Run `claude mcp add` in your terminal, not inside a `claude` session, to configure the server before starting a
   conversation.
   [mcp-quickstart › Add and verify a server](https://code.claude.com/docs/en/mcp-quickstart#add-and-verify-a-server)
+- `claude mcp add` works the same in every shell, including PowerShell and Command Prompt.
+  [mcp-quickstart › Where servers are saved](https://code.claude.com/docs/en/mcp-quickstart#where-servers-are-saved)
 - Each `claude mcp add` and `claude mcp add-json` command writes to local scope unless you add `--scope project` or
   `--scope user`.
   [mcp › Add a server from setup instructions written for another client](https://code.claude.com/docs/en/mcp#add-a-server-from-setup-instructions-written-for-another-client)
@@ -239,9 +241,9 @@ Adding a server with a command or for one run, importing servers from other clie
   Desktop configuration file from its standard location. Use `--scope user` to add the servers to your user
   configuration.
   [mcp › Import MCP servers from Claude Desktop](https://code.claude.com/docs/en/mcp#import-mcp-servers-from-claude-desktop)
-- Imported servers keep their Claude Desktop names when valid. A name with any other character than letters, numbers, hyphens,
-  and underscores, such as a space, can't be imported: the import reports each rejected name and still imports the
-  other servers you selected. A name that already exists gets a numerical suffix, such as `server_1`.
+- Imported servers keep their Claude Desktop names when valid. A name with any other character than letters, numbers,
+  hyphens, and underscores, such as a space, can't be imported: the import reports each rejected name and still imports
+  the other servers you selected. A name that already exists gets a numerical suffix, such as `server_1`.
   [mcp › Import MCP servers from Claude Desktop](https://code.claude.com/docs/en/mcp#import-mcp-servers-from-claude-desktop)
 - `/import [codex|gemini|cursor] [--dry-run] [--yes]` brings configuration from OpenAI Codex, Google Gemini CLI, or
   Cursor on your machine into Claude Code, including MCP servers. `--dry-run` previews without writing anything, and

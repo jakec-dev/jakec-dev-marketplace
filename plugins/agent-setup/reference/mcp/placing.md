@@ -346,6 +346,9 @@ approvals and workspace trust, and servers that plugins provide.
 
 ## Not stated by the documentation
 
+- Whether `${VAR}` expands in `env`, `url` or `headers` of a local- or user-scoped entry in `~/.claude.json`. The
+  documentation names expansion there in `command` and `args`.
+  [mcp › Option 3: Add a local stdio server](https://code.claude.com/docs/en/mcp#option-3-add-a-local-stdio-server)
 - Claude Code looks for `.mcp.json` in the folders above the working directory; the documentation does not say which
   files load when several are found, or how same-named entries in them resolve.
   [env-vars › Variables](https://code.claude.com/docs/en/env-vars#variables)
