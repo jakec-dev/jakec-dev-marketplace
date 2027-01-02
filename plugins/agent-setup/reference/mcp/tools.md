@@ -202,6 +202,9 @@ ENABLE_TOOL_SEARCH=auto:5 claude
 - Elicitation is a server's request for structured input from you during a task. Claude Code shows an interactive dialog
   in the terminal and passes your response back to the server. You need no configuration.
   [mcp › Respond to MCP elicitation requests](https://code.claude.com/docs/en/mcp#respond-to-mcp-elicitation-requests)
+- For a background session, a reply from the peek panel doesn't answer the dialog: attach with `→` while the reply
+  input is empty.
+  [agent-view › Peek and reply](https://code.claude.com/docs/en/agent-view#peek-and-reply)
 - In form mode, the dialog has form fields that the server defines. In URL mode, Claude Code asks whether to open a
   link in your browser, for a flow that finishes outside the terminal, such as sign-in.
   [mcp › Respond to MCP elicitation requests](https://code.claude.com/docs/en/mcp#respond-to-mcp-elicitation-requests)
@@ -230,9 +233,14 @@ ENABLE_TOOL_SEARCH=auto:5 claude
 
 - With `claude -p`, a resource mention stays plain text.
   [mcp › Use MCP resources](https://code.claude.com/docs/en/mcp#use-mcp-resources)
+- In a message that arrives from another session, Claude sees an `@` mention of a resource as written, and Claude Code
+  attaches nothing.
+  [cross-session-messaging › Message delivery](https://code.claude.com/docs/en/cross-session-messaging#message-delivery)
 - Claude Code automatically provides tools to list and read MCP resources when servers support them. A resource can
   contain any type of content that the server provides.
   [mcp › Reference MCP resources](https://code.claude.com/docs/en/mcp#reference-mcp-resources)
+  - The tools are `ListMcpResourcesTool` and `ReadMcpResourceTool`, which reads one resource by URI.
+    [tools-reference › Tools reference](https://code.claude.com/docs/en/tools-reference)
 - MCP Apps UI resources, with a `ui://` URI or the `text/html;profile=mcp-app` media type, don't appear in the `@`
   suggestions or in the resource list tool's results, so a server that offers only these shows an empty resource list.
   Reading one by its URI still works.

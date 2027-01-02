@@ -43,6 +43,7 @@ hooks that match or call them to `/agent-setup:write-hook`, and a server that on
      For local or user scope, give the `claude mcp add` command for the user to run, rather than edit `~/.claude.json`.
    - In a file that is committed, write a secret as `${VAR}`, never as its value, and say who sets the variable and
      where.
+   - For a server in `.mcp.json`, say that each person has to approve it the next time they start Claude Code there.
    - Write field names and values exactly as the reference gives them. Where it lists something as not stated by the
      documentation, say so rather than guess.
 6. **Check the silent failures** before calling it done:

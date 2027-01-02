@@ -298,6 +298,16 @@ approvals and workspace trust, and servers that plugins provide.
 
 ## Declaring servers in a plugin
 
+- A personal or project skill folder with a `.claude-plugin/plugin.json` can load as a plugin named `<name>@skills-dir`
+  with its own MCP servers. In a project's `.claude/skills/`, this requires accepting the workspace trust dialog first.
+  An administrator can block these plugins.
+  [skills › Choose where skills load](https://code.claude.com/docs/en/skills#where-skills-live)
+  - Changes to its `.mcp.json` need `/reload-plugins` to take effect.
+    [skills › Edit a skill during a session](https://code.claude.com/docs/en/skills#live-change-detection)
+- A relative-path plugin in a marketplace you added from a local path loads in place, and its servers receive a
+  `CLAUDE_PLUGIN_ROOT` that points at the source directory. Your edits there take effect at the next session start or
+  `/reload-plugins`, without a version bump.
+  [plugins/loading › In-place and copied plugins](https://code.claude.com/docs/en/plugins/loading#in-place-and-copied-plugins)
 - In a plugin's `.mcp.json`, you can omit the `mcpServers` wrapper and put the server names at the top level.
   `claude plugin validate` reports as an error a server entry that Claude Code would drop at load time.
   [plugins/components › MCP servers](https://code.claude.com/docs/en/plugins/components#mcp-servers)

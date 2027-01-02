@@ -497,8 +497,16 @@ These include, besides in-process `type: "sdk"` servers:
 
 ## Other managed controls
 
-- When `strictPluginOnlyCustomization` locks `mcp`, Claude Code keeps loading `managed-mcp.json` servers.
+- When `strictPluginOnlyCustomization` locks `mcp`, Claude Code stops loading servers from `~/.claude.json` and
+  `.mcp.json`. It keeps loading `managed-mcp.json` servers, servers from `managedMcpServers`, and servers from plugins
+  other than skills-directory plugins.
   [settings-reference › `strictPluginOnlyCustomization.mcp`](https://code.claude.com/docs/en/settings-reference#strictpluginonlycustomization-mcp)
+- Blocking a claude.ai connector doesn't block a plugin that includes its own server for the same service. To block
+  those, use the allowlist or denylist in the managed settings you install on each computer.
+  [hipaa-setup › Restrict what Claude Code can reach from a developer's computer](https://code.claude.com/docs/en/hipaa-setup#restrict-what-claude-code-can-reach-from-a-developer’s-computer)
+- A user's mod can keep a managed server from connecting. In that user's session, `/mcp` lists the server as held by
+  that mod. To prevent it, stop user-installed mods from loading.
+  [plugins/mods/admin › Know what happens by default](https://code.claude.com/docs/en/plugins/mods/admin#know-what-happens-by-default)
 - With the managed setting `disableSideloadFlags` set to `true`, Claude Code rejects `--mcp-config` at startup and
   exits with an error naming it. In cloud sessions it starts and instead drops server-delivered `--mcp-config`
   entries, with exceptions such as in-process `type: "sdk"` entries, and ignores server-delivered mid-session MCP

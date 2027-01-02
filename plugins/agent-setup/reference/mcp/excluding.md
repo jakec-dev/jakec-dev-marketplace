@@ -8,6 +8,8 @@ of them.
 - Toggle a server off in the `/mcp` panel to stop Claude Code from connecting to it without losing its configuration.
   It stays listed in `/mcp`, marked as disabled.
   [mcp › Disable a server without removing it](https://code.claude.com/docs/en/mcp#disable-a-server-without-removing-it)
+- To turn one off without opening the panel, run `/mcp disable <name>`, which removes its tool definitions from context.
+  [errors › Prompt is too long](https://code.claude.com/docs/en/errors#prompt-is-too-long)
 - Claude Code records a toggle per project in `~/.claude.json`, in one of two lists that cover disjoint sets of
   servers:
   [mcp › Disable a server without removing it](https://code.claude.com/docs/en/mcp#disable-a-server-without-removing-it)
@@ -42,6 +44,10 @@ of them.
 - Setting `CLAUDE_CODE_SIMPLE` to `1` is equivalent to passing `--bare`, and MCP tools from `--mcp-config` are still
   available.
   [env-vars › Variables](https://code.claude.com/docs/en/env-vars#variables)
+
+- `--tools` doesn't affect MCP tools. To deny those too, pass `--disallowedTools "mcp__*"`, which removes every MCP tool
+  from Claude's context.
+  [cli-reference › CLI flags](https://code.claude.com/docs/en/cli-reference#cli-flags)
 
 ## Leaving out a repository's servers
 

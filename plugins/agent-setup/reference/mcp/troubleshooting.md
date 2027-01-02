@@ -113,6 +113,7 @@ fix.
   with an ordinary JSON file, or delete it, then rerun.
   [errors › Can't read .mcp.json](https://code.claude.com/docs/en/errors#cant-read-mcp-json)
 - `MCP server "<name>" was not saved to <path>` (or `was not removed from`): the change did not reach `~/.claude.json`.
+  For a `local`-scope server, the path is followed by `(local scope for /path/to/project)`.
   If other Claude Code processes may hold its lock, rerun with a longer `CLAUDE_CODE_CONFIG_LOCK_WAIT_MS`, such as
   `60000`. If the file is read-only or sandbox-protected, make it writable or run outside the sandbox.
   [errors › MCP server was not saved or removed](https://code.claude.com/docs/en/errors#mcp-server-was-not-saved-or-removed)

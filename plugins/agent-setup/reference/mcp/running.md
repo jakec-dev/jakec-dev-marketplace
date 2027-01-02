@@ -235,6 +235,17 @@ time limits, background calls, MCP tasks, events and channels.
   [env-vars › What the subprocess environment scrub removes](https://code.claude.com/docs/en/env-vars#what-the-subprocess-environment-scrub-removes)
 - Local MCP servers run outside the sandbox and can run with the same access you have on your computer.
   [sandbox-reference › What runs outside the sandbox](https://code.claude.com/docs/en/sandbox-reference#what-runs-outside-the-sandbox)
+- To put them inside an OS boundary, run Claude Code through the sandbox runtime (`@anthropic-ai/sandbox-runtime`),
+  which constrains the session's tools, hooks and MCP servers as well as shell commands.
+  [sandbox-environments › Sandbox runtime](https://code.claude.com/docs/en/sandbox-environments#sandbox-runtime)
+  - The runtime's `srt` command also works for a standalone MCP server.
+    [sandbox-environments › Set up and launch the runtime](https://code.claude.com/docs/en/sandbox-environments#set-up-and-launch-the-runtime)
+- `--restricted` removes WebFetch and the built-in tools that run commands or code, but MCP servers you pass with flags
+  can still run commands.
+  [cli-reference › CLI flags](https://code.claude.com/docs/en/cli-reference#cli-flags)
+- With the HIPAA configuration applied, Claude Code removes the credentials it uses to reach Anthropic, such as
+  `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN`, from the environment of the MCP servers it starts.
+  [hipaa-setup › Anthropic credentials in commands, hooks, and MCP servers](https://code.claude.com/docs/en/hipaa-setup#anthropic-credentials-in-commands-hooks-and-mcp-servers)
 - On Linux and WSL, `CLAUDE_CODE_TOOL_MEMORY_LIMIT` (such as `4G`) can also cap local MCP server processes, kind `mcp`,
   under the same cap as Bash, PowerShell and Monitor commands; when they can't stay under it, the kernel kills a
   command. `CLAUDE_CODE_TOOL_MEMORY_CGROUP_EXCLUDE` lists kinds to exempt (`none` caps every kind, `all-new` only those
@@ -249,6 +260,9 @@ time limits, background calls, MCP tasks, events and channels.
 
 ## Session changes
 
+- An agent team teammate loads MCP servers when spawned, as a regular session does. If you start the lead with
+  `--setting-sources`, teammates load from the same restricted list of sources.
+  [agent-teams › Context and communication](https://code.claude.com/docs/en/agent-teams#context-and-communication)
 - `/reload-plugins` doesn't apply a reload that would add or remove a plugin MCP server and invalidate the prompt
   cache. It prints a line such as `This reload changes MCP tools (<server>) — your next message will re-read the whole
   conversation instead of using the cache. Run /reload-plugins --force to apply.` Pass `--force` to apply it.
@@ -401,8 +415,16 @@ time limits, background calls, MCP tasks, events and channels.
   before you exit, unless the server's documentation says tasks continue after it stops.
   [mcp › Exit, clear, or resume while an MCP task runs](https://code.claude.com/docs/en/mcp#exit-clear-or-resume-while-an-mcp-task-runs)
 
+- What a resumed session needs to follow its running tasks, and finished results that Claude hasn't read yet, are kept
+  in `~/.claude/projects/<project>/<session>/mcp-tasks/`. Claude Code deletes those files once they are older than
+  `cleanupPeriodDays`, 30 days by default.
+  [claude-directory › Cleaned up automatically](https://code.claude.com/docs/en/claude-directory#cleaned-up-automatically)
+
 ## Events and channels
 
+- The `McpEvents` tool lists the events that connected servers offer and subscribes to one. The `ReadNotifications` tool
+  reads MCP events.
+  [tools-reference › Tools reference](https://code.claude.com/docs/en/tools-reference)
 - If a connected server offers MCP events, such as a finished build, Claude can subscribe to one and start working when
   it arrives. MCP events are in public beta and may change.
   [mcp › Subscribe to events from an MCP server](https://code.claude.com/docs/en/mcp#mcp-events)

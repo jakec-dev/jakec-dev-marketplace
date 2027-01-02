@@ -39,10 +39,12 @@ to turn them off.
 - Some Anthropic-hosted connectors, such as Microsoft 365, Gmail and Google Calendar, don't support local OAuth from
   Claude Code. When a server you added with `claude mcp add` or in `.mcp.json` points at one of these hosts and you
   sign in with `/mcp` or `claude mcp login`, Claude Code shows `is Anthropic-hosted and doesn't support local OAuth`.
-  Remove your entry with `claude mcp remove <name>` and connect the service at
-  `claude.ai/customize/connectors`; the connector then appears in Claude Code
-  automatically.
   [mcp › Use MCP servers from claude.ai](https://code.claude.com/docs/en/mcp#use-mcp-servers-from-claude-ai)
+  - The hosts include `microsoft365.mcp.claude.com`, `gmail.mcp.claude.com` and `gcal.mcp.claude.com`.
+  - Remove your entry with `claude mcp remove <name>`, so it can't hide the connector at the same URL, then connect the
+    service at `claude.ai/customize/connectors` with the account you use in Claude Code. The connector then appears in
+    Claude Code automatically if your active authentication method is a claude.ai subscription login.
+    [errors › Server is Anthropic-hosted and doesn't support local OAuth](https://code.claude.com/docs/en/errors#anthropic-hosted-and-doesnt-support-local-oauth)
 - In terminal and JetBrains sessions Claude Code fetches connectors from claude.ai itself, and the settings in this file
   and managed MCP configuration govern them. In cloud sessions the cloud host passes them in, and in the desktop
   app's local and SSH sessions the app delivers them.
