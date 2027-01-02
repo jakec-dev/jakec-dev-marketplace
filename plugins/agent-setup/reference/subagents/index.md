@@ -55,136 +55,136 @@ what they can do and see, and how to turn them off or find out why one isn't wor
   nested and recursive directories, names and clashes, `--add-dir`, managed and plugin agents and scoped names, the
   manifest `agents` key, `--agents` JSON and its file form, live reload and restarts, worktree read-through, `/cd`,
   `/agents`)
-  - Scopes and priority
-  - Project and user directories
-  - Plugin agents
-  - The `--agents` flag
-  - Managed subagents
-  - Directories added with `--add-dir`
-  - Worktrees and `/cd`
-  - Live reload and restarts
-  - `/agents`
-  - Not stated by the documentation
+  - Scopes and priority (17-29)
+  - Project and user directories (31-51)
+  - Plugin agents (53-92)
+  - The `--agents` flag (94-129)
+  - Managed subagents (131-137)
+  - Directories added with `--add-dir` (139-164)
+  - Worktrees and `/cd` (166-174)
+  - Live reload and restarts (176-187)
+  - `/agents` (189-195)
+  - Not stated by the documentation (197-202)
 
 - [frontmatter.md](frontmatter.md): writing a definition (file format, the body as system prompt, every frontmatter
   field, the plugin-agent subset, the `skills` field, `--append-subagent-system-prompt`, `${...}` in plugin agents,
   colours)
-  - File format
-  - Frontmatter fields
-  - Plugin agents
-  - Preloaded skills
-  - Colours
-  - Not stated by the documentation
+  - File format (14-37)
+  - Frontmatter fields (39-84)
+  - Plugin agents (86-105)
+  - Preloaded skills (107-127)
+  - Colours (129-135)
+  - Not stated by the documentation (137-143)
 
 - [invoking.md](invoking.md): how Claude chooses a subagent and how to invoke one (descriptions and their token budget,
   built-in subagents, natural language, @-mentions, `--agent` and the `agent` setting and resume, subagent names,
   reusing a definition for an agent team teammate)
-  - How Claude chooses
-  - Built-in subagents
-  - Invoking one yourself
-  - Running the whole session as a subagent
-  - Subagent names
-  - Agent team teammates
-  - Resumed sessions
-  - Not stated by the documentation
+  - How Claude chooses (17-37)
+  - Built-in subagents (39-92)
+  - Invoking one yourself (94-123)
+  - Running the whole session as a subagent (125-168)
+  - Subagent names (170-187)
+  - Agent team teammates (189-229)
+  - Resumed sessions (231-239)
+  - Not stated by the documentation (241-248)
 
 - [tools.md](tools.md): controlling what a subagent can do (available tools and their filters, `tools` and
   `disallowedTools`, MCP entries, inline `mcpServers` and their trust rule, `Agent(type)` allowlists, Agent tool
   resolution, permission modes and auto mode, the sandbox, the WebSearch limit)
-  - Available tools
-  - Restricting tools
-  - MCP tool entries
-  - How the Agent tool resolves a subagent's tools
-  - Restricting which subagents can be spawned
-  - Scoping MCP servers to a subagent
-  - Trust for inline MCP servers
-  - Permission modes
-  - Auto mode
-  - Sandbox
-  - WebSearch limit
+  - Available tools (19-46)
+  - Restricting tools (48-74)
+  - MCP tool entries (76-102)
+  - How the Agent tool resolves a subagent's tools (104-115)
+  - Restricting which subagents can be spawned (117-132)
+  - Scoping MCP servers to a subagent (134-158)
+  - Trust for inline MCP servers (160-180)
+  - Permission modes (182-206)
+  - Auto mode (208-223)
+  - Sandbox (225-227)
+  - WebSearch limit (229-231)
 
 - [models.md](models.md): choosing a subagent's model, effort and prompt cache lifetime (`model` and its resolution
   order, `CLAUDE_CODE_SUBAGENT_MODEL` and `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, aliases, allowlist substitution, thinking,
   `effort` and its cap, the advisor, model switches, the cache bucket and TTL)
-  - Choosing the model
-  - Running every subagent on one model
-  - Effort
-  - Thinking and the advisor
-  - Model switches
-  - Prompt cache lifetime
+  - Choosing the model (14-40)
+  - Running every subagent on one model (42-56)
+  - Effort (58-68)
+  - Thinking and the advisor (70-80)
+  - Model switches (82-92)
+  - Prompt cache lifetime (94-115)
 
 - [running.md](running.md): running subagents in the foreground or background (the background default, waiting,
   permission prompts, results and notifications, the panel and `/tasks`, nesting depth, the concurrency limit,
   background commands and monitors, `-p` runs and budgets, VS Code, compaction, resume and branch, output scanning)
-  - Foreground and background
-  - Letting Claude wait
-  - Permissions, tools and results of background subagents
-  - The panel, `/tasks` and the agent map
-  - Moving to the background and stopping
-  - Nesting depth
-  - Concurrent subagent limit
-  - Background commands and monitors
-  - Compaction, resume and branch
-  - `claude -p` runs and budgets
-  - Environment variables
-  - Output scanning
+  - Foreground and background (21-36)
+  - Letting Claude wait (38-60)
+  - Permissions, tools and results of background subagents (62-85)
+  - The panel, `/tasks` and the agent map (87-112)
+  - Moving to the background and stopping (114-141)
+  - Nesting depth (143-173)
+  - Concurrent subagent limit (175-187)
+  - Background commands and monitors (189-207)
+  - Compaction, resume and branch (209-228)
+  - `claude -p` runs and budgets (230-261)
+  - Environment variables (263-277)
+  - Output scanning (279-301)
 
 - [context.md](context.md): knowing what a subagent sees and keeps (startup context, state that never reaches it,
   persistent `memory`, resuming and `SendMessage`, names after a restart, transcripts, auto-compaction and its window)
-  - What loads at startup
-  - Persistent memory
-  - Resuming and SendMessage
-  - Names after a restart
-  - Transcripts
-  - Auto-compaction
-  - Not stated by the documentation
+  - What loads at startup (15-45)
+  - Persistent memory (47-84)
+  - Resuming and SendMessage (86-139)
+  - Names after a restart (141-151)
+  - Transcripts (153-169)
+  - Auto-compaction (171-215)
+  - Not stated by the documentation (217-230)
 
 - [forking.md](forking.md): running a forked subagent (what a fork inherits, `/subtask`, Claude and `/btw`, steering
   from the panel, how forks differ, turning fork mode off)
-  - What a fork is
-  - Starting a fork
-  - Forking from /btw
-  - Observing and steering forks
-  - How forks differ from other subagents
-  - Turning fork mode off
-  - Not stated by the documentation
+  - What a fork is (15-19)
+  - Starting a fork (21-27)
+  - Forking from /btw (29-31)
+  - Observing and steering forks (33-51)
+  - How forks differ from other subagents (53-65)
+  - Turning fork mode off (67-73)
+  - Not stated by the documentation (75-79)
 
 - [isolation.md](isolation.md): isolating a subagent's edits (working directory, `isolation: worktree`, enforcement
   checks and the messages for blocked commands and paths, `worktree.baseRef`, `.worktreeinclude`, sparse paths, cleanup
   and locks, refused worktrees, the write block, `EnterWorktree` and `ExitWorktree`, `/rewind`)
-  - Working directory
-  - Run a subagent in a worktree
-  - Enforcement checks
-  - Blocked commands
-  - Paths that cannot be safely resolved
-  - Base branch
-  - Files and directories in the worktree
-  - Cleanup
-  - Refused worktrees
-  - Entering and leaving worktrees
-  - Rewinding subagent edits
+  - Working directory (20-33)
+  - Run a subagent in a worktree (35-62)
+  - Enforcement checks (64-89)
+  - Blocked commands (91-111)
+  - Paths that cannot be safely resolved (113-150)
+  - Base branch (152-177)
+  - Files and directories in the worktree (179-203)
+  - Cleanup (205-233)
+  - Refused worktrees (235-271)
+  - Entering and leaving worktrees (273-281)
+  - Rewinding subagent edits (283-291)
 
 - [excluding.md](excluding.md): disabling or restricting subagents (`Agent(...)` deny rules, input-parameter rules,
   removing built-in agents, `--bare`, `CLAUDE_CODE_SIMPLE`, `--safe-mode`, `strictPluginOnlyCustomization.agents`,
   `disableSideloadFlags`)
-  - Deny a subagent or the Agent tool
-  - Match an Agent call by input parameter
-  - Remove built-in subagents
-  - Bare and safe mode
-  - Managed settings
-  - Not stated by the documentation
+  - Deny a subagent or the Agent tool (14-51)
+  - Match an Agent call by input parameter (53-70)
+  - Remove built-in subagents (72-82)
+  - Bare and safe mode (84-106)
+  - Managed settings (108-131)
+  - Not stated by the documentation (133-143)
 
 - [troubleshooting.md](troubleshooting.md): checking why a subagent doesn't load, launch or behave (skipped files,
   `claude plugin validate`, the debug log, error messages, API errors, teammates launched instead, `/context`)
-  - Files that do not load
-  - Launched as a teammate
-  - Launch and startup errors
-  - API errors and model IDs
-  - Auto mode and subagents
-  - Seeing subagents in a session
+  - Files that do not load (15-50)
+  - Launched as a teammate (52-82)
+  - Launch and startup errors (84-209)
+  - API errors and model IDs (211-281)
+  - Auto mode and subagents (283-298)
+  - Seeing subagents in a session (300-304)
 
 - [observing.md](observing.md): observing subagents in output, telemetry and gateways (stream-json subagent messages,
   OpenTelemetry attributes and events, gateway headers)
-  - Seeing subagents in stream-json output
-  - Seeing subagents in OpenTelemetry
-  - Seeing subagents in gateway headers
+  - Seeing subagents in stream-json output (12-44)
+  - Seeing subagents in OpenTelemetry (46-134)
+  - Seeing subagents in gateway headers (136-160)

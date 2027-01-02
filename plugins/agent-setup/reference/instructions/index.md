@@ -100,99 +100,99 @@ key facts first; they are what models most often get wrong. Then read only the s
 - [placing.md](placing.md): deciding where an instruction file or rule goes and what it is called (managed, user,
   project `./CLAUDE.md` or `./.claude/CLAUDE.md`, per-directory files, `CLAUDE.local.md`, the managed `claudeMd`
   setting, project and user `.claude/rules/`)
-  - Locations
-  - Project CLAUDE.md
-  - CLAUDE.local.md
-  - Per-directory CLAUDE.md files
-  - Organization-wide instructions
-  - Project rules
-  - User-level rules
-  - Scope and committing
-  - Not stated by the documentation
+  - Locations (18-42)
+  - Project CLAUDE.md (44-52)
+  - CLAUDE.local.md (54-60)
+  - Per-directory CLAUDE.md files (62-99)
+  - Organization-wide instructions (101-145)
+  - Project rules (147-163)
+  - User-level rules (165-177)
+  - Scope and committing (179-192)
+  - Not stated by the documentation (194-214)
 
 - [writing.md](writing.md): writing the body of a CLAUDE.md, `AGENTS.md` or rule file (`@path` imports, HTML comments,
   size and the 4 MiB limit, contradicting instructions, compaction instructions)
-  - Imports
-  - HTML comments
-  - Size
-  - Contradicting instructions
-  - Compaction instructions
-  - Reasoning instructions
-  - Not stated by the documentation
+  - Imports (16-51)
+  - HTML comments (53-60)
+  - Size (62-90)
+  - Contradicting instructions (92-97)
+  - Compaction instructions (99-110)
+  - Reasoning instructions (112-117)
+  - Not stated by the documentation (119-133)
 
 - [scoping.md](scoping.md): limiting a rule to matching files with frontmatter: `paths`, glob patterns, brace expansion
   and its budget, invalid patterns
-  - The frontmatter
-  - Scoping with `paths`
-  - Base directory
-  - Glob patterns
-  - Brace expansion budget
-  - Invalid patterns
-  - Not stated by the documentation
+  - The frontmatter (16-34)
+  - Scoping with `paths` (36-51)
+  - Base directory (53-60)
+  - Glob patterns (62-85)
+  - Brace expansion budget (87-94)
+  - Invalid patterns (96-102)
+  - Not stated by the documentation (104-111)
 
 - [loading.md](loading.md): knowing when each instruction file enters Claude's context and in what order: at launch, on
   file access, after compaction, after mid-session edits, and in subagents, worktrees, agent teams and the auto mode
   classifier
-  - At launch and on file access
-  - After compaction
-  - Mid-session edits
-  - In subagents
-  - In agent teams
-  - In the auto mode classifier
-  - In plugin eval runs
-  - Not stated by the documentation
+  - At launch and on file access (17-86)
+  - After compaction (88-102)
+  - Mid-session edits (104-113)
+  - In subagents (115-143)
+  - In agent teams (145-151)
+  - In the auto mode classifier (153-158)
+  - In plugin eval runs (160-165)
+  - Not stated by the documentation (167-208)
 
 - [agents-md.md](agents-md.md): having Claude read `AGENTS.md`: which files stop it, the **Project instructions**
   values, when support is unavailable, how it differs from CLAUDE.md, earlier workarounds, and the import versus the
   symlink
-  - When Claude reads AGENTS.md
-  - Project instructions setting
-  - When AGENTS.md support is unavailable
-  - Where AGENTS.md differs from CLAUDE.md
-  - Earlier workarounds
-  - Import or symlink
-  - Not stated by the documentation
+  - When Claude reads AGENTS.md (16-46)
+  - Project instructions setting (48-81)
+  - When AGENTS.md support is unavailable (83-104)
+  - Where AGENTS.md differs from CLAUDE.md (106-115)
+  - Earlier workarounds (117-129)
+  - Import or symlink (131-162)
+  - Not stated by the documentation (164-185)
 
 - [sharing.md](sharing.md): making instructions reach more projects or directories (symlinks, home-directory imports and
   external-import approval, `--add-dir` and additional directories, sparse worktree checkouts)
-  - Symlinks
-  - Imports
-  - Additional directories
-  - Sparse worktree checkouts
-  - Not stated by the documentation
+  - Symlinks (14-39)
+  - Imports (41-61)
+  - Additional directories (63-113)
+  - Sparse worktree checkouts (115-161)
+  - Not stated by the documentation (163-171)
 
 - [excluding.md](excluding.md): stopping instruction files from loading (`claudeMdExcludes`, `--setting-sources`, the
   `managed-only` value, `--bare`, `CLAUDE_CODE_SIMPLE`, `CLAUDE_CODE_DISABLE_CLAUDE_MDS`)
-  - `claudeMdExcludes`
-  - `--setting-sources`
-  - `managed-only`
-  - `--bare`
-  - `CLAUDE_CODE_DISABLE_CLAUDE_MDS`
-  - Not stated by the documentation
+  - `claudeMdExcludes` (15-68)
+  - `--setting-sources` (70-74)
+  - `managed-only` (76-83)
+  - `--bare` (85-94)
+  - `CLAUDE_CODE_DISABLE_CLAUDE_MDS` (96-100)
+  - Not stated by the documentation (102-132)
 
 - [creating.md](creating.md): starting or editing instruction files with Claude Code's commands (`/init`,
   `CLAUDE_CODE_NEW_INIT`, migrating from other tools, `/import`, `/memory`, the VS Code command menu)
-  - Commands
-  - Generate a CLAUDE.md with `/init`
-  - The interactive flow: `CLAUDE_CODE_NEW_INIT`
-  - Migrate from other tools
-  - View and edit with `/memory`
-  - When `/import` or `claude import` is unavailable
-  - Edit in VS Code
-  - Not stated by the documentation
+  - Commands (17-26)
+  - Generate a CLAUDE.md with `/init` (28-35)
+  - The interactive flow: `CLAUDE_CODE_NEW_INIT` (37-46)
+  - Migrate from other tools (48-65)
+  - View and edit with `/memory` (67-82)
+  - When `/import` or `claude import` is unavailable (84-122)
+  - Edit in VS Code (124-128)
+  - Not stated by the documentation (130-142)
 
 - [troubleshooting.md](troubleshooting.md): checking an instruction file that isn't taking effect, or whose content
   makes a request fail (a refusal for Claude's reasoning, a model fallback): whether it loaded (`/context`,
   `InstructionsLoaded`), why it is ignored, and whether its content is sound (`/doctor`, `prompt-audit`, length
   warnings)
-  - Check whether it loaded
-  - Check an `Instruction file not loaded` notice
-  - Check why `AGENTS.md` isn't read
-  - Log loads with the `InstructionsLoaded` hook
-  - Why a loaded instruction is ignored
-  - Check a refused request for Claude's reasoning
-  - Check a fallback triggered by workspace context
-  - Check a file over its per-file limit
-  - Test against a clean configuration
-  - Audit and length warnings
-  - Not stated by the documentation
+  - Check whether it loaded (21-60)
+  - Check an `Instruction file not loaded` notice (62-96)
+  - Check why `AGENTS.md` isn't read (98-117)
+  - Log loads with the `InstructionsLoaded` hook (119-158)
+  - Why a loaded instruction is ignored (160-218)
+  - Check a refused request for Claude's reasoning (220-234)
+  - Check a fallback triggered by workspace context (236-244)
+  - Check a file over its per-file limit (246-261)
+  - Test against a clean configuration (263-303)
+  - Audit and length warnings (305-351)
+  - Not stated by the documentation (353-376)

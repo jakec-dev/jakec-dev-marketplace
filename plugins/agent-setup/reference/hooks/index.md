@@ -62,134 +62,134 @@ return, how to turn hooks off, and how to find out why one didn't run.
 - [placing.md](placing.md): deciding where a hook is defined and what it applies to (settings locations and merging,
   managed and server-managed delivery, plugin `hooks/hooks.json`, manifest and marketplace `hooks`, skill and subagent
   frontmatter, path placeholders, worktrees and `/cd`, when edits take effect)
-  - Settings locations and merging
-  - Managed and server-managed delivery
-  - Plugin hooks
-  - Plugin manifest and marketplace entry hooks
-  - Plugin paths, data and updates
-  - Skill and subagent frontmatter
-  - Path placeholders, worktrees and `/cd`
-  - When edits take effect
-  - Not stated by the documentation
+  - Settings locations and merging (17-72)
+  - Managed and server-managed delivery (74-127)
+  - Plugin hooks (129-200)
+  - Plugin manifest and marketplace entry hooks (202-267)
+  - Plugin paths, data and updates (269-312)
+  - Skill and subagent frontmatter (314-358)
+  - Path placeholders, worktrees and `/cd` (361-415)
+  - When edits take effect (417-422)
+  - Not stated by the documentation (424-431)
 
 - [configuring.md](configuring.md): writing a hook's settings entry (structure, matchers including MCP tools, `if`,
   handler types and fields, exec and shell form, PowerShell, timeouts, async hooks, the environment hook processes get,
   security practices)
-  - Structure of an entry
-  - Matchers
-  - Matching MCP tools
-  - Filtering with `if`
-  - Handler types and common fields
-  - Command hooks: exec form and shell form
-  - Plugin options and path placeholders in hook commands
-  - PowerShell hooks
-  - HTTP hooks
-  - MCP tool hooks
-  - Async hooks
-  - The environment hook processes get
-  - Security practices
+  - Structure of an entry (22-140)
+  - Matchers (142-227)
+  - Matching MCP tools (229-270)
+  - Filtering with `if` (272-312)
+  - Handler types and common fields (314-351)
+  - Command hooks: exec form and shell form (353-434)
+  - Plugin options and path placeholders in hook commands (436-461)
+  - PowerShell hooks (464-499)
+  - HTTP hooks (501-538)
+  - MCP tool hooks (540-592)
+  - Async hooks (594-653)
+  - The environment hook processes get (655-739)
+  - Security practices (741-749)
 
 - [prompt-and-agent.md](prompt-and-agent.md): writing a prompt or agent hook (supported events, configuration, response
   schema, model)
-  - Supported events
-  - Prompt hooks
-  - Response schema
-  - Agent hooks
-  - Not stated by the documentation
+  - Supported events (13-32)
+  - Prompt hooks (34-102)
+  - Response schema (104-149)
+  - Agent hooks (151-193)
+  - Not stated by the documentation (195-199)
 
 - [input-output.md](input-output.md): reading a hook's input and returning its result (common input fields, exit codes,
   failure handling (`onFailure`), stdout and stderr, JSON output, `additionalContext`, `systemMessage`, terminal
   notifications, HTTP responses, combining results)
-  - Input
-  - Exit codes
-  - Hooks that start a background process
-  - Block the action when a hook fails
-  - Exit code 2 behavior per event
-  - Plain text and JSON on stdout
-  - JSON output
-  - Add context for Claude
-  - Terminal notifications
-  - Get terminal notifications inside tmux or GNU screen
-  - HTTP hooks
-  - Decision control
-  - Combining results from several hooks
-  - Timeouts
+  - Input (23-94)
+  - Exit codes (96-205)
+  - Hooks that start a background process (207-234)
+  - Block the action when a hook fails (236-306)
+  - Exit code 2 behavior per event (308-358)
+  - Plain text and JSON on stdout (360-384)
+  - JSON output (386-444)
+  - Add context for Claude (446-494)
+  - Terminal notifications (496-535)
+  - Get terminal notifications inside tmux or GNU screen (537-546)
+  - HTTP hooks (548-564)
+  - Decision control (566-622)
+  - Combining results from several hooks (624-656)
+  - Timeouts (658-670)
 
 - [tool-events.md](tool-events.md): hooking a tool call (PreToolUse and per-tool input, defer, PermissionRequest and
   permission updates, PostToolUse, PostToolUseFailure, PostToolBatch, PermissionDenied, and how hook decisions meet
   permission rules, modes, auto mode and mods)
-  - PreToolUse
-  - PermissionRequest
-  - PostToolUse
-  - PostToolUseFailure
-  - PostToolBatch
-  - PermissionDenied
-  - Hook decisions and permission rules
-  - Hook decisions and permission modes
-  - Auto mode and hooks
-  - Mods and hooks
-  - IDE tools in hooks
-  - Code Mode and hooks
-  - Not stated by the documentation
+  - PreToolUse (22-663)
+  - PermissionRequest (665-889)
+  - PostToolUse (891-1060)
+  - PostToolUseFailure (1062-1137)
+  - PostToolBatch (1139-1211)
+  - PermissionDenied (1213-1293)
+  - Hook decisions and permission rules (1295-1309)
+  - Hook decisions and permission modes (1311-1347)
+  - Auto mode and hooks (1349-1384)
+  - Mods and hooks (1386-1440)
+  - IDE tools in hooks (1442-1475)
+  - Code Mode and hooks (1477-1531)
+  - Not stated by the documentation (1533-1544)
 
 - [events.md](events.md): hooking every other event (the lifecycle and cadence, and for each non-tool event when it
   fires, its matcher, input and output)
-  - Lifecycle and cadence
-  - SessionStart
-  - Setup
-  - UserPromptSubmit
-  - UserPromptExpansion
-  - PreSkillShellCommand
-  - MessageDisplay
-  - SubagentStart
-  - SubagentStop
-  - TaskCreated
-  - TaskCompleted
-  - Stop
-  - StopFailure
-  - Interrupt
-  - TeammateIdle
-  - Notification
-  - ConfigChange
-  - CwdChanged
-  - DirectoryAdded
-  - FileChanged
-  - WorktreeCreate
-  - WorktreeRemove
-  - PreCompact
-  - PostCompact
-  - PreModelSwitch
-  - PostModelSwitch
-  - SessionEnd
-  - Elicitation
-  - ElicitationResult
-  - Not stated by the documentation
+  - Lifecycle and cadence (38-107)
+  - SessionStart (109-305)
+  - Setup (307-353)
+  - UserPromptSubmit (355-460)
+  - UserPromptExpansion (462-489)
+  - PreSkillShellCommand (491-597)
+  - MessageDisplay (599-724)
+  - SubagentStart (726-804)
+  - SubagentStop (806-848)
+  - TaskCreated (850-895)
+  - TaskCompleted (897-945)
+  - Stop (947-1047)
+  - StopFailure (1049-1067)
+  - Interrupt (1069-1119)
+  - TeammateIdle (1121-1159)
+  - Notification (1161-1332)
+  - ConfigChange (1334-1429)
+  - CwdChanged (1431-1501)
+  - DirectoryAdded (1503-1548)
+  - FileChanged (1550-1665)
+  - WorktreeCreate (1667-1776)
+  - WorktreeRemove (1778-1849)
+  - PreCompact (1851-1879)
+  - PostCompact (1881-1899)
+  - PreModelSwitch (1901-2107)
+  - PostModelSwitch (2109-2169)
+  - SessionEnd (2171-2219)
+  - Elicitation (2222-2406)
+  - ElicitationResult (2408-2488)
+  - Not stated by the documentation (2490-2499)
 
 - [excluding.md](excluding.md): turning hooks off or restricting them (`disableAllHooks`, `allowManagedHooksOnly`, HTTP
   allowlists, `strictPluginOnlyCustomization.hooks`, workspace trust, `--bare`, `--safe-mode`, the sandbox boundary,
   reviewing plugins)
-  - Turning all hooks off
-  - Restricting hooks to managed ones
-  - HTTP hook allowlists
-  - Workspace trust
-  - Subagent frontmatter hooks and trust
-  - Session flags and environment variables
-  - The sandbox boundary
-  - Reviewing a plugin's hooks
-  - Not stated by the documentation
+  - Turning all hooks off (19-75)
+  - Restricting hooks to managed ones (77-136)
+  - HTTP hook allowlists (138-183)
+  - Workspace trust (185-219)
+  - Subagent frontmatter hooks and trust (221-232)
+  - Session flags and environment variables (234-283)
+  - The sandbox boundary (285-307)
+  - Reviewing a plugin's hooks (309-323)
+  - Not stated by the documentation (325-338)
 
 - [troubleshooting.md](troubleshooting.md): checking whether a hook runs and why not (`/hooks`, the debug log, error
   notices, validation, plugin hook errors, OpenTelemetry hook events)
-  - Check that a hook loaded
-  - See what a hook did
-  - A hook never fires
-  - Hook error notices
-  - Hooks failing on Windows
-  - Hook JSON has no effect
-  - PostToolUse after an interrupt
-  - Stop hook hits the block cap
-  - Limitations
-  - Plugin hooks
-  - Hooks and worktrees
-  - Trust and skipped hooks
-  - OpenTelemetry hook events and spans
+  - Check that a hook loaded (22-70)
+  - See what a hook did (72-131)
+  - A hook never fires (133-154)
+  - Hook error notices (156-228)
+  - Hooks failing on Windows (230-264)
+  - Hook JSON has no effect (266-298)
+  - PostToolUse after an interrupt (300-317)
+  - Stop hook hits the block cap (319-336)
+  - Limitations (338-345)
+  - Plugin hooks (347-423)
+  - Hooks and worktrees (425-442)
+  - Trust and skipped hooks (444-451)
+  - OpenTelemetry hook events and spans (453-566)

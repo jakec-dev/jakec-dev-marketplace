@@ -17,9 +17,14 @@ it is reported. An existing item that is broken or stale is the exception: readi
 
 A question about one part only, such as what to put in `CLAUDE.md`, needs only the steps for that part.
 
+**Open this plugin's files with the Read tool only.** Claude Code blocks `cd`, `grep`, `cat` and `awk` on them, or asks
+the user first, because they are outside the project. To find a section, don't search for its heading: each `index.md`
+ends with a Topics list that gives the lines of every section. `(120-168)` is `offset` 120, `limit` 49.
+
 1. **Read `${CLAUDE_PLUGIN_ROOT}/guidance/index.md` in full,** then `discover.md` and `choose.md` in full. Read the
-   `write-*.md` section a proposal's tool needs before proposing it.
-2. **Take stock of the setup** with Glob and Read: `CLAUDE.md`, `CLAUDE.local.md` and `AGENTS.md` at every level,
+   `write-*.md` section a proposal's tool needs before proposing it. Read a section by its lines in the index's Topics
+   list.
+2. **Take stock of the setup:** find and read `CLAUDE.md`, `CLAUDE.local.md` and `AGENTS.md` at every level,
    `.claude/rules/`, `.claude/skills/`, `.claude/commands/`, `.claude/agents/`, `.claude/output-styles/`,
    `.claude/settings.json` and `.claude/settings.local.json` with the hook scripts they run, `.mcp.json`, and the
    instruction files of other tools (`.cursor/rules/`, `.github/copilot-instructions.md`). Note the plugins

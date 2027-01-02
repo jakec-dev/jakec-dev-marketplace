@@ -9,12 +9,15 @@ allowed-tools: Read, Glob, Grep
 Base the work on the plugin's reference, which says how Claude Code finds, loads and runs skills, and its guidance,
 which says what makes a skill good. Not on memory: much of what goes wrong with a skill fails silently.
 
+**Open this plugin's files with the Read tool only.** Claude Code blocks `cd`, `grep`, `cat` and `awk` on them, or asks
+the user first, because they are outside the project. To find a section, don't search for its heading: each `index.md`
+ends with a Topics list that gives the lines of every section. `(120-168)` is `offset` 120, `limit` 49.
+
 1. **Read both indexes in full:** `${CLAUDE_PLUGIN_ROOT}/reference/skills/index.md` and
    `${CLAUDE_PLUGIN_ROOT}/guidance/index.md`. Their key facts and key principles apply to every task.
-2. **Read `${CLAUDE_PLUGIN_ROOT}/guidance/write-skills.md` in full,** then pick the other sections the task needs
-   from the two Topics lists. Read each one: find its `## ` heading with Grep, then Read from that line to the next
-   `## ` heading.
-3. **Find the skills that already exist** with Glob: `.claude/skills/*/SKILL.md` and `.claude/commands/**/*.md` at
+2. **Read `${CLAUDE_PLUGIN_ROOT}/guidance/write-skills.md` in full,** then pick the other sections the task needs from
+   the two Topics lists. Read each one by its lines in the Topics list.
+3. **Find the skills that already exist:** `.claude/skills/*/SKILL.md` and `.claude/commands/**/*.md` at
    any depth, and `skills/*/SKILL.md` in a plugin. Read the ones whose name or description is close to the new
    skill's, so that it doesn't clash with a name or overlap a description.
 4. **Check that a skill is the right tool** against the `choose.md` sections. If it must happen every time, should
