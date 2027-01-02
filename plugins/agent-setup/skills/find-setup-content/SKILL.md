@@ -1,25 +1,28 @@
 ---
 name: find-setup-content
-description: Finds what a repository's Claude Code setup should hold and what it holds that does nothing, duplicates enforcement or contradicts the code, and proposes each change with its evidence, its tool and the result of a with-and-without test. Use when the user asks what to put in CLAUDE.md, AGENTS.md, rules, skills, subagents or hooks, wants to set Claude Code up for a repository, or wants an existing setup audited.
+description: Audits a repository's Claude Code setup and finds what it is missing. Reports what is broken, stale, unsafe, duplicated or weak in its CLAUDE.md, AGENTS.md, rules, skills, subagents, hooks, settings and .mcp.json, and what the codebase shows should be added, each with its evidence and, where reading can't settle it, the result of a with-and-without test. Use when the user asks what to put in any of these, wants to set Claude Code up for a repository, or wants an existing setup audited, reviewed, improved or cleaned up.
 allowed-tools: Read, Glob, Grep, Bash(git log *), Bash(git show *), Bash(git ls-files *), Bash(git shortlog *), Bash(mktemp *), Bash(${CLAUDE_SKILL_DIR}/scripts/try-content.sh *)
 ---
 
 # Find setup content
 
 Produces a report of proposals; it writes no tool into the repository, and tests each proposal in
-throwaway clones. The `write-rule`, `write-skill`, `write-subagent` and `write-hook` skills write each proposal the
-user accepts.
+throwaway clones. The `write-rule`, `write-skill`, `write-subagent`, `write-hook` and `write-settings` skills write
+each proposal the user accepts.
 
 Base every proposal on evidence from this repository, not on a list of what repositories usually hold. Most of what a
 setup could say makes no difference: Claude copies what the code already shows. What earns its place is what Claude
-would get wrong without it, and only a run without it settles that, so every proposal is tested before it is
-reported.
+would get wrong without it, and only a run without it settles that, so every proposal to add or cut is tested before
+it is reported. An existing item that is broken or stale is the exception: reading proves it.
+
+A question about one part only, such as what to put in `CLAUDE.md`, needs only the steps for that part.
 
 1. **Read `${CLAUDE_PLUGIN_ROOT}/guidance/index.md` in full,** then `discover.md` and `choose.md` in full. Read the
    `write-*.md` section a proposal's tool needs before proposing it.
 2. **Take stock of the setup** with Glob and Read: `CLAUDE.md`, `CLAUDE.local.md` and `AGENTS.md` at every level,
-   `.claude/rules/`, `.claude/skills/`, `.claude/agents/`, hooks and `enabledPlugins` in `.claude/settings.json`,
-   and the instruction files of other tools (`.cursor/rules/`, `.github/copilot-instructions.md`). Note the plugins
+   `.claude/rules/`, `.claude/skills/`, `.claude/commands/`, `.claude/agents/`, `.claude/output-styles/`,
+   `.claude/settings.json` and `.claude/settings.local.json` with the hook scripts they run, `.mcp.json`, and the
+   instruction files of other tools (`.cursor/rules/`, `.github/copilot-instructions.md`). Note the plugins
    the repository enables: a convention a shared plugin already carries needs no copy here.
 3. **Find candidates** in the evidence the repository leaves, without starting from categories:
    - **Repeated shapes in the code:** many sibling files or directories built the same way. The next one will be
@@ -46,18 +49,8 @@ reported.
 
    Keep a process only where Claude would miss steps without it: commands to run, files to change elsewhere, an
    order, a check that proves it done, or a nearest example that is incomplete or misleading.
-5. **Audit what exists,** most dangerous first:
-   - **Stale:** an instruction that contradicts the current code, scripts or configuration, such as a command that
-     no longer exists. Cite both sides. Claude can follow an instruction file over the code that contradicts
-     it, so these mislead silently. Before calling a skill, command or agent missing, check the places a name
-     resolves outside the repository: Claude Code's bundled skills, such as `/verify`, the enabled plugins and the
-     user's own `~/.claude/`.
-   - **Duplicated enforcement:** prose for what a linter, type check, CI job or hook already enforces.
-   - **Duplicated content:** the same fact in two files, or a README restated in an instruction file.
-   - **Always loaded but sometimes needed:** move it to a path-scoped rule or a skill (`compose.md › The whole setup
-     has a context budget`).
-   - **Likely inert:** a convention the code already shows consistently. Propose testing it, not deleting it: it
-     still matters in new areas and new repositories, and costs little where it loads only on demand.
+5. **Audit what exists** by [audit.md](audit.md): read it in full, and check every item the stock-take found against
+   it, most dangerous first. Skip it only when there is no setup yet, or the user asked only what to add.
 6. **Place each proposal** by `choose.md`, and by where the knowledge is used:
    - Work done for the first time in an empty area needs a skill, not a path-scoped rule: a path rule loads only
      once Claude reads, edits or writes a matching file, so in an area with none yet it arrives after the first file
@@ -71,7 +64,8 @@ reported.
    Check every claim a proposal makes about this repository against the code before reporting it: a file it says
    shows a pattern, a command it names, what a linter or CI job rejects. A wrong claim is a stale instruction from
    the day it is written.
-7. **Test each proposal, and each existing item the audit questions,** with it and without it:
+7. **Test each proposal, and each existing item the audit calls inert or would rewrite,** with it and without it. An
+   item that is broken, stale or unsafe is not tested: its evidence is the reference, or the file it contradicts.
    - Make one working directory with `mktemp -d`, and in it write a spec for each, at `<dir>/<name>/`:
      - `prompt.txt`: one realistic task that would need the knowledge, without naming it. Pick a case where
        Claude's default could differ from the convention: the textbook case of a well-known pattern, such as a
@@ -108,8 +102,10 @@ reported.
    - Keep a proposal only where the with-arm passes clearly more often than the without-arm. Cut an existing item
      whose arms show no difference only if it is always loaded. When the arms are close, read the trials' diffs
      before judging, since a check can miss what it was meant to catch.
-8. **Report** in four groups, stale first: **Fix** (stale), **Cut or move**, **Add**, **Test before deciding**.
-   Each item gives the evidence, the proposed tool and file, and its test result per arm, copied from the
-   script's summary for that spec, with the spec's path, so the user can rerun it. **Test before deciding** holds
-   what could not be tested here, such as a task that needs dependencies installed or an MCP server, with why. End
-   with what was not checked, such as history beyond the commits read, or sessions the user did not share.
+8. **Report** in five groups: **Fix** (broken, stale or unsafe), **Cut or move**, **Improve** (weak, with the rewrite),
+   **Add**, **Test before deciding**. Each item gives the evidence, the proposed tool and file, and, for what was
+   tested, the result per arm, copied from the script's summary for that spec, with the spec's path, so the user can
+   rerun it. For a broken item, say what it was meant to do and what happens instead. **Test before deciding** holds
+   what could not be tested here, such as a task that needs dependencies installed or an MCP server, with why. Say which
+   types were checked and found sound, in one line, and end with what was not checked, such as history beyond the
+   commits read, or sessions the user did not share.
