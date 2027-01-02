@@ -641,7 +641,6 @@ env-vars	Variables	excluded		the rest belongs to other tool types (the features 
 tools-reference	WebFetch tool behavior	included	sandbox.md	the paragraph on sandboxed commands not inheriting the preapproved domains, `allowedDomains` and the sandbox allowlist
 plugins/mods/overview	What a mod can reach	excluded		belongs to another tool type (mods); its sandbox sentence repeats sandboxing › What runs outside the sandbox
 claude-apps-gateway	Lock behavior across sources	included	sandbox.md	the sentence that locking `sandbox.network.allowManagedDomainsOnly` with an empty managed domain list blocks all sandboxed outbound traffic
-plugins/mods/overview	What a mod can reach (2)	excluded		belongs to another tool type (mods); its sandbox sentence repeats sandboxing › What runs outside the sandbox
 tools-reference	WebSocket source	excluded		the rest belongs to another tool type (the Monitor tool)
 settings	Confirm what loaded	included	troubleshooting.md	
 settings	Fix a broken settings file	included	troubleshooting.md	all but the parts the excluded row for this section names
@@ -1348,7 +1347,6 @@ self-hosted-environments-configuration	Turn off built-in session tools	excluded	
 claude-projects	Unblock a thread waiting on approval	excluded		web or desktop app (cloud threads)
 self-hosted-environments	Availability and limitations	excluded		web or desktop app (self-hosted environments)
 plugins/troubleshooting	`--plugin-dir is disabled by your organization's managed settings (disableSideloadFlags)`	excluded		its `--agents` sentence, with the message and the ask-your-administrator remedy, is owned by subagents (troubleshooting.md); the rejection of the other flags repeats settings-reference › `disableSideloadFlags`; its marketplace remedy and Errors-tab line belong to another tool type (plugins)
-plugins/create	Load plugins from an environment variable (2)	excluded		only repeats plugins/create › Load plugins from an environment variable
 hipaa-setup	What each key does	excluded		the keys' enforcement belongs to other tool types (authentication, providers, session data); the managed `cleanupPeriodDays` sentence repeats settings › Settings precedence; the advice is guidance (write-settings.md)
 hipaa-setup	Sessions the managed settings keys don't block	excluded		its `forceLoginOrgUUID` bullet belongs to another tool type (authentication); its server-managed bullet repeats managed-settings › How Claude Code combines managed sources; the versions bullet is history
 permission-modes	Available modes	excluded		the sentence that each mode has its own rule for writes to protected paths repeats permission-modes › Protected paths

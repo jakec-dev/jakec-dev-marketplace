@@ -576,30 +576,7 @@ code-review-local	Post findings to a GitLab merge request	excluded		not about sk
 code-review-local	Run in the foreground	excluded		repeats Run skills in a subagent on when a forked skill runs in the foreground
 code-review-local	Escalate to ultrareview	excluded		not about skills
 plugins/anthropic-marketplaces	Anthropic's marketplaces (2)	excluded		repeats the first copy of the section, which appears twice in the export
-plugins/create	`--plugin-dir` at a marketplace root doesn't load the plugins under `plugins/` (2)	excluded		repeats the first copy of the section, which appears twice in the export
-plugins/create	A component path isn't found (2)	excluded		repeats the first copy of the section, which appears twice in the export
-plugins/create	Convert an existing `.claude/` setup (2)	excluded		repeats the first copy of the section, which appears twice in the export
-plugins/create	Create a Claude Code plugin (2)	excluded		repeats the first copy of the section, which appears twice in the export
-plugins/create	Create your first plugin (2)	excluded		repeats the first copy of the section, which appears twice in the export
-plugins/create	Decide when to use a plugin (2)	excluded		repeats the first copy of the section, which appears twice in the export
-plugins/create	Develop without a marketplace (2)	excluded		repeats the first copy of the section, which appears twice in the export
-plugins/create	Make a plugin load in every session (2)	excluded		repeats the first copy of the section, which appears twice in the export
-plugins/create	Name the plugin's skills (2)	excluded		repeats the first copy of the section, which appears twice in the export
-plugins/create	Next steps (2)	excluded		repeats the first copy of the section, which appears twice in the export
-plugins/create	Plugin layout (2)	excluded		repeats the first copy of the section, which appears twice in the export
-plugins/create	Scaffold the plugin with `claude plugin init` (2)	excluded		repeats the first copy of the section, which appears twice in the export
-plugins/create	Share the plugin through a repository (2)	excluded		repeats the first copy of the section, which appears twice in the export
-plugins/create	Stop loading the plugin (2)	excluded		repeats the first copy of the section, which appears twice in the export
-plugins/create	Test and debug (2)	excluded		repeats the first copy of the section, which appears twice in the export
-plugins/create	The plugin loads but its skills are missing (2)	excluded		repeats the first copy of the section, which appears twice in the export
 plugins/create-marketplace	Create a marketplace (2)	excluded		repeats the first copy of the section, which appears twice in the export
-plugins/install	Install a plugin (2)	excluded		repeats the first copy of the section, which appears twice in the export
-plugins/install	Install and manage plugins (2)	excluded		repeats the first copy of the section, which appears twice in the export
-plugins/install	See what an installed plugin adds to your sessions (2)	excluded		repeats the first copy of the section, which appears twice in the export
-plugins/mods/overview	Compare mods, settings hooks, skills, and MCP servers (2)	excluded		repeats the first copy of the section, which appears twice in the export
-plugins/mods/overview	Mods built into Claude Code (2)	excluded		repeats the first copy of the section, which appears twice in the export
-plugins/mods/overview	Turn mods on or off (2)	excluded		repeats the first copy of the section, which appears twice in the export
-plugins/mods/overview	What a mod can do (2)	excluded		repeats the first copy of the section, which appears twice in the export
 errors	Unknown command	included	troubleshooting.md	all but the version-history sentences and the What to do list's first bullet
 errors	Unknown command	excluded		the version-history sentences are history; the What to do list's first bullet repeats the causes and the command menu
 monitoring-usage	User prompt event	included	troubleshooting.md	the `command_name` attribute's sentence that custom, plugin and MCP command names collapse to `custom` or `mcp` unless `OTEL_LOG_TOOL_DETAILS=1`, with its lead clause

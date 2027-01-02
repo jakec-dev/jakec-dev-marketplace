@@ -15,6 +15,9 @@
 # line inside a code fence. A heading repeated within a page gets " (2)", " (3)" and so on, so that page and heading
 # together identify one section.
 #
+# The export can hold a page twice. A later copy with the same text as the first is left out, so that its sections
+# are not listed a second time; a copy that differs is kept, with its headings numbered.
+#
 # Usage: docs-toc.sh <llms-full.txt>
 # Exit status: 0 on success, 1 when the file has no pages, 2 on a usage error.
 
@@ -25,8 +28,8 @@ if [ $# -ne 1 ] || [ ! -f "$1" ]; then
   exit 2
 fi
 
-# The first pass records each page's title line: a `# ` line directly followed by its `Source:` line. The second
-# pass resets the fence state at every page, so an unclosed fence on one page cannot hide the next page's headings.
+# The first pass records each page's title line: a `# ` line directly followed by its `Source:` line, and keeps the
+# lines, so that repeated pages can be compared before the second pass starts. The second pass resets the fence state at every page, so an unclosed fence on one page cannot hide the next page's headings.
 awk -F '\t' '
   function trim(s) { sub(/^[ \t]+/, "", s); sub(/[ \t]+$/, "", s); return s }
   # Open sections form a stack of strictly rising levels; a heading at level L ends every open section at L or deeper.
@@ -40,11 +43,34 @@ awk -F '\t' '
     n++; pg[n] = page; lvl[n] = level; head[n] = key; start[n] = line
     stack[++sp] = n
   }
+  # Whether pages i and j, in document order, have the same lines, apart from blank lines at the end.
+  function same_page(i, j,    a, b, a_end, b_end) {
+    a = first[i]; b = first[j]; a_end = last[i]; b_end = last[j]
+    while (a_end > a && text[a_end] ~ /^[ \t]*$/) a_end--
+    while (b_end > b && text[b_end] ~ /^[ \t]*$/) b_end--
+    if (a_end - a != b_end - b) return 0
+    for (; a <= a_end; a++) if (text[a] != text[b++]) return 0
+    return 1
+  }
+  function find_repeats(total,    i, url) {
+    for (i = 1; i <= count; i++) {
+      last[i] = i < count ? first[i + 1] - 1 : total
+      url = text[first[i] + 1]
+      if (!(url in original)) original[url] = i
+      else if (same_page(original[url], i)) repeat[first[i]] = 1
+    }
+  }
   NR == FNR {
-    if (prev ~ /^# / && $0 ~ /^Source: https:\/\/(code|platform)\.claude\.com\/docs\/en\//) title[FNR - 1] = 1
-    prev = $0
+    text[FNR] = $0
+    if (prev ~ /^# / && $0 ~ /^Source: https:\/\/(code|platform)\.claude\.com\/docs\/en\//) {
+      title[FNR - 1] = 1; first[++count] = FNR - 1
+    }
+    prev = $0; total = FNR
     next
   }
+  FNR == 1 { find_repeats(total) }
+  FNR in title { skipping = FNR in repeat; if (skipping) { if (own[n] == "") own[n] = FNR - 1; pop_to(1, FNR - 1) } }
+  skipping { next }
   FNR in title { fence = ""; html_level = 0; pending = substr($0, 3); next }
   pending != "" {
     page = $0; sub(/^Source: https:\/\/code\.claude\.com\/docs\/en\//, "", page)

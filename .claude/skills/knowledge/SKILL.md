@@ -1,14 +1,15 @@
 ---
 name: knowledge
-description: Builds the agent-setup plugin's knowledge files from local copies of Claude Code's documentation and the Anthropic pages it links to, either the reference for one Claude tool type, such as rules or hooks, or the guidance. Use when adding or rebuilding reference or guidance.
-argument-hint: build <type> | build guidance
+description: Builds the agent-setup plugin's knowledge files from local copies of Claude Code's documentation and the Anthropic pages it links to, either the reference for one Claude tool type, such as rules or hooks, or the guidance, and refreshes them all when that documentation changes. Use when adding, rebuilding or refreshing reference or guidance.
+argument-hint: build <type> | build guidance | refresh
 disable-model-invocation: true
-allowed-tools: Read, Grep, Write, Edit, Bash(scripts/docs-toc.sh *), Bash(scripts/docs-fingerprint.sh *), Bash(scripts/fetch-sources.sh *), Bash(cat upstream/claude-code/toc.tsv upstream/anthropic/toc.tsv *), Bash(scripts/docs-find.sh *), Bash(scripts/check-knowledge.sh *), Bash(scripts/check-links.sh *), Bash(mkdir -p maintenance/ledger maintenance/topics), Bash(sed -n *), Bash(scripts/knowledge-index.sh *)
+allowed-tools: Read, Grep, Write, Edit, Bash(scripts/docs-toc.sh *), Bash(scripts/docs-fingerprint.sh *), Bash(scripts/fetch-sources.sh *), Bash(scripts/docs-snapshot.sh *), Bash(scripts/docs-packets.sh *), Bash(cat upstream/claude-code/toc.tsv upstream/anthropic/toc.tsv *), Bash(scripts/docs-find.sh *), Bash(scripts/check-knowledge.sh *), Bash(scripts/check-links.sh *), Bash(mkdir -p maintenance/ledger maintenance/topics), Bash(sed -n *), Bash(scripts/knowledge-index.sh *)
 ---
 
 # Build reference or guidance
 
 `build <type>` follows the steps below. `build guidance` follows them with the changes under "Build guidance".
+`refresh` brings everything already built up to date with the current documentation, by the steps under "Refresh".
 
 ## Build reference for a tool type
 
@@ -121,3 +122,32 @@ Writes `plugins/agent-setup/guidance/`, `maintenance/topics/guidance.md` and `ma
    reference fact. Fix and repeat as in step 8 above.
 9. **Report** as in step 9 above, listing separately each source statement left out because Claude Code's
    documentation contradicts it.
+
+## Refresh
+
+Updates every reference type and the guidance from the sections that changed, in one change: the ledgers share one
+table of contents, so a ledger left behind would name sections that no longer exist and fail the check.
+
+1. **Take the snapshot.** Run `scripts/docs-snapshot.sh upstream`. It keeps the old copy in `upstream/refresh/old/`
+   and fetches the new one; never fetch over `llms-full.txt` any other way, since the old text is then lost. If it
+   stops because a refresh is in progress, continue that one from its packets.
+2. **Write the packets.** Run `scripts/docs-packets.sh upstream/refresh/old upstream/claude-code maintenance/ledger
+   upstream/refresh/packets`. For the guidance's Anthropic pages, run step 2 of "Build guidance" and compare the old
+   and new `upstream/anthropic/fingerprints.tsv` with `scripts/docs-diff.sh`.
+3. **Sort the new and the left-out sections.** Give `added.tsv`, `unlisted.md` and each type's `excluded.md`, divided
+   by page, to `general-purpose` subagents, with step 3's definition of a candidate and its exclusion grounds. Each returns, per
+   section, the types it states a fact about, with the fact quoted, or the ground that excludes it. Check every
+   proposed inclusion, and a sample of every ground, against the source yourself. Renamed and split sections keep
+   their owner: match each removed section with the new sections that took its facts.
+4. **Settle the ownership** by steps 3 and 4 of the build: one owner per section, hand-overs by name. Apply it
+   without asking. Ask the user only before changing a topic list.
+5. **Update the files.** Start one `knowledge-writer` per topic file with something to do, in parallel, saying it is a
+   refresh, and giving each its packet, its new sections, and the type's other files. A file whose packet is empty
+   and that gains no section is not touched. The guidance files follow once the reference is done, since they rest on
+   it.
+6. **Ledgers and indexes.** Apply the rows the writers return, delete each row of `gone.tsv`, and add an `excluded` row
+   for each new candidate left out. Check each key fact against its changed bullet, then regenerate the Topics.
+7. **Check and review** as in steps 7 and 8 of the build, giving each reviewer the file's packet and diff as files.
+8. **Rerun the evals:** `claude plugin eval plugins/agent-setup`. Where a case gets worse, check its grader against the
+   new documentation before blaming the plugin.
+9. **Report** as in step 9 of the build, then delete `upstream/refresh/old` and `upstream/refresh/packets`.

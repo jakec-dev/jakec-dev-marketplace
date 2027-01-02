@@ -3985,30 +3985,6 @@ plugins/cli-reference	Reloads that change MCP tools	e193c73cbf15e2f37d034f3aac1c
 plugins/cli-reference	Sessions without an interactive terminal	16f798ff72a9115a3cc0fffd141346b85717dbc0f90eeed3afde694a2effeb0f
 plugins/cli-reference	Flags that load a plugin for one session	5012713a6d12d62e392a2bd7d6f68274dfb2b1a170a403198df55ac8b288b9e6
 plugins/cli-reference	Next steps	b7ead0da45f6d146a2f90611c600c30b82d2b656b2b5e885cb7b55be1c2b66a1
-plugins/create	Create a Claude Code plugin (2)	ec5aa593753dde62f3dd15624d00913c9b3fd047effb641b59c75455a2c9deca
-plugins/create	Decide when to use a plugin (2)	ef99a3f8933589b28e7e9eb10b790d6ece8d922726398b7eed888b488bb5f0a0
-plugins/create	Create your first plugin (2)	c812b9c22b289074b300b50a4d9907a55e16f2ae1e6700f4ec47cb6803b7a3bf
-plugins/create	Share your plugin (2)	afae1f2ddc2c84e480fbbaf19b22219db0976b164138d80dfff590d31856409d
-plugins/create	Plugin layout (2)	5ae455c8ee6b4663a61c85b77359929121676b50c60adcb7812b333c2add3811
-plugins/create	Develop without a marketplace (2)	c3468cd11a25f916cfa35086a1e2472a33d7e960882bc127edf8bce41839133e
-plugins/create	Load a plugin for one session (2)	8cfbd45c6a0a8ccfcfddc3ade3be73b691c949a9a3c07b5683e86687d43e8fe5
-plugins/create	Load a plugin from a directory or `.zip` (2)	f9694738bc2371abf0dac661c86af9347f712f5fe6f129af9c843d1f1336ab24
-plugins/create	Load a folder of plugins (2)	07b6ee553bc158cb02179e6e09db70c5cd98e51cbb9a7475da94a6121ed6eee4
-plugins/create	Load a plugin from a URL (2)	0942d7762cb04310d6e00e6f0de3bc0038cac81ca1e0ceedad8085b3464b7a01
-plugins/create	Load plugins from an environment variable (2)	c0243d72c23a32ad1de67dbc4ca08b766d66e144110575bd21337d055d3577fd
-plugins/create	Make a plugin load in every session (2)	ef199e927980529ef2c896bb51823da7001ddb558a4e6d67faea8010a2f119c9
-plugins/create	Scaffold the plugin with `claude plugin init` (2)	665292a620c714ee8f0aca09b7baa683211b8e56ac16779b19285fcb94360efe
-plugins/create	Name the plugin's skills (2)	19207f22cba9158a264c2041db429ed872f4a3a5ce232d7ea26f4d3c97007fc2
-plugins/create	Stop loading the plugin (2)	347cbfe73da00cf78cd42d4452e4e0a42d50574ebe7f0623a83ca6366b90956f
-plugins/create	Share the plugin through a repository (2)	1a08ada7a533435488dec0e32d8eeafbb747152e5274669530e62ad9121bb5b0
-plugins/create	Test and debug (2)	2a6263e03b3b6c3b9a743418601c98821cd1fa987fbf0f8791df07269329d48d
-plugins/create	A component path isn't found (2)	2592828f0a63287407eef6d1973411d4634873e46153f00a76168d021bb42d8c
-plugins/create	`--plugin-dir` at a marketplace root doesn't load the plugins under `plugins/` (2)	ca90ad69eedaccb80a7aee216f638672bba2d29df775fbc2714af2a55f958f9f
-plugins/create	The plugin loads but its skills are missing (2)	7e5fafc887614f45389721bfa812c2f597bef7a6cd025843264cc0e994842fca
-plugins/create	The `userConfig` dialog never appears (2)	971cdd02b902534831cda2de550f55a049241dc5c5cd9d5d370217b7f153ac60
-plugins/create	Check that the plugin changes Claude's behavior (2)	bb1491d0965e4986fe55f8bd3b72da9da904e86aa73a221eeb172162177ea040
-plugins/create	Convert an existing `.claude/` setup (2)	19126c319fdc3561e56800a49bf561324dd9789d6f6b87e763994cec6b472281
-plugins/create	Next steps (2)	b01bf69d0fb23495d196947051a1916b72a9f8ddfe4c5e92a7175f282d474543
 plugins/create-marketplace	Create a marketplace	04792493a6adcf634d532d5dddc6e59e5e72e3bd716132ddbf875607640da9bb
 plugins/create-marketplace	Create a marketplace (2)	26d0f91aae8e6f4c1b4f7efbf01ff87bf8716b4c59951adf7674a09c458fdaec
 plugins/create-marketplace	Add plugin entries	cf60efb7f750646ab1cc6b1ef556aba0c17c86c336d279d7e192f52448278382
@@ -4056,31 +4032,6 @@ plugins/host-marketplace	When a marketplace `url` source's command runs	9607af14
 plugins/host-marketplace	Depend on and recommend other plugins	6e8afd8cac11c5f550466896642d594631b8871cd9e32afb5a65cf6db8724fd5
 plugins/host-marketplace	Work around what a marketplace can't do	a0ecfb9dc327471d7c7d2c7401d80b98d39f61c778a10e0b29828168c52f874f
 plugins/host-marketplace	Next steps	947158d473063dfcc055ece8c66e3e4981ca9e977615953e9b40e8a858585a7b
-plugins/install	Install and manage plugins (2)	fe9ff2a8d43e57bbec1dbc8370206892c423e71cb0f566ed0e55060cb656ac79
-plugins/install	Install a plugin (2)	99dbf181ce03bd8c7fabfd70c570ba084b203e5efcd1e2d38d015ce78ceeff82
-plugins/install	Choose an install scope (2)	7246e83fcd0024ce2596278d7369d10f5f615a0782f5fba6bd45e216bd20170f
-plugins/install	JetBrains, non-interactive runs, and the Agent SDK (2)	513ed03ab2699d490994a8b61ffe1b350a96a30cce6dd82305b48ca81b0a6383
-plugins/install	Plugins from your claude.ai account (2)	6beb81b0adfe01e0af94f2c79a0368eeb100638ffc8c348c4223b1e62e4e70d1
-plugins/install	Install from your shell (2)	00df63aeef4e15fceda182ff97aa411a18fc2d8e9cb1506bdf00603d43280463
-plugins/install	Add a marketplace (2)	67cdd16235b7b003a0ba0a92616a5b458135372c7f861933c7ae12963b0af90e
-plugins/install	Add a marketplace and install in one command (2)	22a501d28be77b5f2bfa4f9413c3f2bcb8d36c5ae08f3c6b56d26943c18e231d
-plugins/install	Add and install in a session (2)	e188600d4f1ec762d0d971251e4bcd7d92913414948e064ba720acd499d9f3ad
-plugins/install	Add and install from your shell (2)	735fd7b15517f0fa2d136915d2dfd4c45f27aa2c3ddf831fa80800813461e621
-plugins/install	Add a private marketplace (2)	a4a94bb1dfbe3481f69031736a0021469cf3fba85b232a64e252822c8ee14941
-plugins/install	Add a marketplace from claude.ai (2)	c0fbc39d46d8fce26a22ead863b9c497ccc22a9bf7c90ad0a28ade5a46509db7
-plugins/install	Manage installed plugins (2)	a423aadce44c9fbc2902b7d27c35bc0c1e4765e8156458e8f22b22c0be267721
-plugins/install	Manage plugins synced from claude.ai (2)	595c6c5ce54f4ab5c900cd59e8fe6c05598d234ede204d938bcfdd323d001286
-plugins/install	Uninstall a plugin the project enables (2)	a55d81e98c601bb9079c482e33731e0259ceb6b4ac6c662c23d1b30c1f566fe4
-plugins/install	See what an installed plugin adds to your sessions (2)	77b67a3c4aa4eb9ee8bcbefa932697e95884e99a7bbe5c07ba2519204259ae49
-plugins/install	Find plugins you no longer use (2)	cafff7957018ef0bd296bf3a2227c67ff43a435e17e6ac2e04e5615e8d31fed3
-plugins/install	Plugins with dependencies (2)	7583491e6984b7b21a4934e06fbb7ce9c12b1bd1510dd9620ce80baf6f5c70a1
-plugins/install	Manage plugins from your shell (2)	c50c295badf102607e794599ecfa67bf3cf55969d7750a256cd87742e636fd8b
-plugins/install	Keep plugins updated (2)	a03696d57bfd7a9ab0644e801a652c4a16628bd603e54223a2ffc47a09859f6f
-plugins/install	Turn auto-update on or off for a marketplace (2)	84a33afb3b0e0c60c421a9c3fb6fa055721c2643766edfe5342dacbf1331890c
-plugins/install	Update plugins now (2)	55bc43ecc2636cb34ae1d9361618aebd4fb31b0be3d5346e799cc0a40932873a
-plugins/install	Auto-update from a private marketplace (2)	5eebcfeac3d72bd0e85cafe5d99222aa1bd59ad0773884868f8524d63d5da48a
-plugins/install	Manage marketplaces (2)	586db66f9ce8c05977dc2ed1f0f206f1139fb14eac046b9620abc51751950efe
-plugins/install	Next steps (2)	9b7093a86d98ec63ef893131abc26fc8d90ddcdf4647e8f35669481cf2def6ec
 plugins/loading	Plugin loading reference	2752c3f7a1452885e763492abf57f551473247a3056a2eccc01cbb5ec443e750
 plugins/loading	Check which stage a plugin reached	4666223305c4e7e4d7afc34f0abdb7e4140b0a93606edd599b036526bf717e8b
 plugins/loading	Plugins and marketplaces that aren't on disk at session start	c2acace02ebd3b64202eda8e9f7b4d82389c857e2cb4028c0e027ad13fc85e93
@@ -4199,24 +4150,6 @@ plugins/mods/admin	Install your organization's mods and set the order	9e790b08f0
 plugins/mods/admin	Enforce a policy with a mod of your own	5731a788d2dd056873969db340b34088f68e4d66c3b80fcad4f983b46bad05e4
 plugins/mods/admin	Refuse mods when your check fails	c5dfbc67a4edba6f8fe3fd4a7ea0822f56fe1c98e8614acf7f3c860d3a7aeb8c
 plugins/mods/admin	Next steps	468e4ec983d8febb398437ce4e7fbef553ed8e28937549e5f6ed21cf32a08e76
-plugins/mods/overview	Mods overview (2)	12e9b840b5a371739813310136dc7d4976a3cbb473155b3ab0be8fb9dec44268
-plugins/mods/overview	What a mod can do (2)	88b62655116a6041bc185b597e36411d8a526a225309561108879b805127ac16
-plugins/mods/overview	Get a mod (2)	6011e0b91e30ae4b089f041b3300c32c5d6d52a0d8271f799213de67305eb310
-plugins/mods/overview	Install or update a mod (2)	765457633fe54e16dcd0de32174deaa3212cf49d4070268dc4c4cf59210bfbf5
-plugins/mods/overview	Try a sample mod (2)	d2d618598c6d03c16d7b920241eb0f77ab3e0dc9257844d78b284714f99d61a4
-plugins/mods/overview	Decide whether to trust a mod (2)	8357eda91f81c9839340be170b69b1a5ec67deb82bfe83b1790c416e02253406
-plugins/mods/overview	What a mod can reach (2)	eebb81ed4ac1e7d9d4c7aa67823ea0bdb14d52c17e63aa36949a88e404c74a99
-plugins/mods/overview	List what a mod does before you install one (2)	dd3e3d8cd8d60d3792f2e92829581e315f53efaa8b4f745e180300f855a206ae
-plugins/mods/overview	Turn mods on or off (2)	5fb58236ca6e138ebe147bb72e3e99f3e8ea5019e4ee1ce9c67dcf95dbf92f09
-plugins/mods/overview	See which mods a session loaded (2)	dd50b2a4c1d7473caff6758faa065bdb0588887457387d3f640b59a0388a02a7
-plugins/mods/overview	How a mod works (2)	3b41d4a8d50ac97be5e712376ac07d5e577b0eea00b69a364daa0b0e140c0d4b
-plugins/mods/overview	What a hook can do with an event (2)	6239c74605f4dde1469bac57b66453a7ba46fd04513490a9b0a863274ef476c8
-plugins/mods/overview	Where mods run (2)	9f58731d7a07019d7ecc6bedb720b57cdcb958afdd7b1cc2397861e049482fd5
-plugins/mods/overview	Control mods for your organization (2)	2d4c5d567b3e0ee128c0cc850062eb60119cf2146f5e173c67d5dc7ef1ce61e2
-plugins/mods/overview	Compare mods, settings hooks, skills, and MCP servers (2)	d29f6916525dbe6687c35da615c5843b91719e4fd87decd5509a4b2641430e1d
-plugins/mods/overview	Mods built into Claude Code (2)	e7cfdbc479ce1665f136af96ff3c6ddf781800d8cfcfb6006d246cdbe9f7b5ed
-plugins/mods/overview	Read the source of built-in mods (2)	5446fe9fd76f0379d6ec0a7e02bc9bcdc2097fcba145a72aa863d77b21f15b76
-plugins/mods/overview	Next steps (2)	c0947a29e7d0a039958f813cfd8f7a557e88934bd774885f6b4ed35070ac602c
 plugins/org	Manage Claude Code plugins for your organization	932b853dd0c77192aafd5b300f0d59f7b5725d7b2050fd6279ffd5a0ef13f506
 plugins/org	Pre-install and require plugins	73b700d1299a74deb427e3278fd250087e2cc6065ca468dd25f11bb2d2833166
 plugins/org	Choose a delivery mechanism	1b6c5da0faa5eb5fe15aabcdf00f5c7d46d318552bfedefb354ac2b6cc2c3f2a

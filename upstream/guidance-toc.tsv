@@ -3985,30 +3985,6 @@ plugins/cli-reference	3	Reloads that change MCP tools	83925	83928	83928
 plugins/cli-reference	3	Sessions without an interactive terminal	83929	83936	83936
 plugins/cli-reference	2	Flags that load a plugin for one session	83937	83955	83955
 plugins/cli-reference	2	Next steps	83956	83963	83963
-plugins/create	1	Create a Claude Code plugin (2)	83964	83985	84347
-plugins/create	2	Decide when to use a plugin (2)	83986	83996	83996
-plugins/create	2	Create your first plugin (2)	83997	84090	84119
-plugins/create	3	Share your plugin (2)	84091	84098	84098
-plugins/create	3	Plugin layout (2)	84099	84119	84119
-plugins/create	2	Develop without a marketplace (2)	84120	84129	84210
-plugins/create	3	Load a plugin for one session (2)	84130	84139	84182
-plugins/create	4	Load a plugin from a directory or `.zip` (2)	84140	84147	84147
-plugins/create	4	Load a folder of plugins (2)	84148	84162	84162
-plugins/create	4	Load a plugin from a URL (2)	84163	84176	84176
-plugins/create	4	Load plugins from an environment variable (2)	84177	84182	84182
-plugins/create	3	Make a plugin load in every session (2)	84183	84186	84210
-plugins/create	4	Scaffold the plugin with `claude plugin init` (2)	84187	84198	84198
-plugins/create	4	Name the plugin's skills (2)	84199	84202	84202
-plugins/create	4	Stop loading the plugin (2)	84203	84206	84206
-plugins/create	4	Share the plugin through a repository (2)	84207	84210	84210
-plugins/create	2	Test and debug (2)	84211	84226	84246
-plugins/create	3	A component path isn't found (2)	84227	84230	84230
-plugins/create	3	`--plugin-dir` at a marketplace root doesn't load the plugins under `plugins/` (2)	84231	84234	84234
-plugins/create	3	The plugin loads but its skills are missing (2)	84235	84238	84238
-plugins/create	3	The `userConfig` dialog never appears (2)	84239	84242	84242
-plugins/create	3	Check that the plugin changes Claude's behavior (2)	84243	84246	84246
-plugins/create	2	Convert an existing `.claude/` setup (2)	84247	84336	84336
-plugins/create	2	Next steps (2)	84337	84347	84347
 plugins/create-marketplace	1	Create a marketplace	84348	84366	84580
 plugins/create-marketplace	2	Create a marketplace (2)	84367	84462	84462
 plugins/create-marketplace	2	Add plugin entries	84463	84472	84472
@@ -4056,31 +4032,6 @@ plugins/host-marketplace	3	When a marketplace `url` source's command runs	84962	
 plugins/host-marketplace	2	Depend on and recommend other plugins	84974	84984	84984
 plugins/host-marketplace	2	Work around what a marketplace can't do	84985	84995	84995
 plugins/host-marketplace	2	Next steps	84996	85003	85003
-plugins/install	1	Install and manage plugins (2)	85004	85021	85392
-plugins/install	2	Install a plugin (2)	85022	85129	85185
-plugins/install	3	Choose an install scope (2)	85130	85143	85143
-plugins/install	3	JetBrains, non-interactive runs, and the Agent SDK (2)	85144	85157	85157
-plugins/install	3	Plugins from your claude.ai account (2)	85158	85167	85167
-plugins/install	3	Install from your shell (2)	85168	85185	85185
-plugins/install	2	Add a marketplace (2)	85186	85210	85271
-plugins/install	3	Add a marketplace and install in one command (2)	85211	85214	85236
-plugins/install	4	Add and install in a session (2)	85215	85224	85224
-plugins/install	4	Add and install from your shell (2)	85225	85236	85236
-plugins/install	3	Add a private marketplace (2)	85237	85250	85250
-plugins/install	3	Add a marketplace from claude.ai (2)	85251	85271	85271
-plugins/install	2	Manage installed plugins (2)	85272	85290	85340
-plugins/install	3	Manage plugins synced from claude.ai (2)	85291	85299	85299
-plugins/install	3	Uninstall a plugin the project enables (2)	85300	85306	85306
-plugins/install	3	See what an installed plugin adds to your sessions (2)	85307	85310	85310
-plugins/install	3	Find plugins you no longer use (2)	85311	85314	85314
-plugins/install	3	Plugins with dependencies (2)	85315	85325	85325
-plugins/install	3	Manage plugins from your shell (2)	85326	85340	85340
-plugins/install	2	Keep plugins updated (2)	85341	85353	85369
-plugins/install	3	Turn auto-update on or off for a marketplace (2)	85354	85357	85357
-plugins/install	3	Update plugins now (2)	85358	85365	85365
-plugins/install	3	Auto-update from a private marketplace (2)	85366	85369	85369
-plugins/install	2	Manage marketplaces (2)	85370	85383	85383
-plugins/install	2	Next steps (2)	85384	85392	85392
 plugins/loading	1	Plugin loading reference	85393	85414	85836
 plugins/loading	2	Check which stage a plugin reached	85415	85425	85434
 plugins/loading	3	Plugins and marketplaces that aren't on disk at session start	85426	85434	85434
@@ -4199,24 +4150,6 @@ plugins/mods/admin	3	Install your organization's mods and set the order	87327	87
 plugins/mods/admin	3	Enforce a policy with a mod of your own	87405	87462	87491
 plugins/mods/admin	4	Refuse mods when your check fails	87463	87491	87491
 plugins/mods/admin	2	Next steps	87492	87499	87499
-plugins/mods/overview	1	Mods overview (2)	87500	87510	87754
-plugins/mods/overview	2	What a mod can do (2)	87511	87522	87522
-plugins/mods/overview	2	Get a mod (2)	87523	87530	87559
-plugins/mods/overview	3	Install or update a mod (2)	87531	87545	87545
-plugins/mods/overview	3	Try a sample mod (2)	87546	87559	87559
-plugins/mods/overview	2	Decide whether to trust a mod (2)	87560	87563	87590
-plugins/mods/overview	3	What a mod can reach (2)	87564	87580	87580
-plugins/mods/overview	3	List what a mod does before you install one (2)	87581	87590	87590
-plugins/mods/overview	2	Turn mods on or off (2)	87591	87613	87617
-plugins/mods/overview	3	See which mods a session loaded (2)	87614	87617	87617
-plugins/mods/overview	2	How a mod works (2)	87618	87668	87696
-plugins/mods/overview	3	What a hook can do with an event (2)	87669	87680	87680
-plugins/mods/overview	3	Where mods run (2)	87681	87696	87696
-plugins/mods/overview	2	Control mods for your organization (2)	87697	87700	87700
-plugins/mods/overview	2	Compare mods, settings hooks, skills, and MCP servers (2)	87701	87714	87714
-plugins/mods/overview	2	Mods built into Claude Code (2)	87715	87733	87742
-plugins/mods/overview	3	Read the source of built-in mods (2)	87734	87742	87742
-plugins/mods/overview	2	Next steps (2)	87743	87754	87754
 plugins/org	1	Manage Claude Code plugins for your organization	87755	87774	88162
 plugins/org	2	Pre-install and require plugins	87775	87780	87867
 plugins/org	3	Choose a delivery mechanism	87781	87790	87798
