@@ -100,6 +100,7 @@ cross_link() {
 relative_link() { topic_line "- See [skills](/docs/en/skills). $link" && expect 1 'relative link'; }
 version_word() { topic_line "- Rules load on Write since 2.1.288. $link" && expect 1 'version history in words'; }
 version_number() { topic_line "- Requires v2.1.288. $link" && expect 1 'version number'; }
+version_tag() { topic_line "- Tag it \`kit--v1.0.0\` or pin \`owner/repo#v1.0.0\`. $link" && expect 0 'a version in a tag'; }
 long_line() {
   topic_line "- A fact. $link"
   topic_line "  $(printf 'x%.0s' {1..130})"

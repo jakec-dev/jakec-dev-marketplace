@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: plugin-release-stuck
+context:
+  scaffold_script: fixture.sh
