@@ -158,4 +158,5 @@ table of contents, so a ledger left behind would name sections that no longer ex
 8. **Rerun the evals:** `claude plugin eval plugins/agent-setup --judge-model sonnet --keep-temp`. The default judge,
    Haiku, splits its votes on long answers such as an audit. Where a case gets worse, read the answer in its trace and
    check its grader against the new documentation before blaming the plugin.
-9. **Report** as in step 9 of the build, then delete `upstream/refresh/old` and `upstream/refresh/packets`.
+9. **Report** as in step 9 of the build, then delete `upstream/refresh/old` and `upstream/refresh/packets`. If the
+   `Documentation drift` workflow has an open issue, give the pull request a `Closes #<number>` footer for it.

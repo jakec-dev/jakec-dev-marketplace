@@ -1,0 +1,45 @@
+# Keeps one open issue that lists the knowledge files Claude Code's documentation has moved away from, so that a
+# refresh starts from a fact and not a guess. It changes no file: a refresh needs a person to review it.
+name: Documentation drift
+
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: ${{ github.workflow }}
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compare the documentation with the committed fingerprints
+        run: scripts/docs-drift.sh upstream/claude-code/fingerprints.tsv maintenance/ledger >"$RUNNER_TEMP/report.md"
+      # The report is rewritten in place each week, which notifies nobody. Closing the issue is part of the refresh.
+      - name: Open the issue, or bring it up to date
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: Refresh the knowledge from the current documentation
+        run: |
+          report=$RUNNER_TEMP/report.md
+          if [ ! -s "$report" ]; then
+            echo 'No knowledge file is out of date.'
+            exit 0
+          fi
+          cat "$report" >>"$GITHUB_STEP_SUMMARY"
+          number=$(gh issue list --state open --author 'app/github-actions' --limit 100 --json number,title \
+            --jq 'map(select(.title == env.TITLE)) | .[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file "$report"
+          else
+            gh issue create --title "$TITLE" --body-file "$report"
+          fi
