@@ -73,12 +73,17 @@ run() {
   (fixture && "$@") || failures=$((failures + 1))
 }
 
-# Appends a line to the topic file, or a row to the ledger.
-topic_line() { printf '%s\n' "$1" >>knowledge/rules/loading.md; }
+# Appends a line to the topic file, or a row to the ledger. The index holds line numbers, so it is rebuilt too:
+# otherwise every case would fail on the index and hide the fault it tests.
+topic_line() { printf '%s\n' "$1" >>knowledge/rules/loading.md && regen_index; }
 ledger_row() { printf '%s\n' "$1" >>maintenance/ledger/rules.tsv; }
 hundred_facts() { for i in $(seq 1 100); do printf -- '- Fact %s. %s\n' "$i" "$link"; done; }
 
 clean() { expect 0 'clean tree passes'; }
+index_old_lines() {
+  printf -- '- A fact. %s\n' "$link" >>knowledge/rules/loading.md
+  expect 1 'index with old line numbers'
+}
 no_index() { rm knowledge/rules/index.md && expect 1 'missing index.md'; }
 # The file is otherwise valid and in the ledger, so the missing index entry is the only defect.
 unlisted_topic() {
@@ -137,7 +142,7 @@ long_table_row() {
   topic_line "| \`field\` | $(printf 'x%.0s' {1..130}) |"
   expect 0 'long table row passes'
 }
-no_contents() { hundred_facts >>knowledge/rules/loading.md && expect 1 'over 100 lines without contents'; }
+no_contents() { hundred_facts >>knowledge/rules/loading.md && regen_index && expect 1 'over 100 lines without contents'; }
 with_contents() {
   {
     printf '# Rule loading\n\nWhen a rule loads.\n\n## Contents\n\n- Path-scoped rules\n\n## Path-scoped rules\n\n'
@@ -274,7 +279,7 @@ duplicate_row() {
   expect 1 'duplicate ledger row'
 }
 
-for test in clean no_index unlisted_topic listed_missing no_title uncited cross_link relative_link version_word \
+for test in clean index_old_lines no_index unlisted_topic listed_missing no_title uncited cross_link relative_link version_word \
   version_number long_line long_line_with_link long_code_line dead_pointer long_index_line two_sentences_same_file \
   long_table_row long_anchor_line check_bullet other_bullet_unlinked single_dir single_dir_defect platform_link_in_guidance \
   platform_link_in_reference no_contents with_contents long_index_no_contents long_index_with_contents no_ledger \

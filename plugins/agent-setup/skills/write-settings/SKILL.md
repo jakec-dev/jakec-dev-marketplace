@@ -14,9 +14,9 @@ Hooks live in settings files too, but a hook is `/agent-setup:write-hook`'s job:
 
 1. **Read both indexes in full:** `${CLAUDE_PLUGIN_ROOT}/reference/settings/index.md` and
    `${CLAUDE_PLUGIN_ROOT}/guidance/index.md`. Their key facts and key principles apply to every task.
-2. **Read `${CLAUDE_PLUGIN_ROOT}/guidance/write-settings.md` in full,** then pick the other sections the task needs
-   from the two Topics lists. Read each one: find its `## ` heading with Grep, then Read from that line to the next
-   `## ` heading.
+2. **Read `${CLAUDE_PLUGIN_ROOT}/guidance/write-settings.md` in full,** then pick the other sections the task needs from
+   the two Topics lists. Read each one with the Read tool alone, by its lines in the Topics list: `(120-168)` is
+   `offset` 120, `limit` 49. Don't search the plugin's files through Bash: that can need the user's permission.
    - To pick the file, always read `placing.md › Settings files and their scopes` and, in a git repository,
      `placing.md › The local file in a git repository`. Look up each key's scope in `keys.md › Settings index`, and
      for a key that isn't `Any file`, in `keys.md › Managed-only keys with a narrower source` or

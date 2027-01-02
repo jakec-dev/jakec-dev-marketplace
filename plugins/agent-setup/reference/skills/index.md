@@ -98,139 +98,139 @@ and how to turn them off or find out why one isn't working.
 - [placing.md](placing.md): deciding where a skill or command file goes and what it is called (locations, nested and
   monorepo directories, worktrees, symlinks, reserved names, refused characters in names, name clashes, the
   added-directory prefix, command names, plugin skill layout, recorded `/run` and `/verify` recipes)
-  - Locations
-  - Command files
-  - Monorepos, nested directories and worktrees
-  - Reserved names
-  - Refused characters in names
-  - Skills that share a name
-  - Run a same-named skill from an added directory
-  - Synced skills that share a name
-  - Command names
-  - Skills from MCP servers
-  - Plugin skill layout
-  - Recorded run and verify recipes
-  - Not stated by the documentation
+  - Locations (23-87)
+  - Command files (89-107)
+  - Monorepos, nested directories and worktrees (109-133)
+  - Reserved names (135-177)
+  - Refused characters in names (179-221)
+  - Skills that share a name (223-239)
+  - Run a same-named skill from an added directory (241-249)
+  - Synced skills that share a name (251-265)
+  - Command names (267-303)
+  - Skills from MCP servers (305-320)
+  - Plugin skill layout (322-372)
+  - Recorded run and verify recipes (374-401)
+  - Not stated by the documentation (403-410)
 
 - [frontmatter.md](frontmatter.md): writing a skill's frontmatter (every field, parsing, booleans, the spec subset for
   claude.ai and the API, `model` and `effort` interactions including the forked subagent's model, frontmatter `hooks`)
-  - Format and parsing
-  - Fields
-  - Model
-  - Effort
-  - Hooks
-  - Outside Claude Code
-  - Not stated by the documentation
+  - Format and parsing (16-46)
+  - Fields (48-88)
+  - Model (90-118)
+  - Effort (120-137)
+  - Hooks (139-214)
+  - Outside Claude Code (216-248)
+  - Not stated by the documentation (250-264)
 
 - [writing.md](writing.md): writing a skill's body (content types, conciseness, supporting files, string substitutions,
   arguments, escaping, bundled scripts, plugin skill variables and `user_config`, `ultrathink`, clarifying questions in
   auto mode)
-  - Content types
-  - Conciseness
-  - Supporting files
-  - String substitutions
-  - Arguments
-  - Escaping and literal text
-  - Bundled scripts
-  - Plugin skills
-  - Deeper reasoning
-  - Clarifying questions in auto mode
-  - Not stated by the documentation
+  - Content types (20-57)
+  - Conciseness (59-66)
+  - Supporting files (68-92)
+  - String substitutions (94-128)
+  - Arguments (130-173)
+  - Escaping and literal text (175-188)
+  - Bundled scripts (190-205)
+  - Plugin skills (207-226)
+  - Deeper reasoning (228-239)
+  - Clarifying questions in auto mode (241-245)
+  - Not stated by the documentation (247-266)
 
 - [dynamic-context.md](dynamic-context.md): injecting shell output into a skill (`` !`cmd` `` and ```` ```! ```` blocks,
   the `shell` field, how commands run, failures, permission checks, `disableSkillShellExecution`)
-  - Syntax
-  - How commands run
-  - Failures
-  - Permission checks
-  - Turning it off
-  - Not stated by the documentation
+  - Syntax (16-51)
+  - How commands run (53-119)
+  - Failures (121-168)
+  - Permission checks (170-202)
+  - Turning it off (204-221)
+  - Not stated by the documentation (223-239)
 
 - [invoking.md](invoking.md): controlling and making invocation (who can invoke, where the name goes, stacking, the
   Skill tool, scheduled tasks and `/loop`, monitors started by a skill, the commit-time `verify` and `simplify`
   instruction and the git-instruction switches, the bundled `/claude-api` subcommands, `-p`, GitHub Actions)
-  - Who can invoke
-  - Where the name goes
-  - Which session a typed skill reaches
-  - Scheduled runs with /loop
-  - Monitors started by a skill
-  - Checks before each commit
-  - Bundled `/claude-api` skill
-  - Non-interactive runs
-  - Not stated by the documentation
+  - Who can invoke (18-55)
+  - Where the name goes (57-96)
+  - Which session a typed skill reaches (98-107)
+  - Scheduled runs with /loop (109-121)
+  - Monitors started by a skill (123-128)
+  - Checks before each commit (130-148)
+  - Bundled `/claude-api` skill (150-172)
+  - Non-interactive runs (174-226)
+  - Not stated by the documentation (228-237)
 
 - [permissions.md](permissions.md): tools during a skill and permission rules on skills (`allowed-tools`,
   `disallowed-tools`, workspace trust, `allowManagedPermissionRulesOnly`, pre-approval lost under the
   `strictPluginOnlyCustomization` hooks lock, `Skill(...)` rules, `UserPromptExpansion` and `PreToolUse`)
-  - Pre-approving tools with `allowed-tools`
-  - Removing tools with `disallowed-tools`
-  - Workspace trust
-  - When only managed permission rules apply
-  - When managed settings lock hooks to plugins
-  - Allowing and denying skills with `Skill(...)` rules
-  - Approvals and rules for MCP skills
-  - Hooks on skill invocation
-  - Not stated by the documentation
+  - Pre-approving tools with `allowed-tools` (18-44)
+  - Removing tools with `disallowed-tools` (46-53)
+  - Workspace trust (55-61)
+  - When only managed permission rules apply (63-111)
+  - When managed settings lock hooks to plugins (113-123)
+  - Allowing and denying skills with `Skill(...)` rules (125-164)
+  - Approvals and rules for MCP skills (166-200)
+  - Hooks on skill invocation (202-223)
+  - Not stated by the documentation (225-232)
 
 - [forking.md](forking.md): running a skill in a subagent (`context: fork`, `agent`, `background`, tools, checkpoints,
   the output stream)
-  - What `context: fork` does
-  - Choosing the agent type
-  - Background or foreground
-  - Tools in a background fork
-  - Checkpoints and `/rewind`
-  - In the output stream
+  - What `context: fork` does (15-29)
+  - Choosing the agent type (31-67)
+  - Background or foreground (69-87)
+  - Tools in a background fork (89-94)
+  - Checkpoints and `/rewind` (96-105)
+  - In the output stream (107-131)
 
 - [loading.md](loading.md): knowing when skill content enters and stays in context (the listing and its budget, the
   content lifecycle, compaction, live change detection, `/reload-skills`, `reloadSkills`, prompt caching, teammates)
-  - The skill listing
-  - The listing's budget
-  - Skills found during a session
-  - Invoked skill content
-  - After compaction
-  - Resumed sessions
-  - Changes on disk
-  - In subagents and agent teams
-  - Not stated by the documentation
+  - The skill listing (18-39)
+  - The listing's budget (41-88)
+  - Skills found during a session (90-101)
+  - Invoked skill content (103-126)
+  - After compaction (128-140)
+  - Resumed sessions (142-147)
+  - Changes on disk (149-191)
+  - In subagents and agent teams (193-213)
+  - Not stated by the documentation (215-228)
 
 - [sharing.md](sharing.md): getting skills to more people or sessions (committing, managed deployment, plugins,
   `--add-dir`, skills synced from claude.ai)
-  - Scopes for sharing
-  - Added directories
-  - Directories listed in settings
-  - Skills synced from claude.ai
-  - What a synced skill can do
-  - Skills from MCP servers
-  - Not stated by the documentation
+  - Scopes for sharing (16-22)
+  - Added directories (24-63)
+  - Directories listed in settings (65-76)
+  - Skills synced from claude.ai (78-151)
+  - What a synced skill can do (153-171)
+  - Skills from MCP servers (173-207)
+  - Not stated by the documentation (209-216)
 
 - [excluding.md](excluding.md): stopping skills from loading or being seen (`skillOverrides`, `disableBundledSkills`,
   `CLAUDE_CODE_DISABLE_POLICY_SKILLS`, `strictPluginOnlyCustomization`, skills-directory plugins blocked by managed
   settings, `syncClaudeAiSkills`, MCP skills, `/ship` and `/steward`, removal, `--bare`, `--safe-mode`,
   `--disable-slash-commands`)
-  - `skillOverrides`
-  - Bundled skills
-  - `/ship` and `/steward`
-  - Managed policy skills
-  - `strictPluginOnlyCustomization`
-  - Skills from MCP servers
-  - `syncClaudeAiSkills`
-  - Removing a skill
-  - Skills-directory plugins
-  - Session flags
-  - Not stated by the documentation
+  - `skillOverrides` (22-82)
+  - Bundled skills (84-130)
+  - `/ship` and `/steward` (132-150)
+  - Managed policy skills (152-156)
+  - `strictPluginOnlyCustomization` (158-186)
+  - Skills from MCP servers (188-235)
+  - `syncClaudeAiSkills` (237-261)
+  - Removing a skill (263-286)
+  - Skills-directory plugins (288-334)
+  - Session flags (336-354)
+  - Not stated by the documentation (356-380)
 
 - [troubleshooting.md](troubleshooting.md): checking whether a skill loads, triggers and works, and why not
   (troubleshooting sections, evals and skill-creator, `/skills`, `/skill-doctor`, validation, error messages,
   OpenTelemetry)
-  - Check that the skill loaded
-  - Validate skill files
-  - Skill not triggering
-  - Skills from MCP servers
-  - Skill triggers too often
-  - Claude stops following a skill
-  - Measure a skill with evals
-  - Find unused skills
-  - Audit skills for outdated instructions
-  - Personal skills disappeared
-  - Track skills with OpenTelemetry
-  - Not stated by the documentation
+  - Check that the skill loaded (20-116)
+  - Validate skill files (118-170)
+  - Skill not triggering (172-210)
+  - Skills from MCP servers (212-275)
+  - Skill triggers too often (277-282)
+  - Claude stops following a skill (284-298)
+  - Measure a skill with evals (300-404)
+  - Find unused skills (406-431)
+  - Audit skills for outdated instructions (433-441)
+  - Personal skills disappeared (443-459)
+  - Track skills with OpenTelemetry (461-505)
+  - Not stated by the documentation (507-518)

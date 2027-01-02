@@ -16,8 +16,8 @@ passed to `claude --agents`.
 1. **Read both indexes in full:** `${CLAUDE_PLUGIN_ROOT}/reference/subagents/index.md` and
    `${CLAUDE_PLUGIN_ROOT}/guidance/index.md`. Their key facts and key principles apply to every task.
 2. **Read `${CLAUDE_PLUGIN_ROOT}/guidance/write-subagents.md` in full,** then pick the other sections the task needs
-   from the two Topics lists. Read each one: find its `## ` heading with Grep, then Read from that line to the next
-   `## ` heading.
+   from the two Topics lists. Read each one with the Read tool alone, by its lines in the Topics list: `(120-168)` is
+   `offset` 120, `limit` 49. Don't search the plugin's files through Bash: that can need the user's permission.
    - To write or fix a definition, always read `placing.md` for the scope and `frontmatter.md › Frontmatter fields`,
      and `frontmatter.md › Plugin agents` for an agent in a plugin.
    - Read the `tools.md` sections for the tools, MCP servers and permission mode the subagent uses.
@@ -25,7 +25,7 @@ passed to `claude --agents`.
      `${CLAUDE_PLUGIN_ROOT}/reference/hooks/placing.md › Skill and subagent frontmatter`.
    - To explain why a subagent doesn't load, launch, get chosen or behave, read `troubleshooting.md`, and
      `observing.md` when the subagent runs in `-p`, the Agent SDK or under telemetry.
-3. **Find the subagents that already exist** with Glob: `.claude/agents/**/*.md` in the working directory and each
+3. **Find the subagents that already exist:** `.claude/agents/**/*.md` in the working directory and each
    directory above it up to the repository root, `~/.claude/agents/**/*.md`, and `agents/**/*.md` in a plugin, or the
    files its manifest `agents` key lists. Read the ones whose name or description is close to the new subagent's, so
    that no two files in one tree share a `name` and no description overlaps another

@@ -11,10 +11,10 @@ which says what makes a skill good. Not on memory: much of what goes wrong with 
 
 1. **Read both indexes in full:** `${CLAUDE_PLUGIN_ROOT}/reference/skills/index.md` and
    `${CLAUDE_PLUGIN_ROOT}/guidance/index.md`. Their key facts and key principles apply to every task.
-2. **Read `${CLAUDE_PLUGIN_ROOT}/guidance/write-skills.md` in full,** then pick the other sections the task needs
-   from the two Topics lists. Read each one: find its `## ` heading with Grep, then Read from that line to the next
-   `## ` heading.
-3. **Find the skills that already exist** with Glob: `.claude/skills/*/SKILL.md` and `.claude/commands/**/*.md` at
+2. **Read `${CLAUDE_PLUGIN_ROOT}/guidance/write-skills.md` in full,** then pick the other sections the task needs from
+   the two Topics lists. Read each one with the Read tool alone, by its lines in the Topics list: `(120-168)` is
+   `offset` 120, `limit` 49. Don't search the plugin's files through Bash: that can need the user's permission.
+3. **Find the skills that already exist:** `.claude/skills/*/SKILL.md` and `.claude/commands/**/*.md` at
    any depth, and `skills/*/SKILL.md` in a plugin. Read the ones whose name or description is close to the new
    skill's, so that it doesn't clash with a name or overlap a description.
 4. **Check that a skill is the right tool** against the `choose.md` sections. If it must happen every time, should

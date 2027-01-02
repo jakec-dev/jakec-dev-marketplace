@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Prints the `## Topics` section of a tool type's knowledge index: every topic file, in the order the type's topic
-# list gives, with the task it serves and, under it, each of its `##` sections. An agent reads the index, then only
-# the sections its task needs.
+# list gives, with the task it serves and, under it, each of its `##` sections with its first and last line. An agent
+# reads the index, then only the lines its task needs. It needs the line numbers because a session can lack the Grep
+# tool, and a search through Bash in a plugin's directory needs the user's permission.
 #
 # Usage: knowledge-index.sh <type-dir> <topics.md>
 #   <type-dir>   a tool type's knowledge directory, such as plugins/agent-setup/reference/instructions
@@ -15,6 +16,21 @@ if [ $# -ne 2 ] || [ ! -d "$1" ] || [ ! -f "$2" ]; then
   exit 2
 fi
 dir=${1%/}
+
+# Wraps each list item at 120 characters, continuing on lines indented two spaces deeper than its marker.
+wrap() {
+  awk '
+    {
+      match($0, /^ */); lead = substr($0, 1, RLENGTH)
+      line = ""; n = split(substr($0, RLENGTH + 1), words, " ")
+      for (i = 1; i <= n; i++) {
+        if (line != "" && length(line) + 1 + length(words[i]) > 120) { print line; line = lead "  " words[i] }
+        else line = (line == "" ? lead words[i] : line " " words[i])
+      }
+      print line
+    }
+  '
+}
 
 printf '## Topics\n'
 # Each topic line reads "- `name.md`: task", possibly wrapped onto indented lines.
@@ -34,19 +50,16 @@ awk '
     echo "knowledge-index: $2 lists $name, which does not exist" >&2
     exit 1
   fi
-  # Wraps the entry at 120 characters, continuing on lines indented by two spaces.
-  printf '\n- [%s](%s): %s\n' "$name" "$name" "$task" | awk '
-    {
-      line = ""; n = split($0, words, " ")
-      for (i = 1; i <= n; i++) {
-        if (line != "" && length(line) + 1 + length(words[i]) > 120) { print line; line = "  " words[i] }
-        else line = (line == "" ? words[i] : line " " words[i])
-      }
-      print line
-    }
-  '
+  printf '\n- [%s](%s): %s\n' "$name" "$name" "$task" | wrap
   awk '
+    function entry() { if (heading != "") printf "  - %s (%d-%d)\n", heading, start, last }
     /^[ \t]*(```|~~~)/ { fence = !fence }
-    !fence && /^## / && $0 != "## Contents" { print "  - " substr($0, 4) }
-  ' "$dir/$name"
+    !fence && /^## / {
+      entry()
+      heading = $0 == "## Contents" ? "" : substr($0, 4)
+      start = NR
+    }
+    /[^ \t]/ { last = NR }
+    END { entry() }
+  ' "$dir/$name" | wrap
 done

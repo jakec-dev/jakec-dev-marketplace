@@ -16,8 +16,9 @@ hooks that match or call them to `/agent-setup:write-hook`, and a server that on
 
 1. **Read both indexes in full:** `${CLAUDE_PLUGIN_ROOT}/reference/mcp/index.md` and
    `${CLAUDE_PLUGIN_ROOT}/guidance/index.md`. Their key facts and key principles apply to every task.
-2. **Pick the sections the task needs** from the two Topics lists. Read each one: find its `## ` heading with Grep, then
-   Read from that line to the next `## ` heading.
+2. **Pick the sections the task needs** from the two Topics lists. Read each one with the Read tool alone, by its lines
+   in the Topics list: `(120-168)` is `offset` 120, `limit` 49. Don't search the plugin's files through Bash: that can
+   need the user's permission.
    - To add a server, read `placing.md › Scopes and where entries are stored`, `adding.md › Before you add a server` and
      the `adding.md` section for its transport. For one the team shares, read `placing.md › Approval and workspace
      trust` too.
@@ -29,7 +30,7 @@ hooks that match or call them to `/agent-setup:write-hook`, and a server that on
    - To stop a server from loading, read `excluding.md`.
    - For the code of a server, read `authoring.md`, and `skills.md › Scanning and limits` if it provides skills.
    - To explain why a server doesn't work, read `troubleshooting.md`.
-3. **Find the servers that already exist:** Read `.mcp.json` at the repository root, and use Grep to find `"mcpServers"`
+3. **Find the servers that already exist:** Read `.mcp.json` at the repository root, and search for `"mcpServers"`
    in `~/.claude.json` rather than read that file whole, since it can hold credentials and session history. Look for the
    same server under another name or scope, and don't repeat a credential value in your answer.
 4. **Check that MCP is the right tool** against `choose.md › An external system: a CLI or MCP, with a skill for using

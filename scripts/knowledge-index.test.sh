@@ -46,6 +46,8 @@ cat >"$root/rules/second.md" <<'EOF'
 ## Not a heading, inside a fence
 ```
 
+## A heading that is long enough to wrap once the generator has added the first and the last line of its section to it
+
 ## Not stated by the documentation
 EOF
 printf '# First\n\n## Only section\n' >"$root/rules/first.md"
@@ -61,14 +63,16 @@ EOF
 expected='## Topics
 
 - [first.md](first.md): the first task, listed first although its name sorts first anyway
-  - Only section
+  - Only section (3-3)
 
 - [second.md](second.md): a task whose description is long enough to wrap: word word word word word word word word word
   word word word word word word word word word word word word word word word word word word word word word and carries
   on here
-  - Alpha
-  - Not stated by the documentation'
-expect 'topics in order, wrapped, fences and contents skipped' 0 "$expected" "$root/rules" "$root/topics.md"
+  - Alpha (7-11)
+  - A heading that is long enough to wrap once the generator has added the first and the last line of its section to it
+    (13-13)
+  - Not stated by the documentation (15-15)'
+expect 'topics in order, wrapped, with line ranges, fences and contents skipped' 0 "$expected" "$root/rules" "$root/topics.md"
 
 printf -- '- `missing.md`: a task\n' >"$root/missing-topics.md"
 expect 'listed file missing' 1 '## Topics' "$root/rules" "$root/missing-topics.md"
