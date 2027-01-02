@@ -1,0 +1,985 @@
+page	heading	decision	file	reason
+agent-teams	Use subagent definitions for teammates	excluded		belongs to the subagents type (`mcpServers` field for teammates)
+agent-teams	Context and communication	included	running.md	the MCP clause on what a teammate loads
+agent-teams	Context and communication	excluded		only names MCP in passing
+agent-teams	Give teammates enough context	excluded		only names MCP in passing
+agent-view	Read session state	excluded		only names MCP in passing
+agent-view	Peek and reply	included	tools.md	the sentence on a server's request for input
+agent-view	Peek and reply	excluded		only names MCP in passing
+agent-view	Attach to a session	included	running.md	the note that /mcp on a background session needs attaching, and the peek panel commands
+agent-view	Attach to a session	excluded		rest is attaching in general, not MCP
+agent-view	What carries over when you background	included	running.md	the sentence that launch flags carry over, for --mcp-config and --strict-mcp-config
+agent-view	What carries over when you background	excluded		rest is other background work and flags
+agent-view	Settings, plugins, and MCP servers	included	adding.md	claude agents passing --mcp-config and --strict-mcp-config to dispatched sessions; one value per --mcp-config, kept after agents
+agent-view	Settings, plugins, and MCP servers	excluded		flags for settings, plugins and directories belong to other types
+agent-view	List sessions as JSON	excluded		only names MCP in passing
+agent-view	The supervisor process	excluded		only names MCP in passing
+agent-view	Version history	excluded		release notes
+agents	Run agents in parallel	excluded		only names MCP in passing
+approvals-classifiers	What a classifier run can read and change	excluded		only names MCP in passing (`.mcp.json` left out of classifier files)
+approvals-policy	Protected files	excluded		belongs to Claude Approvals; only names `.mcp.json` in passing
+artifacts	When to use an artifact	excluded		about the artifacts feature; only names MCP in passing
+artifacts	When Claude Code asks before publishing	excluded		about the artifacts feature; only names MCP in passing
+artifacts	Pull live data with MCP connectors	excluded		about the artifacts feature (connector calls from a published page), not how a server is configured or run in Claude Code
+artifacts	Start an artifact from a template	excluded		about the artifacts feature; only names MCP in passing
+artifacts	Write a document with Claude Docs	excluded		repeats mcp › Use MCP servers from claude.ai and › Disable claude.ai connectors; rest is artifacts
+artifacts	Page constraints	excluded		about the artifacts feature; only names MCP in passing
+artifacts	Availability	excluded		about the artifacts feature; only names MCP in passing
+artifacts	Control connector calls from artifacts	excluded		about the artifacts feature; only names MCP in passing
+artifacts	Related resources	excluded		only links
+best-practices	Connect the tools Claude needs	excluded		compares or recommends tool types (guidance)
+best-practices	Enforce steps with hooks	excluded		compares or recommends tool types (guidance)
+best-practices	Change the permission mode	excluded		only names MCP in passing
+best-practices	Keep cost and context down	excluded		compares or recommends tool types (guidance)
+best-practices	Run Claude from a script	excluded		guidance; `--bare` skipping MCP servers repeats headless › Start faster with bare mode
+best-practices	Related resources	excluded		only links
+channels	Push events into a running session with channels	excluded		belongs to another feature (channels); definition of a channel repeats mcp › Push messages with channels
+channels	Supported channels	excluded		belongs to another feature (channels); per-platform bot setup of specific plugins
+channels	Security	excluded		belongs to another feature (channels)
+channels	Enable channels for your organization	excluded		belongs to another feature (channels)
+channels	Restrict which channel plugins can run	excluded		belongs to another feature (channels); protocol revision clause repeats mcp › Push messages with channels
+channels	How channels compare	excluded		compares features (guidance)
+chrome	Install the extension when Claude asks	excluded		repeats managed-mcp › Allow Claude in Chrome alongside the managed set
+chrome	Browser tools in plan mode	excluded		only names MCP in passing (plan mode permission prompts)
+chrome	Example workflows	excluded		only names MCP in passing
+chrome	Browser tools are missing	excluded		belongs to another feature (computer use, Chrome); rest belongs to the Chrome feature
+claude-code-on-the-web	Run `/big-bets`	excluded		about the web app
+claude-code-on-the-web	Environment expired	excluded		about the web app
+claude-directory	Explore the directory	excluded		repeats mcp › Project scope and › MCP installation scopes
+claude-directory	Choose the right file	excluded		only links
+claude-directory	File reference	excluded		repeats mcp › MCP installation scopes
+claude-directory	Frontmatter fields by file	excluded		belongs to the subagents type; only lists the `mcpServers` field
+claude-directory	Cleaned up automatically	included	running.md	the `mcp-tasks/` row
+claude-directory	Cleaned up automatically	excluded		only names MCP in passing
+claude-directory	Clear local data	included	placing.md	that claude purge deletes the project entry in ~/.claude.json, which holds its MCP servers
+claude-directory	Clear local data	excluded		the rest: local data, not MCP
+claude-projects	How a project is organized	excluded		about the web app (claude.ai Projects): what a cloud thread starts with
+claude-projects	Prerequisites	excluded		about the web app (claude.ai Projects): project prerequisites
+claude-projects	Run a thread on your own computer	excluded		about the web app (claude.ai Projects): a Remote Control thread uses the MCP servers on that machine
+claude-projects	Decide which repositories to add	excluded		about the web app (claude.ai Projects): repositories' .mcp.json servers are not loaded
+claude-projects	What threads pick up from your repositories	excluded		about the web app (claude.ai Projects): cloud threads do not load .mcp.json; also repeats mcp-quickstart (cloud threads in a project use claude.ai connectors)
+claude-projects	Get skills, plugins, connectors, and tools into threads	excluded		about the web app (claude.ai Projects): connectors in cloud threads
+claude-security	Create a threat model	excluded		only names MCP in passing
+common-workflows	Reference files and directories	excluded		repeats mcp › Use MCP resources
+common-workflows	Example questions	excluded		only names MCP in passing
+common-workflows	Next steps	excluded		only links
+computer-use	When computer use applies	excluded		only names MCP in passing
+computer-use	Enable computer use	excluded		belongs to another feature (computer use, Chrome); rest is computer use setup (permissions)
+computer-use	Differences from the Desktop app	excluded		about the desktop app (comparison); /mcp enable repeats computer-use › Enable computer use
+computer-use	`computer-use` doesn't appear in `/mcp`	excluded		belongs to another feature (computer use, Chrome)
+computer-use	See also	excluded		only links
+context-window	What the timeline shows	excluded		repeats mcp › Scale with MCP Tool Search
+context-window	Related resources	excluded		only links
+cross-session-messaging	Message delivery	included	tools.md	the sentence on an `@` mention of a resource
+cross-session-messaging	Message delivery	excluded		only names MCP in passing
+debug-your-config	Debug your configuration	excluded		only names MCP in passing
+debug-your-config	See what loaded into context	excluded		only names MCP in passing (`/context`, `/mcp` listed)
+debug-your-config	Check MCP servers	included	troubleshooting.md	relative paths in command or args; connected with zero tools
+debug-your-config	Check MCP servers	excluded		project approvals belong to placing; rest repeats mcp-quickstart troubleshooting
+debug-your-config	Test against a clean configuration	included	excluding.md	safe mode turns off MCP servers, including managed and force-enabled plugin ones; what a fresh `CLAUDE_CONFIG_DIR` with `--setting-sources user` still loads
+debug-your-config	Test against a clean configuration	excluded		not about MCP servers, or troubleshooting steps
+debug-your-config	Check common causes	included	placing.md	the settings.json `mcpServers` row and the stdio environment row
+debug-your-config	Check common causes	included	troubleshooting.md	rows: .mcp.json under .claude/ or with a servers key; relative paths fail from some directories
+debug-your-config	Check common causes	excluded		the rest: other types, or troubleshooting.md; other rows belong to other files or types
+debug-your-config	Related resources	excluded		only links
+desktop	Open and edit files	excluded		about the desktop app
+desktop	Ask Claude to open another session	excluded		about the desktop app
+desktop	Where MCP servers start in a worktree session	excluded		about the desktop app
+desktop	Connect external tools	excluded		about the desktop app
+desktop	Install plugins	excluded		about the desktop app
+desktop	Environment variables in local sessions	excluded		about the desktop app
+desktop	Managed settings	excluded		about the desktop app
+desktop	Stop Claude from using Desktop's own tools	excluded		about the desktop app
+desktop	Network access requirements	excluded		about the desktop app
+desktop	Shared configuration	excluded		about the desktop app
+desktop	MCP servers from the Claude Desktop chat app	excluded		about the desktop app
+desktop	Feature comparison	excluded		about the desktop app
+desktop	MCP servers not working on Windows	excluded		about the desktop app
+desktop-quickstart	Now what?	excluded		about the desktop app
+desktop-scheduled-tasks	Compare scheduling options	excluded		about the desktop app
+desktop-scheduled-tasks	Permissions for scheduled tasks	excluded		about the desktop app
+desktop-scheduled-tasks	Manage scheduled tasks	excluded		about the desktop app
+desktop-ssh	Use your plugins, MCP servers, skills, and hooks in an SSH session	excluded		about the desktop app
+desktop-ssh	Plugins, connectors, and MCP servers from Desktop	excluded		about the desktop app
+desktop-ssh	Set up skills, hooks, MCP servers, and Git credentials	excluded		about the desktop app
+desktop-ssh-admin	Files, processes, ports, and SSH user account on a remote machine	excluded		about the desktop app
+desktop-ssh-admin	Plugins, skills, and MCP server values that Claude Desktop copies	excluded		about the desktop app
+desktop-ssh-admin	Define a plugin's hook that blocks actions on a remote machine	excluded		about the desktop app
+desktop-ssh-troubleshooting	MCP servers that are missing or wait for sign-in	excluded		about the desktop app
+desktop-ssh-troubleshooting	Sign in to an MCP server on an SSH host	excluded		about the desktop app
+errors	Find your error	included	troubleshooting.md	rows: revoke sign-in, top-level .mcp.json list, claudeai-proxy type, invalid MCP response
+errors	Find your error	excluded		index of messages whose sections hold the fix
+errors	API Error: 500 Internal server error	excluded		repeats mcp › Tool search through an LLM gateway
+errors	API Error: 401 Invalid authentication credentials	excluded		repeats mcp › Tool search through an LLM gateway
+errors	claude.ai rejected the session token	excluded		about signing in to claude.ai
+errors	MCP server needs you to sign in again	included	troubleshooting.md	mid-session rejection messages and fixes, including needs additional permissions
+errors	MCP server needs you to sign in again	excluded		Cowork and history
+errors	Couldn't read the stored credentials for MCP server	included	troubleshooting.md	stored-credential messages and fixes
+errors	Couldn't read the stored credentials for MCP server	excluded		Agent SDK calls and history
+errors	MCP server URL is missing or not a valid URL	included	troubleshooting.md	sign-in refused for an unparseable url and its fix
+errors	MCP server URL is missing or not a valid URL	excluded		history and repeats
+errors	Issuer mismatch in authorization response	included	troubleshooting.md	Issuer mismatch message and fixes
+errors	Issuer mismatch in authorization response	excluded		background explanation
+errors	Stopped an OAuth request	included	troubleshooting.md	message and fix
+errors	Stopped an OAuth request	excluded		background explanation
+errors	Refusing to send credentials to non-https token endpoint	included	troubleshooting.md	message, refresh case, fixes, redacted form
+errors	Refusing to send credentials to non-https token endpoint	excluded		history
+errors	Unable to connect to API	excluded		repeats mcp › Tool search through an LLM gateway
+errors	Host not allowed in a cloud session	excluded		only names MCP in passing (cloud session network)
+errors	MCP server connection timed out during a sleep or clock change	included	troubleshooting.md	message and reconnect fix
+errors	MCP server connection timed out during a sleep or clock change	excluded		Agent SDK and history
+errors	Prompt is too long	included	excluding.md	the `/mcp disable` advice
+errors	Prompt is too long	excluded		only names MCP in passing (`/mcp disable` to reduce context)
+errors	Tool input schema is invalid	included	troubleshooting.md	400 messages that can still occur and finding the server
+errors	Tool input schema is invalid	excluded		server-author fix and history
+errors	MCP tool name over 128 characters	included	troubleshooting.md	debug-log message and fix
+errors	MCP tool name over 128 characters	excluded		server-author fix and history
+errors	There's an issue with the selected model	excluded		repeats mcp › Tool search through an LLM gateway
+errors	Safeguards flagged a request for Claude's reasoning	excluded		only names MCP in passing
+errors	Configuration error in \~/.claude.json	excluded		only names MCP in passing (repair of `~/.claude.json`)
+errors	Claude configuration file was empty and no backup holds anything	excluded		only names MCP in passing (set up servers again)
+errors	Not carried over to the sessions Remote Control starts	excluded		about Remote Control
+errors	claude import is not yet available in this build	excluded		only names MCP in passing (`claude import` availability)
+errors	Could not import a server from Claude Desktop	included	troubleshooting.md	Could not import message, reasons and fix
+errors	Could not import a server from Claude Desktop	excluded		history
+errors	Cannot add MCP server to the managed scope	included	troubleshooting.md	message and fix
+errors	Cannot add MCP server to the managed scope	excluded		explanation of the managed scope
+errors	Cannot add MCP server when managed settings allow only plugin servers	included	troubleshooting.md	message, commands that report it, fix
+errors	Cannot add MCP server when managed settings allow only plugin servers	excluded		history
+errors	Can't read .mcp.json	included	troubleshooting.md	message and fix
+errors	Can't read .mcp.json	excluded		history
+errors	MCP server was not saved or removed	included	troubleshooting.md	message and fix
+errors	MCP server was not saved or removed	excluded		history
+errors	MCP server may not have been saved or removed	included	troubleshooting.md	message and check
+errors	MCP server may not have been saved or removed	excluded		history
+errors	Server is Anthropic-hosted and doesn't support local OAuth	included	connectors.md	the host names, and what to do
+errors	Server is Anthropic-hosted and doesn't support local OAuth	excluded		repeats mcp › Use MCP servers from claude.ai (Anthropic-hosted connectors)
+errors	Server rejected the Authorization header minted by the configured headersHelper	included	troubleshooting.md	message and checking the helper output
+errors	Server rejected the Authorization header minted by the configured headersHelper	excluded		history
+errors	MCP server rejected the elicitation capability	included	troubleshooting.md	affected servers, message and fix
+errors	MCP server rejected the elicitation capability	excluded		example entry and history
+errors	MCP permission prompt tool not found	included	troubleshooting.md	message, run outcome and checks
+errors	MCP permission prompt tool not found	excluded		history and Agent SDK link
+errors	OAuth callback port is already in use	included	troubleshooting.md	message and fix
+errors	OAuth callback port is already in use	excluded		background explanation
+errors	No available ports for OAuth redirect	included	troubleshooting.md	message and fix
+errors	No available ports for OAuth redirect	excluded		history
+errors	Unknown command	excluded		only names MCP in passing (unknown command)
+errors	Plugin command references user_config in a shell command	excluded		repeats mcp › Use dynamic headers for custom authentication (`${user_config.*}` in `headersHelper`)
+errors	Server file path not read	included	troubleshooting.md	plugin MCP server file not read and fix
+errors	Server file path not read	excluded		LSP and shared-file symlinks
+errors	Skipping connection (recent failure cached; retries automatically in 15 min, or edit the plugin config to retry now)	included	troubleshooting.md	when it appears and how to retry
+errors	Skipping connection (recent failure cached; retries automatically in 15 min, or edit the plugin config to retry now)	excluded		Agent SDK calls
+errors	No such tool available	excluded		repeats mcp › Tool availability
+errors	MCP server connection closed before the tool call was answered	included	troubleshooting.md	message and what to check
+errors	MCP server connection closed before the tool call was answered	excluded		server-author advice
+errors	MCP server is disabled	included	troubleshooting.md	message and re-enabling
+errors	MCP server is disabled	excluded		Agent SDK calls
+errors	MCP tool call timed out with the server's question unanswered	included	troubleshooting.md	non-interactive message and fixes
+errors	MCP tool call timed out with the server's question unanswered	excluded		Agent SDK and history
+errors	Permission prompt tool returned an invalid result	included	troubleshooting.md	required return shape and large inputs
+errors	Permission prompt tool returned an invalid result	excluded		SDK registration details and history
+errors	Agent would be spawned with zero tools	excluded		belongs to subagents; says nothing more about MCP servers
+errors	Writes to Claude Code settings files are blocked	excluded		only names MCP in passing (`--mcp-config` file)
+errors	Refusing to read, write, or search a path	excluded		only names MCP in passing (symlinked `.mcp.json`)
+errors	Commands refused in a background session	excluded		repeats agent-view › Attach to a session
+errors	Subprocess initialization did not complete within 60000ms	excluded		only names MCP in passing (slow servers can delay start-up)
+errors	MCP server is blocked by enterprise managed policy	included	troubleshooting.md	message, settings that cause it and fix
+errors	MCP server is blocked by enterprise managed policy	excluded		history
+errors	MCP server name is reserved	excluded		repeats mcp › Configuration warnings (reserved names)
+errors	headersHelper not run	included	troubleshooting.md	debug log in interactive sessions; home-directory trust
+errors	headersHelper not run	excluded		repeats mcp › Trust a folder before its headersHelper runs
+errors	Two Claude Code config files exist	excluded		only names MCP in passing (`mcpServers` identifies which config file to keep)
+errors	Responses seem lower quality than usual	excluded		only names MCP in passing
+errors	Report an error	excluded		only links
+features-overview	Extend Claude Code	excluded		compares or recommends tool types (guidance)
+features-overview	Overview	excluded		compares or recommends tool types (guidance)
+features-overview	Match features to your goal	excluded		compares or recommends tool types (guidance)
+features-overview	Build your setup over time	excluded		compares or recommends tool types (guidance)
+features-overview	Compare similar features	excluded		compares tool types (guidance)
+features-overview	Precedence among personal, project, and organization features	excluded		repeats mcp › Scope hierarchy and precedence
+features-overview	Combine features	excluded		compares or recommends tool types (guidance)
+features-overview	Context cost by feature	excluded		compares or recommends tool types (guidance)
+features-overview	Understand how features load	included	tools.md	MCP servers tab tip: the `/context all` sentence
+features-overview	Understand how features load	excluded		rest repeats mcp › Scale with MCP tool search and Automatic reconnection, or is guidance
+features-overview	Learn more	excluded		only links
+github-actions	Run a skill	excluded		about GitHub Actions; rest is about running a skill in CI
+github-actions	Run on a schedule	excluded		only names MCP in passing (allows two GitHub MCP tools)
+github-actions	Pass CLI arguments	excluded		only names `--mcp-config` in passing; only links
+github-enterprise-server	What works with GitHub Enterprise Server	excluded		only names MCP in passing (GitHub MCP server on GHES)
+github-enterprise-server	Limitations	excluded		only names MCP in passing (GitHub MCP server on GHES)
+gitlab-ci-cd	Quick setup	excluded		only names MCP in passing (--allowedTools mcp__gitlab in a CI job; permission rules belong to settings type)
+gitlab-ci-cd	Amazon Bedrock job example (OIDC)	excluded		only names MCP in passing (--allowedTools mcp__gitlab in a CI job; permission rules belong to settings type)
+gitlab-ci-cd	Agent Platform job example (Workload Identity Federation)	excluded		only names MCP in passing (--allowedTools mcp__gitlab in a CI job; permission rules belong to settings type)
+gitlab-ci-cd	Job can't write comments or open MRs	excluded		only names MCP in passing (--allowedTools mcp__gitlab in a CI job; permission rules belong to settings type)
+headless	Start faster with bare mode	included	excluding.md	the clauses that `--bare` skips MCP server discovery, connects only command-line servers and skips the IDE connection
+headless	Start faster with bare mode	excluded		other tool types; version history
+headless	MCP work when a non-interactive run ends	excluded		repeats mcp › Automatic backgrounding of long tool calls and mcp › Exit, clear, or resume while an MCP task runs
+headless	Read session metadata	excluded		only names MCP in passing: system/init reports MCP servers
+headless	Fail CI when a plugin or MCP server doesn't load	included	running.md	the --mcp-config wait sentences under -p
+headless	Fail CI when a plugin or MCP server doesn't load	included	troubleshooting.md	skipped entries, mcp_servers and mcp_server_errors rows, terminal warning
+headless	Fail CI when a plugin or MCP server doesn't load	excluded		rest handed elsewhere or plugin output fields; plugin fields; -p wait is for running
+headless	Auto-approve tools	excluded		repeats mcp › Organization controls on connector tools and mcp › Require approval for a specific tool
+headless	Turn off permission prompts in unattended runs	included	tools.md	the sentence that an MCP elicitation request no `Elicitation` hook answers is cancelled
+headless	Turn off permission prompts in unattended runs	excluded		rest belongs to the settings type (permission prompts in unattended runs)
+headless	Create a commit	included	running.md	the clause that /mcp with no argument prints a status summary in -p
+headless	Create a commit	excluded		rest is not MCP
+hooks-guide	Automate actions with hooks	excluded		only names MCP in passing
+hooks-guide	Get notified when Claude needs input	excluded		belongs to the hooks type (elicitation notification matchers)
+hooks-guide	How hooks work	excluded		belongs to the hooks type (`mcp_tool` hooks, elicitation events)
+hooks-guide	Structured JSON output	excluded		belongs to the hooks type
+hooks-guide	Filter hooks with matchers	excluded		belongs to the hooks type (matchers for MCP tools and elicitation events); says nothing more about MCP servers
+hooks-guide	Limitations	excluded		belongs to the hooks type (`mcp_tool` hook timeout)
+hooks-guide	Hooks and permission modes	excluded		belongs to the hooks and settings types (hook `allow` against MCP tool prompts)
+hooks-guide	Learn more	excluded		only links
+how-claude-code-works	How Claude Code works	excluded		only links
+how-claude-code-works	Tools	excluded		compares or recommends tool types (guidance); only links to MCP
+how-claude-code-works	What Claude can access	excluded		only names MCP in passing: MCP servers listed as an extension
+how-claude-code-works	When context fills up	excluded		repeats mcp › Scale with MCP tool search
+how-claude-code-works	What's next	excluded		only links
+jetbrains	Features	excluded		repeats jetbrains › The built-in IDE MCP server
+jetbrains	The built-in IDE MCP server	excluded		about the IDE extensions: the server they run is not configured by the user; selection context is about the IDE integration, not server configuration
+large-codebases	Centralize conventions when layering stops scaling	excluded		recommends tool types (guidance)
+mcp	Connect Claude Code to tools via MCP	excluded		only introduces the page
+mcp	What you can do with MCP	excluded		says what MCP is good for, with no fact on configuring or running a server (guidance)
+mcp	Find and build MCP servers	included	adding.md	
+mcp	Installing MCP servers	included	adding.md	
+mcp	Option 1: Add a remote HTTP server	included	adding.md	
+mcp	Option 2: Add a remote SSE server	included	adding.md	
+mcp	Option 3: Add a local stdio server	included	adding.md	
+mcp	How Claude Code stops a stdio server	included	running.md	
+mcp	Option 4: Add a remote WebSocket server	included	adding.md	
+mcp	Add a server from setup instructions written for another client	included	adding.md	
+mcp	Add a server from a URL	included	adding.md	
+mcp	Add a server from an `npx`, `uvx`, or binary command	included	adding.md	
+mcp	Add a server from an `mcpServers` JSON block	included	adding.md	
+mcp	Managing your servers	included	adding.md	
+mcp	Server status	included	running.md	
+mcp	Project server approvals and workspace trust	included	placing.md	all but version history
+mcp	Project server approvals and workspace trust	excluded		version history
+mcp	Server status detail	included	troubleshooting.md	
+mcp	Connection failures and unconfigured servers	included	troubleshooting.md	
+mcp	Configuration warnings	included	troubleshooting.md	
+mcp	Tool availability	included	running.md	
+mcp	Tool counts in a cloud session	excluded		about cloud sessions
+mcp	Tools from a server that is still connecting	included	running.md	
+mcp	Disable a server without removing it	included	excluding.md	
+mcp	MCP client runtimes	included	running.md	
+mcp	Compatibility mode	included	running.md	
+mcp	Dynamic tool updates	included	running.md	all but the Agent SDK clause
+mcp	Dynamic tool updates	excluded		Agent SDK, an excluded surface
+mcp	Notification streams on the v2 runtime	included	running.md	
+mcp	Automatic reconnection	included	running.md	
+mcp	Mid-session drops of a remote server	included	running.md	all but the Agent SDK behaviour
+mcp	Mid-session drops of a remote server	excluded		Agent SDK status and reconnect behaviour, an excluded surface
+mcp	Failed first connections	included	running.md	
+mcp	Stdio servers that exit or fail to start	included	running.md	all but the Agent SDK table row
+mcp	Stdio servers that exit or fail to start	included	troubleshooting.md	the fix for the "has stopped" message
+mcp	Stdio servers that exit or fail to start	excluded		the Agent SDK table row, an excluded surface
+mcp	Failed discovery requests	included	running.md	
+mcp	Retry failed servers yourself	included	running.md	
+mcp	How Claude learns that a server failed	included	running.md	
+mcp	Push messages with channels	included	running.md	
+mcp	Subscribe to events from an MCP server	included	running.md	
+mcp	Time limits on MCP tool calls	included	running.md	
+mcp	Automatic backgrounding of long tool calls	included	running.md	
+mcp	MCP tasks that run on the server	included	running.md	
+mcp	Stop an MCP task or get its result	included	running.md	
+mcp	Answer a question from an MCP task	included	running.md	the terminal and -p behaviour
+mcp	Answer a question from an MCP task	excluded		VS Code, desktop, cloud and Agent SDK callback behaviour, excluded surfaces
+mcp	Exit, clear, or resume while an MCP task runs	included	running.md	
+mcp	What a call needs to become an MCP task	included	running.md	
+mcp	MCP tasks in VS Code and the desktop app	excluded		about VS Code and the desktop app
+mcp	MCP tasks in cloud sessions and claude.ai chats	excluded		about cloud sessions
+mcp	Answer an MCP task's question in the cloud	excluded		about cloud sessions
+mcp	Check or stop an MCP task in the cloud	excluded		about cloud sessions
+mcp	Get an MCP task's result in the cloud	excluded		about cloud sessions
+mcp	Status messages on an MCP task	included	running.md	
+mcp	Time limits on MCP tasks	included	running.md	
+mcp	Make Claude wait for the result of an MCP task	included	running.md	
+mcp	MCP tasks for server authors	included	authoring.md	all but the parts the excluded row names
+mcp	MCP tasks for server authors	excluded		claude.ai chat and MCP App behaviour, a web surface
+mcp	Answer the call with a task	included	authoring.md	all but the parts the excluded row names
+mcp	Answer the call with a task	excluded		version history; cloud poll pointer, a web surface
+mcp	Report status, results, and questions	included	authoring.md	all but the parts the excluded row names
+mcp	Report status, results, and questions	excluded		cloud sessions and claude.ai chats, a web surface
+mcp	Choose a time to live and a poll interval	included	authoring.md	all but the parts the excluded row names
+mcp	Choose a time to live and a poll interval	excluded		cloud check intervals, a web surface; only the 30000 ceiling is kept
+mcp	Plugin-provided MCP servers	included	placing.md	all but version history, cloud sessions and the Agent SDK clause
+mcp	Plugin-provided MCP servers	excluded		cloud sessions and Agent SDK: other surfaces; version history
+mcp	MCP installation scopes	included	placing.md	
+mcp	Local scope	included	placing.md	
+mcp	Project scope	included	placing.md	all but the Agent SDK and cloud session parts and version history
+mcp	Project scope	excluded		Agent SDK and cloud sessions: other surfaces; version history
+mcp	User scope	included	placing.md	
+mcp	Scope hierarchy and precedence	included	placing.md	all but the Agent SDK and VS Code clauses and version history
+mcp	Scope hierarchy and precedence	excluded		Agent SDK and VS Code: other surfaces; version history
+mcp	Environment variable expansion in `.mcp.json`	included	placing.md	
+mcp	Example with variable expansion	included	placing.md	
+mcp	Unset variables without a default	included	placing.md	
+mcp	Variables set to an empty string	included	placing.md	
+mcp	Credential variables that read as empty	included	placing.md	
+mcp	How references appear in `/mcp` and CLI output	included	placing.md	
+mcp	Practical examples	excluded		only introduces its subsections
+mcp	Example: Connect to GitHub for code reviews	included	adding.md	
+mcp	Example: Query your PostgreSQL database	included	adding.md	
+mcp	Authenticate with remote MCP servers	included	authenticating.md	all but the cloud-session connector bullet
+mcp	Authenticate with remote MCP servers	excluded		the cloud-session connector bullet: web surface
+mcp	Sign in to an MCP server from a session	included	adding.md	the sentence that adding the same name at the same scope again fails
+mcp	Sign in to an MCP server from a session	included	authenticating.md	
+mcp	Authenticate from the command line	included	authenticating.md	
+mcp	Sign in again after a server rejects your token	included	authenticating.md	
+mcp	Sign out of an MCP server	included	authenticating.md	
+mcp	Use a fixed OAuth callback port	included	authenticating.md	
+mcp	Use pre-configured OAuth credentials	included	authenticating.md	
+mcp	Override OAuth metadata discovery	included	authenticating.md	
+mcp	Restrict OAuth scopes	included	authenticating.md	
+mcp	Add a scope the server asks for	included	authenticating.md	
+mcp	Use OAuth with a server behind an authenticating proxy	included	authenticating.md	
+mcp	Use dynamic headers for custom authentication	included	authenticating.md	
+mcp	Where the helper runs	included	authenticating.md	
+mcp	Which variables a helper can read	included	authenticating.md	
+mcp	Trust a folder before its headersHelper runs	included	authenticating.md	
+mcp	Sign in to an MCP server behind a gateway that requires a header	included	authenticating.md	
+mcp	Add MCP servers from JSON configuration	included	adding.md	
+mcp	Import MCP servers from Claude Desktop	included	adding.md	
+mcp	Use MCP servers from claude.ai	included	connectors.md	
+mcp	Add a connector from your terminal	included	connectors.md	all but the parts the excluded row names
+mcp	Add a connector from your terminal	excluded		minimum versions: history
+mcp	Add a connector on a Team or Enterprise plan	included	connectors.md	
+mcp	Messages from `claude mcp add --web`	included	connectors.md	
+mcp	How connectors reach Claude Code	included	connectors.md	all but the parts the excluded row names
+mcp	How connectors reach Claude Code	excluded		web, desktop and VS Code surface behaviour, including the cloud-session URL caveat; WSL link
+mcp	Organization controls on connector tools	included	connectors.md	all but the parts the excluded row names
+mcp	Organization controls on connector tools	excluded		desktop, chat and cloud scheduled task behaviour
+mcp	Send files to a connector	included	connectors.md	
+mcp	File transfer requirements	included	connectors.md	
+mcp	Approve files sent to a connector	included	connectors.md	
+mcp	Disable claude.ai connectors	included	connectors.md	all but the parts the excluded row names
+mcp	Disable claude.ai connectors	excluded		desktop behaviour
+mcp	Use Claude Code as an MCP server	included	authoring.md	
+mcp	Read a background command's output as an MCP client	included	authoring.md	
+mcp	MCP output limits and warnings	included	tools.md	
+mcp	Raise the limit for a specific tool	included	authoring.md	
+mcp	Images in tool results	included	tools.md	
+mcp	Tool input schemas with a root-level combinator	included	authoring.md	
+mcp	Tools with invalid input schemas	included	authoring.md	
+mcp	Tools whose input schema the API refuses	included	authoring.md	
+mcp	Tools with names longer than 128 characters	included	tools.md	
+mcp	Require approval for a specific tool	included	authoring.md	all but the parts the excluded row names
+mcp	Require approval for a specific tool	excluded		Agent SDK `canUseTool`
+mcp	Mark tools that are safe to call twice	included	authoring.md	
+mcp	Respond to MCP elicitation requests	included	tools.md	
+mcp	Answer an elicitation request in a cloud session	excluded		about cloud sessions
+mcp	Elicitation modes Claude Code declares	included	authoring.md	
+mcp	Use MCP resources	included	tools.md	
+mcp	Reference MCP resources	included	tools.md	
+mcp	Use skills from MCP servers	included	skills.md	all but the parts the excluded row names
+mcp	Use skills from MCP servers	excluded		version minimums and Desktop version check: history and surface behaviour
+mcp	Find and call MCP skills by name	included	skills.md	all but the parts the excluded row names
+mcp	Find and call MCP skills by name	excluded		VS Code and Desktop Code tab ways to list skills: surface behaviour
+mcp	Approvals for MCP skills	included	skills.md	
+mcp	Set rules for a server's skills	included	skills.md	all but the parts the excluded row names
+mcp	Set rules for a server's skills	excluded		version minimum: history
+mcp	Security scanning for MCP skills	included	skills.md	
+mcp	MCP skill availability	included	skills.md	
+mcp	Where MCP skills are supported	included	skills.md	all but the parts the excluded row names
+mcp	Where MCP skills are supported	excluded		VS Code, Desktop and cloud session support, and the phone or browser tip: surface behaviour; version minimums
+mcp	MCP skill limitations	included	skills.md	
+mcp	Turn on MCP skills for organizations	included	skills.md	all but the parts the excluded row names
+mcp	Turn on MCP skills for organizations	excluded		where to set the key for cloud sessions: surface behaviour
+mcp	Keep MCP skills off when the Team and Enterprise default changes	included	skills.md	
+mcp	Turn on MCP skills on cloud providers	included	skills.md	all but the parts the excluded row names
+mcp	Turn on MCP skills on cloud providers	excluded		version minimum: history
+mcp	Restrict MCP skills for organizations	included	skills.md	
+mcp	Choose between plugin skills and MCP skills	included	authoring.md	the file digests and the duplicate skill
+mcp	Choose between plugin skills and MCP skills	excluded		compares or recommends tool types (guidance)
+mcp	Troubleshoot MCP skills	included	skills.md	all but the parts the excluded row names
+mcp	Troubleshoot MCP skills	excluded		two rows that only apply to old versions: history
+mcp	Scale with MCP tool search	included	tools.md	
+mcp	Tool search for MCP server authors	included	authoring.md	
+mcp	Change the description length limits	included	authoring.md	all but the parts the excluded row names
+mcp	Change the description length limits	excluded		Anthropic-hosted servers, nothing a server author sets; version history
+mcp	Mark a tool to load upfront or stay deferred	included	authoring.md	
+mcp	Configure tool search	included	tools.md	
+mcp	Tool search through an LLM gateway	included	tools.md	
+mcp	Tools that stay deferred below the `ENABLE_TOOL_SEARCH=auto` threshold	included	tools.md	
+mcp	Exempt a server from deferral	included	tools.md	
+mcp	Defer a server's tools	included	tools.md	
+mcp	Use MCP prompts as commands	included	tools.md	
+mcp	Execute MCP prompts	included	tools.md	
+mcp	Managed MCP configuration	excluded		only links
+mcp-quickstart	Connect to MCP servers	excluded		only introduces the page
+mcp-quickstart	Before you begin	excluded		only introduces the page
+mcp-quickstart	Add and verify a server	included	adding.md	
+mcp-quickstart	Where servers are saved	included	adding.md	the sentence that the command works the same in every shell
+mcp-quickstart	Where servers are saved	included	placing.md	the default scope and the --scope flags
+mcp-quickstart	Where servers are saved	excluded		the rest: /mcp and links to other ways to add a server
+mcp-quickstart	Find your configuration on disk	included	placing.md	
+mcp-quickstart	Change server scope	included	placing.md	
+mcp-quickstart	Use a server in all your projects	included	placing.md	
+mcp-quickstart	Share a server with your team	included	placing.md	
+mcp-quickstart	Additional MCP server examples	excluded		only introduces its subsections
+mcp-quickstart	Add a local server	included	adding.md	all but the parts the excluded row names
+mcp-quickstart	Add a local server	excluded		tutorial steps and Playwright's own options
+mcp-quickstart	Connect a server that requires sign-in	included	authenticating.md	
+mcp-quickstart	Edit .mcp.json directly	included	placing.md	
+mcp-quickstart	Connect from other surfaces	excluded		about the web and desktop app, and links
+mcp-quickstart	Troubleshooting	included	troubleshooting.md	
+mcp-quickstart	Next steps	excluded		only links
+memory	Migrate instructions from other tools	excluded		repeats commands › All commands (the `/import` row)
+mobile	Work from your phone	excluded		about the mobile app
+overview	What you can do	excluded		only names MCP in passing
+overview	Use Claude Code everywhere	excluded		only names MCP in passing
+platforms	Where to run Claude Code	excluded		compares platforms (guidance); `.mcp.json` only in passing
+platforms	Connect your tools	excluded		only links
+prompt-caching	Actions that invalidate the cache	excluded		only links
+prompt-caching	Connecting or removing an MCP server	included	tools.md	the Tools deferred bullet, and the sentence and table for sessions without tool search
+prompt-caching	Connecting or removing an MCP server	excluded		advisor tool and resume paragraph: nothing a configurer of MCP servers acts on; rest restates the table
+prompt-caching	Plugins that provide MCP servers	excluded		repeats prompt-caching › Connecting or removing an MCP server
+prompt-caching	When plugin changes apply	excluded		repeats mcp › Plugin-provided MCP servers (`/reload-plugins` without an interactive terminal)
+prompt-caching	Denying an entire tool	excluded		belongs to settings (permission rules)
+prompt-library	Prompt library	excluded		only names MCP in passing: prompts that need a connector or MCP server
+quickstart	What's next?	excluded		only links
+remote-control	Continue local sessions from any device with Remote Control	excluded		only names MCP in passing
+remote-control	Remote Control vs cloud sessions	excluded		only names MCP in passing
+remote-control	Limitations	excluded		about the web and mobile app
+remote-control	Authorize a connector again from your shell	included	connectors.md	the `claude mcp login "claude.ai <name>" --no-browser` and `/mcp reconnect claude.ai <name>` clauses
+remote-control	Authorize a connector again from your shell	excluded		mobile and web surface behaviour
+routines	Automate work with scheduled tasks	excluded		about the web app
+routines	Create from the web	excluded		about the web app
+routines	Connectors	excluded		about the web app (cloud scheduled tasks); .mcp.json in cloud sessions is in mcp › Connect from other surfaces
+routines	Permission prompts during a run	excluded		about the web app; connector ask rule is in mcp › Organization controls on connector tools
+routines	Artifacts in Accept edits mode	excluded		about the web app (scheduled task runs); connector calls named in passing
+routines	Related resources	excluded		only links
+scheduled-tasks	Compare scheduling options	excluded		compares or recommends tool types (guidance)
+scheduled-tasks	Run a prompt repeatedly with /loop	excluded		only names MCP in passing
+sessions	Flags to pass again when you resume	included	adding.md	--mcp-config passed again on resume, with the background session exception
+sessions	Flags to pass again when you resume	excluded		other flags belong to other types
+share-sessions	What recipients see	excluded		about cloud and Remote Control session sharing
+ship-command	Code that a watch runs on your computer	excluded		only names MCP in passing: .mcp.json changes in a /ship watch
+skills	Check your setup with `/doctor`	excluded		only names MCP in passing
+skills	Choose where skills load	included	placing.md	the sentence on a skill folder that is a plugin
+skills	Choose where skills load	excluded		belongs to another tool type (plugins); rest: belongs to skills type
+skills	Skills from MCP servers	included	skills.md	the sentence that Claude reads a skill's supporting files as MCP resources
+skills	Skills from MCP servers	excluded		repeats mcp › Use skills from MCP servers
+skills	Features Claude Code ignores in MCP skills	included	authoring.md	the list of ignored frontmatter fields, ! commands, @ file references and variable substitutions
+skills	Edit a skill during a session	included	placing.md	the sentence on changes to `.mcp.json`
+skills	Edit a skill during a session	excluded		belongs to another tool type (plugins); rest: belongs to skills type
+skills	Restrict Claude's skill access	included	skills.md	the sentences that an allow rule for an MCP skill's name can't skip its prompt
+skills	Restrict Claude's skill access	excluded		repeats mcp › Block a server's skills or ask first
+sub-agents	Built-in subagents	excluded		only names MCP in passing
+sub-agents	Choose the subagent scope	excluded		belongs to subagents type (mcpServers, tools and permissionMode frontmatter); plugin subagents ignore mcpServers
+sub-agents	Frontmatter reference	excluded		belongs to subagents type (mcpServers, tools and permissionMode frontmatter); says nothing more about MCP servers
+sub-agents	Available tools	excluded		belongs to subagents type (mcpServers, tools and permissionMode frontmatter); which MCP tools subagents inherit
+sub-agents	Restrict which tools a subagent can use	excluded		belongs to subagents type (mcpServers, tools and permissionMode frontmatter); says nothing more about MCP servers
+sub-agents	MCP server names that contain a double underscore	excluded		belongs to subagents type (mcpServers, tools and permissionMode frontmatter); says nothing more about MCP servers
+sub-agents	Scope MCP servers to a subagent	excluded		belongs to subagents type (mcpServers, tools and permissionMode frontmatter); its MCP restriction facts apply only to servers declared in agent frontmatter
+sub-agents	Trust required for inline MCP servers	excluded		belongs to subagents type (mcpServers, tools and permissionMode frontmatter); trust for inline servers in agent files
+sub-agents	Permission modes	excluded		belongs to settings type (dontAsk permission mode); says nothing more about MCP servers
+sub-agents	Next steps	excluded		only links
+troubleshoot-install	Not logged in or token expired	included	authenticating.md	logging out removes saved MCP server logins; after a Keychain repair, re-authorize MCP servers
+troubleshoot-install	Not logged in or token expired	excluded		the rest: Claude Code account login, not MCP
+troubleshooting	Troubleshooting	excluded		only links
+troubleshooting	High CPU or memory usage	excluded		only names MCP in passing
+troubleshooting	Get more help	excluded		only names MCP in passing
+vs-code	Use Claude Code in VS Code	excluded		only links
+vs-code	VS Code extension features	excluded		only links
+vs-code	Switch accounts or sign out	excluded		repeats troubleshoot-install › Not logged in or token expired
+vs-code-guide	Use the VS Code extension	excluded		only names MCP in passing
+vs-code-guide	Have Claude ask first, or turn off terminal and tab access	excluded		belongs to settings type (permission rules for the built-in VS Code tools); says nothing more about MCP servers
+vs-code-guide	Connect MCP servers, plugins, and Chrome	excluded		only links
+vs-code-guide	Connect to external tools with MCP	excluded		about the VS Code chat panel
+vs-code-guide	Manage plugins	excluded		belongs to plugins type; says nothing more about MCP servers
+vs-code-settings	How the Claude Code CLI connects to VS Code	excluded		about the IDE extensions: the server they run is not configured by the user
+vs-code-settings	Connection security for the IDE MCP server	excluded		about the IDE extensions: the server they run is not configured by the user
+vs-code-settings	Tools on the IDE MCP server	excluded		about the IDE extensions: the server they run is not configured by the user
+vs-code-settings	Match the VS Code diagnostics tools in hooks and permission rules	excluded		belongs to the hooks and settings types (rules for the IDE tools)
+vs-code-settings	Confirm Jupyter notebook cell runs	excluded		about the IDE extensions: the server they run is not configured by the user
+vs-code-troubleshooting	Remove data after you uninstall the VS Code extension	excluded		repeats troubleshoot-install › Not logged in or token expired; rest is extension uninstall
+workflows	Approve the plan before it runs	excluded		only names MCP in passing: approval through a --permission-prompt-tool
+worktrees	Worktree sessions from the desktop app	excluded		about the desktop app
+admin-setup	Decide what to enforce	excluded		repeats settings-reference › `disableSideloadFlags`; MCP server control and Customization lockdown rows repeat managed-mcp (pattern table); other rows are not about MCP
+authentication	Anthropic profiles and federation credentials	excluded		repeats mcp › Use MCP servers from claude.ai (no connectors under a profile or federation credential)
+authentication	Generate a long-lived token	excluded		repeats mcp › Use MCP servers from claude.ai (no connectors with a long-lived token)
+claude-apps-gateway	Deploy the locks	excluded		belongs to the settings type (gateway lock example); the MCP lock is covered by managed-mcp › Restrict the allowlist to managed settings only and claude-apps-gateway › Lock behavior across sources
+claude-apps-gateway	Lock behavior across sources	excluded		belongs to another feature (the Claude apps gateway); belongs to the settings type (the other locks)
+claude-apps-gateway	Settings the locks don't cover	excluded		belongs to another feature (the Claude apps gateway); belongs to the settings type (other parent-supplied keys)
+claude-apps-gateway-config	`managed`	excluded		belongs to another feature (the Claude apps gateway); belongs to the settings type (gateway policies); says nothing more about MCP servers
+claude-apps-gateway-config	Apply every matching policy	excluded		belongs to another feature (the Claude apps gateway); belongs to the settings type (gateway policy merging); says nothing more about MCP servers
+claude-apps-gateway-config	What goes in `cli`	excluded		repeats managed-mcp › Provide servers through managed settings (the managedMcpServers row: remote http and sse servers, v2.1.259)
+claude-apps-gateway-config	MCP servers in a policy	excluded		belongs to another feature (the Claude apps gateway); repeats managed-mcp › Provide servers through managed settings (managedMcpServers in a gateway policy, version floor)
+claude-apps-gateway-config	Settings the gateway derives for Claude Desktop	excluded		about the desktop app (Claude Desktop settings served by the gateway)
+claude-apps-gateway-config	Apply `code` settings in the Code tab	excluded		about the desktop app (Code tab); the MCP sentence only links to managed-mcp
+claude-apps-gateway-config	Set Claude Desktop settings directly	excluded		about the desktop app (Claude Desktop settings served by the gateway)
+claude-apps-gateway-config	Keys that need a later gateway or Claude Desktop version	excluded		about the desktop app (Claude Desktop settings served by the gateway)
+claude-apps-gateway-config	How a role policy inherits the base `desktop` block	excluded		about the desktop app (Claude Desktop settings served by the gateway)
+claude-apps-gateway-deploy	Troubleshooting	excluded		only names MCP in passing
+claude-models-on-google-cloud-anthropic-managed	Claude Code features that aren't available	excluded		repeats mcp › Use MCP servers from claude.ai (connectors not loaded on a third-party provider)
+cloud-environments	Network access	excluded		about the web app (cloud sessions)
+cloud-environments	Access levels	excluded		about the web app (cloud sessions)
+cloud-environments	What carries over from your setup	excluded		about the web app (cloud sessions)
+corporate-launcher	Relationship to `CLAUDE_CODE_SHELL_PREFIX`	included	running.md	the clause that the prefix wraps stdio server startup commands, passed in $1
+corporate-launcher	Relationship to `CLAUDE_CODE_SHELL_PREFIX`	excluded		rest is the process wrapper
+costs	Plan usage breakdown	excluded		only names MCP in passing
+costs	Agent team token costs	excluded		only names MCP in passing
+costs	Reduce MCP server overhead	excluded		guidance; repeats mcp › Scale with MCP tool search and › Disable a server without removing it
+devcontainer	Persist authentication and settings across rebuilds	excluded		repeats mcp › MCP installation scopes (personal servers live in ~/.claude.json); the rest is container persistence
+devcontainer	Enforce organization policy	excluded		about dev containers; belongs to the settings type (managed settings and environment in a container)
+feature-availability	Features available on every provider	excluded		repeats mcp › Use MCP servers from claude.ai and › Configure tool search
+feature-availability	Features that require a Claude subscription	excluded		only links
+feature-availability	Availability by subscription plan	excluded		repeats mcp › Requirements for skills from MCP servers and › MCP events
+google-vertex-ai	4. Configure Claude Code	excluded		repeats mcp › Configure tool search
+hipaa-setup	Allow network access	excluded		belongs to another feature (HIPAA setup)
+hipaa-setup	What developers see in Claude Code	excluded		repeats hipaa-setup › Anthropic credentials in commands, hooks, and MCP servers
+hipaa-setup	Anthropic credentials in commands, hooks, and MCP servers	included	running.md	the sentence on the credentials that are removed
+hipaa-setup	Anthropic credentials in commands, hooks, and MCP servers	excluded		belongs to another feature (HIPAA setup)
+hipaa-setup	Restrict what Claude Code can reach from a developer's computer	included	managed.md	the bullet on plugins with their own MCP server
+hipaa-setup	Restrict what Claude Code can reach from a developer's computer	excluded		belongs to another feature (HIPAA setup); rest is security setup of other tool types; unsandboxed local servers taken from sandbox-reference
+llm-gateway-protocol	Retry without tool search	excluded		repeats mcp › Tool search through an LLM gateway
+llm-gateway-protocol	Disable pre-release capabilities	excluded		repeats mcp › Configure tool search (`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`)
+llm-gateway-rollout	The HIPAA configuration behind a gateway	excluded		only links (credential removal from MCP server processes is in hipaa-setup)
+managed-mcp	Control MCP server access for your organization	included	managed.md	default access, no audit by Anthropic, what the restrictions cover
+managed-mcp	Control MCP server access for your organization	excluded		page link list and related pages; link-only text
+managed-mcp	Choose a pattern	included	managed.md	
+managed-mcp	Exclusive control with managed-mcp.json	included	managed.md	
+managed-mcp	Deploy managed-mcp.json	included	managed.md	
+managed-mcp	Authenticate with per-user credentials	included	managed.md	
+managed-mcp	Servers passed with `--mcp-config` or `--strict-mcp-config`	included	managed.md	
+managed-mcp	How allowlists and denylists apply to the managed set	included	managed.md	denylist, separate files and when an allowlist entry is needed
+managed-mcp	How allowlists and denylists apply to the managed set	excluded		upgrade advice; history
+managed-mcp	Validate the configuration	included	managed.md	
+managed-mcp	Disable MCP entirely	included	managed.md	all but the Code tab paragraph
+managed-mcp	Disable MCP entirely	excluded		Claude Desktop Code tab; desktop surface
+managed-mcp	Allow claude.ai connectors alongside the managed set	included	managed.md	all but desktop session delivery
+managed-mcp	Allow claude.ai connectors alongside the managed set	excluded		desktop and cloud delivery paths; surface behaviour, connectors
+managed-mcp	Allow Claude in Chrome alongside the managed set	included	managed.md	
+managed-mcp	Provide servers through managed settings	included	managed.md	
+managed-mcp	What an entry can contain	included	managed.md	
+managed-mcp	How provided servers load	included	managed.md	
+managed-mcp	What users can see and change	included	managed.md	
+managed-mcp	Where `managedMcpServers` applies	included	managed.md	which sources supply the key
+managed-mcp	Where `managedMcpServers` applies	excluded		Code tab and Cowork paragraph; desktop surface
+managed-mcp	When provided servers connect	included	managed.md	
+managed-mcp	Policy-based control with allowlists and denylists	included	managed.md	
+managed-mcp	Match servers by URL, command, or name	included	managed.md	
+managed-mcp	How `serverName` entries match	included	managed.md	all but the cloud-host and disableClaudeAiConnectors pointers
+managed-mcp	How `serverName` entries match	excluded		cloud-delivered connectors and link to disableClaudeAiConnectors; surface, connectors
+managed-mcp	How `serverCommand` entries match	included	managed.md	matching rules and how to limit servers
+managed-mcp	How `serverCommand` entries match	excluded		connector filtering in desktop and cloud sessions; surface behaviour
+managed-mcp	How `serverUrl` entries match	included	managed.md	
+managed-mcp	Environment variables in `serverCommand` and `serverUrl` entries	included	managed.md	
+managed-mcp	How a server is evaluated	included	managed.md	the three checks, merge and type table
+managed-mcp	How a server is evaluated	excluded		desktop connectors' own rules; desktop surface
+managed-mcp	Servers that skip the allowlist check	included	managed.md	
+managed-mcp	Example configuration	included	managed.md	shortened example and its callouts
+managed-mcp	Example configuration	excluded		evaluation walkthrough tables; repeat How a server is evaluated and serverUrl matching
+managed-mcp	Restrict the allowlist to managed settings only	included	managed.md	
+managed-mcp	How managed lists apply to servers users add to Claude Desktop	included	managed.md	the default, and the key that changes it
+managed-mcp	How managed lists apply to servers users add to Claude Desktop	excluded		Claude Desktop surface behaviour
+managed-mcp	How restrictions appear to users	included	managed.md	
+managed-mcp	Monitor MCP usage	included	managed.md	
+managed-mcp	Configuration summary	included	managed.md	summary table without the desktopMcpServersListScope row
+managed-mcp	Configuration summary	excluded		desktopMcpServersListScope row; desktop surface
+managed-mcp	Related resources	excluded		only links
+managed-settings	Deploy a managed settings file	excluded		belongs to settings type (Read rules do not stop MCP servers); rest only links
+managed-settings	Choose a delivery mechanism	excluded		only links
+managed-settings	Where each mechanism stores the policy	excluded		repeats managed-mcp › Exclusive control with managed-mcp.json
+managed-settings	Split a file-based policy across teams	included	managed.md	managedMcpServers: a later entry with the same name replaces the earlier one whole
+managed-settings	Split a file-based policy across teams	excluded		rest of the section: other settings; another type or MCP file
+managed-settings	Keys read from every admin source	included	managed.md	allowAllClaudeAiMcps, allowManagedMcpServersOnly, deniedMcpServers, disableClaudeAiConnectors, disableDirectMcpSkills and the /status report
+managed-settings	Keys read from every admin source	excluded		rest of the section: other settings; another type or MCP file
+managed-settings	Compose every managed source	included	managed.md	merge: deniedMcpServers combines and allowedMcpServers taken whole; managedMcpServers row stated from managed-mcp
+managed-settings	Compose every managed source	excluded		rest of the section: other settings; another type or MCP file
+managed-settings	Let an embedding host add policy	included	managed.md	parent-supplied allowedMcpServers
+managed-settings	Let an embedding host add policy	excluded		rest of the section: other settings; another type or MCP file
+managed-settings	What a developer can change	excluded		repeats managed-mcp › How a server is evaluated (allowlists merge across scopes)
+managed-settings	Keys that fail closed	included	managed.md	allowedMcpServers and deniedMcpServers rows
+managed-settings	Keys that fail closed	excluded		rest of the section: other settings; another type or MCP file
+managed-settings	Keys only a managed source can set	excluded		repeats settings-reference › `disableSideloadFlags`; the channel rows belong to another feature (channels); rest: repeats managed-mcp; other rows belong to settings and plugins types
+managed-settings	See also	excluded		only links
+monitoring-usage	Administrator configuration	excluded		about telemetry; rest is telemetry setup
+monitoring-usage	Common configuration variables	excluded		repeats managed-mcp › Monitor MCP usage (OTEL_LOG_TOOL_DETAILS)
+monitoring-usage	Traces (beta)	included	running.md	traceparent on http and sse MCP requests
+monitoring-usage	Traces (beta)	excluded		rest is tracing setup
+monitoring-usage	Span attributes	excluded		belongs to telemetry (monitoring reference): names MCP only as an event, span or attribute field, says nothing on configuring or controlling servers
+monitoring-usage	Standard attributes	excluded		belongs to telemetry (monitoring reference): names MCP only as an event, span or attribute field, says nothing on configuring or controlling servers
+monitoring-usage	Pull request counter	excluded		belongs to telemetry (monitoring reference): names MCP only as an event, span or attribute field, says nothing on configuring or controlling servers
+monitoring-usage	Cost counter	excluded		belongs to telemetry (monitoring reference): names MCP only as an event, span or attribute field, says nothing on configuring or controlling servers
+monitoring-usage	Token counter	excluded		belongs to telemetry (monitoring reference): names MCP only as an event, span or attribute field, says nothing on configuring or controlling servers
+monitoring-usage	User prompt event	excluded		belongs to telemetry (monitoring reference): names MCP only as an event, span or attribute field, says nothing on configuring or controlling servers
+monitoring-usage	Assistant response event	excluded		belongs to telemetry (monitoring reference): names MCP only as an event, span or attribute field, says nothing on configuring or controlling servers
+monitoring-usage	Tool result event	excluded		belongs to telemetry (monitoring reference): names MCP only as an event, span or attribute field, says nothing on configuring or controlling servers
+monitoring-usage	API request event	excluded		belongs to telemetry (monitoring reference): names MCP only as an event, span or attribute field, says nothing on configuring or controlling servers
+monitoring-usage	API error event	excluded		belongs to telemetry (monitoring reference): names MCP only as an event, span or attribute field, says nothing on configuring or controlling servers
+monitoring-usage	API refusal event	excluded		belongs to telemetry (monitoring reference): names MCP only as an event, span or attribute field, says nothing on configuring or controlling servers
+monitoring-usage	Tool decision event	excluded		belongs to telemetry (monitoring reference): names MCP only as an event, span or attribute field, says nothing on configuring or controlling servers
+monitoring-usage	Safety event	excluded		belongs to telemetry (monitoring reference): names MCP only as an event, span or attribute field, says nothing on configuring or controlling servers
+monitoring-usage	MCP server connection event	excluded		belongs to telemetry (monitoring reference): names MCP only as an event, span or attribute field, says nothing on configuring or controlling servers
+monitoring-usage	Plugin loaded event	excluded		belongs to telemetry (monitoring reference): names MCP only as an event, span or attribute field, says nothing on configuring or controlling servers
+monitoring-usage	At mention event	excluded		belongs to telemetry (monitoring reference): names MCP only as an event, span or attribute field, says nothing on configuring or controlling servers
+monitoring-usage	Hook registered event	excluded		belongs to telemetry (monitoring reference): names MCP only as an event, span or attribute field, says nothing on configuring or controlling servers
+monitoring-usage	Managed settings resolved event	excluded		belongs to telemetry (monitoring reference): names MCP only as an event, span or attribute field, says nothing on configuring or controlling servers
+monitoring-usage	Audit security events	excluded		belongs to telemetry (monitoring reference): names MCP only as an event, span or attribute field, says nothing on configuring or controlling servers
+monitoring-usage	Attribute actions to users	excluded		belongs to telemetry (monitoring reference): names MCP only as an event, span or attribute field, says nothing on configuring or controlling servers
+monitoring-usage	Audit MCP activity	excluded		repeats managed-mcp › Monitor MCP usage (OTEL_LOG_TOOL_DETAILS records servers and tools); the rest is telemetry event fields
+monitoring-usage	Map security questions to events	excluded		belongs to telemetry (monitoring reference): names MCP only as an event, span or attribute field, says nothing on configuring or controlling servers
+monitoring-usage	Map egress paths to managed controls and events	excluded		belongs to telemetry (monitoring reference): names MCP only as an event, span or attribute field, says nothing on configuring or controlling servers
+monitoring-usage	Send events to a SIEM	excluded		belongs to telemetry (monitoring reference): names MCP only as an event, span or attribute field, says nothing on configuring or controlling servers
+monitoring-usage	Security and privacy	excluded		repeats managed-mcp › Monitor MCP usage for MCP names; the rest is telemetry privacy
+network-config	Enterprise network configuration	included	authenticating.md	proxy, CA and client certificate variables for MCP sign-in requests, and where to set them for claude mcp login
+network-config	Enterprise network configuration	excluded		the rest: general network setup, not MCP
+network-config	Set a proxy or `NO_PROXY` for Claude Desktop local sessions	excluded		about the desktop app
+network-config	Network access requirements	included	connectors.md	the `mcp-proxy.anthropic.com` row
+network-config	Network access requirements	excluded		not about MCP connectors
+network-config	Desktop and claude.ai	excluded		about the desktop and web apps
+permission-modes	Actions no mode auto-approves	excluded		belongs to the settings type (permissions); MCP prompts repeat mcp › Require approval for a specific tool, file transfers and MCP events
+permission-modes	Have Claude ask before using a connector tool	included	connectors.md	
+permission-modes	How auto mode evaluates actions	excluded		belongs to the settings type (permission modes)
+permission-modes	Deny tool calls that need approval with dontAsk mode	excluded		belongs to the settings type (permission modes)
+permission-modes	Protected paths	excluded		belongs to the settings type (protected paths include `.mcp.json` and the `--mcp-config` file)
+permissions	Add a comment when you answer a permission prompt	excluded		only names MCP in passing
+permissions	Match by input parameter	excluded		belongs to the settings type (permission rules); says nothing more about MCP servers than rule matching
+permissions	Match a parameter on an MCP tool	excluded		belongs to the settings type (permission rules); says nothing more about MCP servers than rule matching
+permissions	Tool name wildcards	excluded		belongs to the settings type (permission rules); says nothing more about MCP servers than rule matching
+permissions	What `Read` and `Edit` rules cover	excluded		only names MCP in passing
+permissions	Limit file access through MCP servers	excluded		belongs to the settings type (permission rules); says nothing more about MCP servers than rule matching
+permissions	MCP	included	tools.md	characters such as `.` or spaces become `_` in tool names; the connector tool name form
+permissions	MCP	excluded		rest belongs to the settings type (permission rules)
+permissions	Precedence among rules, hooks, and mods	excluded		belongs to the settings, hooks and mods types; `requiresUserInteraction` repeats mcp › Require approval for a specific tool
+permissions	Block file-tool reads and writes outside the working directories	excluded		belongs to the settings type (permission rules); says nothing more about MCP servers than rule matching
+permissions	Move the session to another directory	included	running.md	what /cd does to MCP servers
+permissions	Move the session to another directory	excluded		rest is other project configuration
+permissions	How permissions interact with sandboxing	excluded		only names MCP in passing
+permissions	Project allow rules and workspace trust	excluded		only names MCP in passing
+permissions	What runs before you trust a folder	included	authenticating.md	the path that hasTrustDialogAccepted is keyed on
+permissions	What runs before you trust a folder	included	excluding.md	the `--setting-sources user` and `--bare` bullets on `.mcp.json`, with their lead-in
+permissions	What runs before you trust a folder	included	placing.md	the `.mcp.json` row and the nested repository sentence on reading its columns
+permissions	What runs before you trust a folder	excluded		the rest: other types, headersHelper and excluding facts
+plugin-evals	Score against the no-plugin baseline	excluded		belongs to the plugins type (plugin evals): grader exclusion for mocked calls; says nothing about configuring MCP servers outside an eval run
+plugin-evals	Set up fixtures and mocks	excluded		belongs to the plugins type (plugin evals): introduction to fixtures and mocks; says nothing about configuring MCP servers outside an eval run
+plugin-evals	Mock MCP servers	excluded		belongs to the plugins type (plugin evals): mock MCP servers and the flags that start real ones; says nothing about configuring MCP servers outside an eval run
+plugin-evals	Grant tools	excluded		belongs to the plugins type (plugin evals): granting mcp__plugin_ tools in a run; says nothing about configuring MCP servers outside an eval run
+plugin-evals	Command options	excluded		belongs to the plugins type (plugin evals): --mocks and --allow-real-servers; says nothing about configuring MCP servers outside an eval run
+plugin-evals	JSON result	excluded		belongs to the plugins type (plugin evals): result fields; says nothing about configuring MCP servers outside an eval run
+plugin-evals	Trust the plugin directory	excluded		belongs to the plugins type (plugin evals): trust prompt; real servers run outside the sandbox; says nothing about configuring MCP servers outside an eval run
+plugin-evals	How runs are isolated	excluded		belongs to the plugins type (plugin evals): personal servers and .mcp.json do not load in a run; says nothing about configuring MCP servers outside an eval run
+plugin-evals	Eval suite reference	excluded		belongs to the plugins type (plugin evals): eval directory layout; says nothing about configuring MCP servers outside an eval run
+plugin-evals	What a grader can look at	excluded		belongs to the plugins type (plugin evals): grader targets; says nothing about configuring MCP servers outside an eval run
+plugin-evals	Tools are denied, MCP tools are missing, or Bash won't run	excluded		belongs to the plugins type (plugin evals): personal servers do not load; mocked cases fail where managed-mcp.json is deployed; says nothing about configuring MCP servers outside an eval run
+plugin-evals	"mock call budget exceeded"	excluded		belongs to the plugins type (plugin evals): agent-mock call budget; says nothing about configuring MCP servers outside an eval run
+plugins/cli-reference	plugin init	excluded		belongs to the plugins type (scaffold flag)
+plugins/cli-reference	plugin install	excluded		repeats plugins/components › Include a packaged MCPB server
+plugins/cli-reference	What an uninstall deletes and keeps	excluded		belongs to the plugins type (uninstall cleanup of extracted bundles)
+plugins/cli-reference	JSON output	excluded		belongs to the plugins type (`plugin list --json` fields); server naming repeats mcp › Plugin-provided MCP servers
+plugins/cli-reference	plugin details	excluded		only names MCP in passing
+plugins/cli-reference	plugin configure	excluded		only links (bundled server settings)
+plugins/cli-reference	plugin eval	excluded		belongs to the plugins type (eval flags and mock servers)
+plugins/cli-reference	Validate a directory	excluded		belongs to the plugins type; only names MCP server files in passing
+plugins/cli-reference	Reload summary	excluded		only names MCP in passing
+plugins/cli-reference	Dependencies installed during a reload	excluded		only names MCP in passing
+plugins/cli-reference	Reloads that change MCP tools	included	running.md	reloads that add or remove a plugin MCP server
+plugins/cli-reference	Reloads that change MCP tools	excluded		rest is the LSP tool
+plugins/cli-reference	Sessions without an interactive terminal	excluded		repeats mcp › Plugin-provided MCP servers
+plugins/components	Add components to a plugin	excluded		only names MCP in passing
+plugins/components	Explore the plugin directory	excluded		repeats plugins/components › MCP servers
+plugins/components	Skills	excluded		only links (plugin skills against MCP skills)
+plugins/components	Frontmatter fields in plugin agents	excluded		belongs to the subagents type (`mcpServers` ignored in plugin agents)
+plugins/components	Hooks	excluded		belongs to the hooks type
+plugins/components	Environment, quoting, and matching MCP tools	excluded		belongs to the hooks type; tool naming repeats mcp › Plugin-provided MCP servers
+plugins/components	MCP servers	included	placing.md	the omitted wrapper, the manifest key shapes and replacement, and plugin validate
+plugins/components	MCP servers	excluded		the rest: repeats mcp Plugin-provided MCP servers; claude.ai and Cowork
+plugins/components	Reach users on claude.ai and Cowork	excluded		about the web and desktop apps (claude.ai, Cowork)
+plugins/components	Server names, tool names, and reloads	excluded		repeats mcp › Plugin-provided MCP servers
+plugins/components	Include a packaged MCPB server	included	placing.md	bundle name, required settings and how to set them
+plugins/components	Include a packaged MCPB server	excluded		the rest: manifest-reference mcpServers states the accepted paths; version history
+plugins/components	Channels	excluded		belongs to another feature (channels)
+plugins/components	Reference plugin paths and store data	excluded		the export to MCP processes repeats manifest-reference Where each variable resolves
+plugins/components	Install dependencies into the data directory	excluded		belongs to the plugins type (dependency install); `NODE_PATH` in `env` is a packaging recipe
+plugins/create	Create a Claude Code plugin	excluded		belongs to plugins; says nothing more about MCP servers
+plugins/create	Decide when to use a plugin	excluded		compares or recommends tool types (guidance)
+plugins/create	Create your first plugin	excluded		belongs to plugins; says nothing more about MCP servers
+plugins/create	Plugin layout	excluded		repeats mcp-quickstart › Troubleshooting (`~/.claude/.mcp.json` is not read); the rest belongs to plugins
+plugins/create	Test and debug	excluded		only links
+plugins/create	Convert an existing `.claude/` setup	excluded		belongs to plugins and subagents; says nothing more about MCP servers
+plugins/create	Next steps	excluded		only links
+plugins/dependencies	Plugin dependencies	excluded		only names MCP in passing: plugin dependencies
+plugins/dependencies	Declare dependencies	excluded		belongs to the plugins type (dependency version constraints); only names an MCP tool in passing
+plugins/host-marketplace	Distribute through organization settings	excluded		belongs to the plugin type (marketplace sync); says nothing more about MCP servers
+plugins/host-marketplace	Write the headersHelper command	excluded		belongs to the plugin type (marketplace headersHelper); MCP helper only referenced
+plugins/install	Install and manage plugins	excluded		only names MCP in passing
+plugins/install	Install a plugin	excluded		belongs to the plugins type; bundled server setup repeats plugins/components › Include a packaged MCPB server
+plugins/install	Manage installed plugins	excluded		repeats plugins/components › Include a packaged MCPB server
+plugins/loading	Trust check and component limits for repository plugins	included	placing.md	the trust check, MCP server approval and skipped servers
+plugins/loading	Trust check and component limits for repository plugins	excluded		background monitors: another type
+plugins/loading	Skills-directory plugins blocked by managed settings	excluded		repeats managed-mcp › Choose a pattern (strictPluginOnlyCustomization and skills-directory plugins); rest belongs to the plugin type
+plugins/loading	Plugins synced from claude.ai	excluded		belongs to another tool type (plugins)
+plugins/loading	Find plugins on disk	excluded		repeats plugins/manifest-reference › `mcpServers` (bundle extraction under mcpb/)
+plugins/loading	In-place and copied plugins	included	placing.md	the bullet on relative-path plugins
+plugins/loading	In-place and copied plugins	excluded		belongs to another tool type (plugins); rest belongs to the plugin type
+plugins/loading	Node.js package dependencies	excluded		belongs to another tool type (plugins)
+plugins/loading	Updates during a running session	excluded		belongs to another tool type (plugins)
+plugins/manifest-reference	Manifest file	excluded		only names MCP in passing (manifest example)
+plugins/manifest-reference	Validate the manifest	included	troubleshooting.md	MCP checks of claude plugin validate
+plugins/manifest-reference	Validate the manifest	excluded		other manifest checks belong to plugins
+plugins/manifest-reference	Fields	excluded		repeats plugins/manifest-reference › `mcpServers`
+plugins/manifest-reference	`name`	excluded		only names MCP in passing (plugin name example)
+plugins/manifest-reference	Component path forms	excluded		repeats plugins/manifest-reference › `mcpServers`
+plugins/manifest-reference	`mcpServers`	included	placing.md	
+plugins/manifest-reference	Path rules	excluded		repeats plugins/manifest-reference › `mcpServers` (bundle URL)
+plugins/manifest-reference	Containment and existence	excluded		repeats errors › Server file path not read; rest belongs to the plugin type
+plugins/manifest-reference	How each key combines with its default location	excluded		repeats plugins/manifest-reference › `mcpServers` (merge order)
+plugins/manifest-reference	Reference a saved value	included	placing.md	${user_config.KEY} substituted in MCP server config
+plugins/manifest-reference	Reference a saved value	excluded		the rest: other components
+plugins/manifest-reference	Fields that run through a shell	excluded		repeats mcp › Use dynamic headers for custom authentication (no ${user_config.*}; helper environment)
+plugins/manifest-reference	Channels	excluded		belongs to another feature (channels)
+plugins/manifest-reference	Where each variable resolves	included	placing.md	the exported variables for plugin stdio MCP servers
+plugins/manifest-reference	Where each variable resolves	excluded		the rest: other components; field list stated by mcp Plugin-provided MCP servers
+plugins/manifest-reference	Standard layout	excluded		repeats plugins/manifest-reference › `mcpServers` (.mcp.json at plugin root)
+plugins/marketplace-reference	How an entry combines with plugin.json	included	placing.md	when a marketplace entry mcpServers applies
+plugins/marketplace-reference	How an entry combines with plugin.json	excluded		the rest: other components
+plugins/marketplace-reference	Git submodules in the marketplace repository	excluded		only names MCP in passing
+plugins/marketplace-reference	Validation messages	excluded		belongs to plugins type (marketplace validation); says nothing more about MCP servers
+plugins/measure	Measure what a plugin costs	excluded		belongs to the plugin type (cost of a plugin); MCP only in the inventory
+plugins/measure	Unused plugins in `/doctor`	excluded		only names MCP in passing
+plugins/measure	Usage share in `/usage`	excluded		only names MCP in passing
+plugins/mods/admin	Know what happens by default	included	managed.md	the bullet on a mod that holds a managed server
+plugins/mods/admin	Know what happens by default	excluded		belongs to another tool type (mods); rest belongs to the plugin/mods type
+plugins/mods/admin	Review what a mod can do	excluded		belongs to the plugin/mods type: what a mod can call ($.mcp.call, $.env.set)
+plugins/mods/admin	Choose how much to allow	excluded		belongs to another tool type (mods); rest belongs to the plugin/mods type
+plugins/mods/admin	Install your organization's mods and set the order	excluded		only names MCP in passing (managed-mcp.json as a guard condition)
+plugins/mods/admin	Enforce a policy with a mod of your own	excluded		belongs to another tool type (mods); rest belongs to the plugin/mods type
+plugins/mods/admin	Next steps	excluded		only links
+plugins/mods/api	Add a tool	excluded		belongs to the mods (plugins) type: a tool registered by a mod
+plugins/mods/api	Reach files, processes, and the network	excluded		belongs to the mods (plugins) type (`$.mcp` call)
+plugins/mods/create	Create a mod	excluded		only links
+plugins/mods/create	Get type definitions for your version	excluded		only names MCP in passing (mods)
+plugins/mods/events	Filter which events a hook handles	excluded		belongs to another tool type (plugin mods hooks); says nothing more about MCP servers
+plugins/mods/events	Guard or change a tool call	excluded		belongs to another tool type (plugin mods hooks); says nothing more about MCP servers
+plugins/mods/events	Check whether a tool call is read-only	excluded		belongs to another tool type (plugin mods hooks); says nothing more about MCP servers
+plugins/mods/events	Filter a `tool.check` hook by whether the call is read-only	excluded		belongs to another tool type (plugin mods hooks); says nothing more about MCP servers
+plugins/mods/overview	What a mod can do	excluded		compares or recommends tool types (guidance)
+plugins/mods/overview	Turn mods on or off	excluded		belongs to the plugin/mods type: MCP servers only named as still loading
+plugins/mods/overview	Compare mods, settings hooks, skills, and MCP servers	excluded		compares or recommends tool types (guidance)
+plugins/mods/overview	Mods built into Claude Code	excluded		only names MCP in passing (charts mod)
+plugins/mods/troubleshoot	Messages from the built-in guard	excluded		belongs to the plugins type (mods guard message); says nothing about configuring MCP servers
+plugins/org	Control matrix	excluded		repeats settings-reference › `disableSideloadFlags`; rest: belongs to plugins type
+plugins/overview	Plugins overview	excluded		only names MCP in passing
+plugins/overview	Understand what a plugin is	excluded		only names MCP in passing
+plugins/overview	Decide whether you need a plugin	excluded		compares tool types (guidance)
+plugins/overview	What an enabled plugin adds to your sessions	excluded		repeats mcp › Plugin-provided MCP servers and Scale with MCP Tool Search
+plugins/overview	Get plugins from a marketplace	excluded		only names MCP in passing
+plugins/publish	Prepare your plugin for release	excluded		repeats mcp › Plugin-provided MCP servers (`${CLAUDE_PLUGIN_ROOT}`)
+plugins/publish	Submit to Anthropic's directory	excluded		belongs to plugins (directory submission); says nothing more about MCP servers
+plugins/security	Understand what a plugin can do	excluded		repeats sandbox-reference › What runs outside the sandbox
+plugins/security	Review a plugin before you install	excluded		belongs to plugins; says nothing more about MCP servers
+plugins/security	Remove a plugin you no longer trust	included	authenticating.md	uninstalling does not revoke its MCP servers' sign-in tokens
+plugins/security	Remove a plugin you no longer trust	excluded		the rest: plugin removal, another type
+plugins/security	Trust warning before you install	excluded		only names MCP in passing
+plugins/security	Permissions warning after you install	excluded		only names MCP in passing
+plugins/troubleshooting	`Run /reload-plugins to apply.`	excluded		repeats plugins/cli-reference › Reloads that change MCP tools
+plugins/troubleshooting	`Invalid MCP server config for "<server>"` and MCP servers that don't start	included	troubleshooting.md	
+plugins/troubleshooting	`Invalid MCP server config for "<server>": <error>`	included	troubleshooting.md	
+plugins/troubleshooting	`Bundled MCP server "<name>" was not started: it needs configuration`	included	troubleshooting.md	
+plugins/troubleshooting	Server is configured but never connects	included	troubleshooting.md	
+plugins/troubleshooting	Build a plugin	excluded		only links
+plugins/troubleshooting	Set the `userConfig` values	excluded		belongs to the plugins type; `<server>.<key>` repeats plugins/components › Include a packaged MCPB server
+plugins/troubleshooting	`--plugin-dir is disabled by your organization's managed settings (disableSideloadFlags)`	excluded		repeats settings-reference › `disableSideloadFlags`
+sandbox-admin-config	Plan for tools and commands that run unsandboxed	excluded		only links (to managed-mcp); that local servers run unsandboxed is taken from sandboxing › Tools and programs that run outside the sandbox
+sandbox-environments	Compare sandboxing approaches	excluded		repeats sandbox-environments › Sandboxed Bash tool (MCP servers run on the host)
+sandbox-environments	Choose an approach	excluded		compares or recommends tool types (guidance)
+sandbox-environments	How isolation relates to permission modes	excluded		compares or recommends tool types (guidance)
+sandbox-environments	Sandboxed Bash tool	excluded		repeats sandbox-reference › What runs outside the sandbox; rest belongs to the settings type (sandbox)
+sandbox-environments	Sandbox runtime	included	running.md	the sentence that the runtime constrains MCP servers
+sandbox-environments	Sandbox runtime	excluded		repeats sandbox-environments › Sandboxed Bash tool
+sandbox-environments	Set up and launch the runtime	included	running.md	the sentence on `srt` and standalone MCP servers
+sandbox-environments	Set up and launch the runtime	excluded		only names MCP in passing; rest is sandbox runtime setup
+sandbox-environments	What the runtime blocks on its own	excluded		belongs to the settings type (sandbox write denies, .mcp.json among them)
+sandbox-reference	Credentials hidden by default	excluded		belongs to the settings type (sandbox); unsandboxed MCP servers repeats sandbox-reference › What runs outside the sandbox
+sandbox-reference	Configuration files that sandboxed writes can fail on	excluded		belongs to the settings type (sandbox); only names `.mcp.json`
+sandbox-reference	What runs outside the sandbox	included	running.md	the local MCP servers item
+sandbox-reference	What runs outside the sandbox	excluded		rest is other programs
+sandboxing	Tools and programs that run outside the sandbox	excluded		repeats sandbox-reference › What runs outside the sandbox; the rest belongs to the settings type (sandbox)
+security	Additional safeguards	excluded		repeats mcp › Project scope (.mcp.json approval prompt)
+security	MCP security	excluded		repeats managed-mcp (introduction: connectors are reviewed, no MCP server is security-audited) and mcp › MCP installation scopes; the rest is guidance
+security	IDE security	excluded		only links
+self-hosted-environments	Get started	excluded		only links
+self-hosted-environments-configuration	Wrapper scripts	excluded		about self-hosted environments; only names MCP in passing (other wrapper content)
+self-hosted-environments-configuration	Send model requests to Bedrock or Agent Platform	excluded		only names MCP in passing (stdio servers inherit credentials)
+self-hosted-environments-configuration	MCP servers	excluded		about self-hosted environments
+self-hosted-environments-configuration	Wait for MCP servers before the first turn	excluded		about self-hosted environments
+self-hosted-environments-configuration	Turn off built-in session tools	excluded		about self-hosted environments; belongs to settings (deny rules for the server's tools)
+self-hosted-environments-configuration	Pre-approve specific tools	excluded		belongs to settings (permission rules)
+self-hosted-environments-configuration	Repository settings in sessions with several repositories	excluded		about self-hosted environments
+self-hosted-environments-deploy	Harden your deployment	excluded		only names MCP in passing
+self-hosted-environments-deploy	Network requirements	excluded		repeats self-hosted-environments-deploy › Connector traffic leaves your network; rest names MCP in passing
+self-hosted-environments-deploy	Build the runner image	excluded		only names MCP in passing
+self-hosted-environments-deploy	Size CPU and memory for sessions	excluded		only names MCP in passing
+self-hosted-environments-deploy	Connector traffic leaves your network	excluded		about self-hosted environments; rest is runner network guidance
+self-hosted-environments-deploy	Some sessions don't count as idle	excluded		only names MCP in passing (runner idle and release behaviour)
+self-hosted-environments-deploy	What's next	excluded		only links
+self-hosted-environments-quickstart	What's next	excluded		only links
+self-hosted-environments-reference	Environment-variable-only settings	excluded		belongs to self-hosted runner configuration (MCP seeding); only names MCP in passing
+self-hosted-environments-testing	Example script	excluded		only names MCP in passing: custom MCP tools as a test idea
+server-managed-settings	Configure server-managed settings (2)	excluded		belongs to the settings type (`Read` rules do not stop MCP servers)
+server-managed-settings	Current limitations	excluded		repeats managed-mcp (`managed-mcp.json` cannot be delivered through server-managed settings; `managedMcpServers`)
+server-managed-settings	Fetch and caching behavior	excluded		repeats managed-mcp › When provided servers connect
+settings	Find or create your settings files	excluded		repeats mcp › MCP installation scopes
+settings	Settings in cloud sessions	excluded		only names MCP in passing
+settings	What's next	excluded		only links
+settings-example	An organization's managed settings	excluded		repeats managed-mcp › policy-based control with allowlists and denylists
+settings-reference	Settings index	excluded		only links
+settings-reference	`allowManagedPermissionRulesOnly`	excluded		repeats settings-reference `allowManagedMcpServersOnly` and managed-mcp › Restrict the allowlist to managed settings only
+settings-reference	`permissions.allow`	excluded		belongs to the settings type (permission rules); says nothing more about MCP servers than rule matching
+settings-reference	Permission rule syntax	excluded		only links
+settings-reference	`permissions.deny`	excluded		belongs to the settings type (permission rules); says nothing more about MCP servers than rule matching
+settings-reference	`permissions.blockWritesOutsideWorkingDirectories`	excluded		belongs to the settings type (permission rules); says nothing more about MCP servers than rule matching
+settings-reference	What else `denyInsteadOfPrompting` stops	excluded		belongs to the settings type (modes.md); rest belongs to the settings type; the project-server approval wait only links
+settings-reference	`verbose`	excluded		only names MCP in passing
+settings-reference	`hooks`	excluded		belongs to the hooks type (`mcp_tool` handler); says nothing more about MCP servers
+settings-reference	`strictPluginOnlyCustomization`	excluded		repeats managed-mcp › Choose a pattern; rest belongs to the settings type
+settings-reference	`strictPluginOnlyCustomization.skills`	included	skills.md	the sentences that the lock blocks MCP server skills and that connector skills still load
+settings-reference	`strictPluginOnlyCustomization.skills`	excluded		rest belongs to the skills type
+settings-reference	`strictPluginOnlyCustomization.mcp`	included	managed.md	keeps loading managed-mcp.json servers
+settings-reference	`strictPluginOnlyCustomization.mcp`	excluded		rest of the section: other settings; another type or MCP file
+settings-reference	`pluginConfigs`	included	placing.md	the mcpServers field and why project and local entries are ignored
+settings-reference	`pluginConfigs`	excluded		the rest: other types
+settings-reference	`prependPlugins`	excluded		belongs to the plugins type; `managed-mcp.json` only named as a condition
+settings-reference	`appendPlugins`	excluded		belongs to the plugins type; `managed-mcp.json` only named as a condition
+settings-reference	MCP	excluded		only links
+settings-reference	`allowAllClaudeAiMcps`	excluded		repeats managed-mcp › Allow claude.ai connectors alongside the managed set
+settings-reference	`allowClaudeInChromeWithManagedMcp`	excluded		repeats managed-mcp › Allow Claude in Chrome alongside the managed set
+settings-reference	`allowedMcpServers`	excluded		repeats managed-mcp › Policy-based control with allowlists and denylists, and › Servers that skip the allowlist check
+settings-reference	`allowManagedMcpServersOnly`	excluded		repeats managed-mcp › Restrict the allowlist to managed settings only, and › How a server is evaluated
+settings-reference	`deniedMcpServers`	excluded		repeats managed-mcp › How `serverName` entries match, and › How a server is evaluated
+settings-reference	`desktopMcpServersListScope`	excluded		about the desktop app
+settings-reference	`disableDirectMcpSkills`	included	skills.md	the sentence that a true in any admin source keeps skills off, and the clause that an HKCU false is ignored
+settings-reference	`disableDirectMcpSkills`	excluded		rest repeats mcp › Turn on MCP skills for organizations, on cloud providers, Restrict MCP skills
+settings-reference	`disableClaudeAiConnectors`	included	connectors.md	project `false` cannot override; neither source turns them back on; `--mcp-config` servers unaffected
+settings-reference	`disableClaudeAiConnectors`	excluded		repeats mcp Disable claude.ai connectors
+settings-reference	`disabledMcpjsonServers`	included	placing.md	description, type, default, any-file rejection, precedence and the dialog write
+settings-reference	`disabledMcpjsonServers`	excluded		Scope line and example: settings type
+settings-reference	`enableAllProjectMcpServers`	included	placing.md	description, type, default, the dialog write and the `false` bullet
+settings-reference	`enableAllProjectMcpServers`	excluded		Scope line: settings type; the Project scope pointer and rejection repeat; example
+settings-reference	`enabledMcpjsonServers`	included	placing.md	description, type, default, the dialog write and the example
+settings-reference	`enabledMcpjsonServers`	excluded		Scope line: settings type; rejection repeats
+settings-reference	`managedMcpServers`	excluded		repeats managed-mcp › Provide servers through managed settings
+settings-reference	`disableDesktopLocalSessions`	excluded		about the desktop app
+settings-reference	`customHeadersHelper`	excluded		only says that MCP requests are outside its subject; rest is model-request headers (settings type)
+settings-reference	`disableSideloadFlags`	included	managed.md	--mcp-config rejection, cloud sessions, sdk entries, mcp add and .mcp.json still work
+settings-reference	`disableSideloadFlags`	excluded		rest of the section: other settings; another type or MCP file
+settings-reference	`managedSourcesBehavior`	excluded		repeats managed-settings › Compose every managed source; rest belongs to the settings type, or repeats managed-mcp › Where `managedMcpServers` applies
+setup	Remove configuration files	excluded		only names MCP in passing (uninstall removes server configuration)
+third-party-integrations	Use MCP for integrations	excluded		compares or recommends (guidance): a central team checks in .mcp.json
+zero-data-retention	What ZDR does not cover	excluded		only names MCP in passing (data retention)
+channels-reference	Channels reference	excluded		belongs to another feature (channels); rest: repeats mcp › Push messages with channels; links
+channels-reference	Overview	excluded		belongs to another feature (channels)
+channels-reference	Example: build a webhook receiver	excluded		belongs to another feature (channels); rest: example server code
+channels-reference	Test during the research preview	excluded		belongs to another feature (channels)
+channels-reference	Server options	excluded		belongs to another feature (channels)
+channels-reference	Notification format	excluded		belongs to another feature (channels)
+channels-reference	Expose a reply tool	excluded		belongs to another feature (channels); rest: example code
+channels-reference	Gate inbound messages	excluded		belongs to another feature (channels)
+channels-reference	Relay permission prompts	excluded		belongs to another feature (channels)
+channels-reference	Permission request fields	excluded		belongs to another feature (channels)
+channels-reference	Add relay to a chat bridge	excluded		belongs to another feature (channels)
+channels-reference	Full example	excluded		repeats channels-reference › Expose a reply tool and Add relay to a chat bridge (assembled example code)
+channels-reference	See also	excluded		only links
+cli-reference	CLI commands	excluded		repeats mcp › Add a connector from your terminal and mcp › Authenticate from the command line; the claude mcp row only links
+cli-reference	CLI flags	included	adding.md	--mcp-config row: loads servers from JSON files or strings (space-separated), with its example
+cli-reference	CLI flags	included	excluding.md	the `--strict-mcp-config` row; the MCP clause of the `--tools` row
+cli-reference	CLI flags	included	running.md	the --permission-prompt-tool sentence on waiting for its server; the MCP clause of the `--restricted` row
+cli-reference	CLI flags	excluded		rest of the table handed elsewhere
+code-mode	Code Mode limitations	excluded		repeats mcp › Send files to a connector and › MCP events
+code-mode	Permission checks	excluded		belongs to the settings type (permission rules); says nothing more about MCP servers than rule matching
+code-mode	Limit shell commands with the sandbox	excluded		belongs to the sandbox settings; only names MCP in passing
+code-mode	Stop code in progress	excluded		only names MCP in passing
+code-mode	Code Mode doesn't start	excluded		repeats vs-code-troubleshooting › Remove data after you uninstall the VS Code extension (logout removes MCP logins)
+commands	First session in a repo	excluded		only names MCP in passing
+commands	All commands	included	adding.md	the /import row's MCP servers, flags and unavailability
+commands	All commands	included	running.md	the /mcp row, and from the /reload-plugins row that -p does not apply plugin MCP server changes
+commands	All commands	excluded		other commands, not about adding servers; other commands and clauses
+commands	MCP prompts	excluded		repeats mcp › Use MCP prompts as commands
+env-vars	Variables	included	adding.md	only the CLAUDE_CODE_CONFIG_LOCK_WAIT_MS row
+env-vars	Variables	included	authenticating.md	row MCP_OAUTH_CALLBACK_PORT
+env-vars	Variables	included	authoring.md	the `CLAUDECODE` row, for what an MCP server receives; the `CLAUDE_CODE_CHILD_SESSION` row, for what an MCP server receives; the `CLAUDE_CODE_SESSION_ID` row, for what an MCP server receives; the `CLAUDE_CODE_MCP_TOOL_DISCOVERY` row, for what an MCP server receives
+env-vars	Variables	included	excluding.md	the `CLAUDE_CODE_SIMPLE` row (MCP tools from `--mcp-config`) and the `CLAUDE_CODE_SAFE_MODE` row
+env-vars	Variables	included	placing.md	the `CLAUDE_CODE_AUTOMOUNT_ROOTS` row
+env-vars	Variables	included	running.md	rows CLAUDE_CODE_MCP_ALLOWLIST_ENV, CLAUDE_CODE_SHELL_PREFIX, CLAUDE_CODE_MCP_STARTUP_WAIT_MS, MCP_CONNECTION_NONBLOCKING, MCP_CONNECT_TIMEOUT_MS, MCP_DISCOVERY_CACHE_MAX_STALE_S, _STRIKES, _TTL_S, both CONNECTION_BATCH_SIZE rows, CLAUDE_CODE_SUBPROCESS_ENV_SCRUB, CLAUDE_CODE_TOOL_MEMORY_CGROUP_EXCLUDE; per-request limit and floors from MCP_TOOL_TIMEOUT and floor and cap from CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT; the `CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS` row
+env-vars	Variables	excluded		other variables belong to other files or types; other rows: outside this file's task or owned elsewhere; the other rows: other files or types; version history; other variables
+env-vars	What the subprocess environment scrub removes	included	running.md	the scrub of stdio MCP server environments
+env-vars	What the subprocess environment scrub removes	excluded		rest is other subprocesses and sandbox effects
+env-vars	Features that need feature-flag fetching	excluded		belongs to another feature (channels); MCP tasks, skills, events, --web and file transfer bullets repeat the mcp page requirement sections
+fullscreen	Use the mouse	excluded		only names MCP in passing
+glossary	Glossary	excluded		only links
+glossary	Agentic loop	excluded		only names MCP in passing
+glossary	Bare mode	excluded		repeats headless › Start faster with bare mode
+glossary	Channel	excluded		repeats channels-reference › Channels reference
+glossary	Command	excluded		only names MCP in passing
+glossary	Connector	excluded		repeats mcp › Use MCP servers from claude.ai
+glossary	Hook	excluded		belongs to hooks type; says nothing more about MCP servers
+glossary	MCP (Model Context Protocol)	excluded		only names MCP in passing (definition)
+glossary	MCP server	excluded		repeats mcp › Installing MCP servers
+glossary	MCP Tool Search	excluded		repeats mcp › Scale with MCP Tool Search
+glossary	Plugin	excluded		only names MCP in passing
+hooks	Hooks reference	excluded		only names MCP in passing: page introduction
+hooks	Hook lifecycle	excluded		belongs to the hooks type: hook events, including Elicitation; says nothing more about MCP servers that this type needs
+hooks	Configuration	excluded		belongs to the hooks type: hook configuration; says nothing more about MCP servers that this type needs
+hooks	Matcher patterns	excluded		belongs to the hooks type: matcher patterns; says nothing more about MCP servers that this type needs
+hooks	Match MCP tools	excluded		belongs to the hooks type: matching MCP tools; the tool naming repeats mcp › Plugin-provided MCP servers; says nothing more about MCP servers that this type needs
+hooks	Hook handler fields	excluded		belongs to the hooks type: hook handler types; says nothing more about MCP servers that this type needs
+hooks	Common fields	excluded		belongs to the hooks type: common hook fields; says nothing more about MCP servers that this type needs
+hooks	MCP tool hook fields	excluded		belongs to the hooks type: mcp_tool hook fields; the scoped server name repeats mcp › Plugin-provided MCP servers; says nothing more about MCP servers that this type needs
+hooks	How the tool's result is read	excluded		belongs to the hooks type: how an mcp_tool hook result is read; says nothing more about MCP servers that this type needs
+hooks	When the server is still connecting	excluded		belongs to the hooks type: when an mcp_tool hook waits for its server, and that it starts no OAuth flow; says nothing more about MCP servers that this type needs
+hooks	Events that fire before MCP servers are available	excluded		belongs to the hooks type: events where mcp_tool hooks are skipped; says nothing more about MCP servers that this type needs
+hooks	Reference scripts by path	excluded		belongs to the hooks type: path placeholders; CLAUDE_PROJECT_DIR for stdio servers repeats mcp › Option 3: Add a local stdio server; says nothing more about MCP servers that this type needs
+hooks	Environment variables a hook inherits	excluded		belongs to the hooks type: hook environment; says nothing more about MCP servers that this type needs
+hooks	Timeouts	excluded		belongs to the hooks type: hook timeouts; says nothing more about MCP servers that this type needs
+hooks	Block the action when a hook fails	excluded		belongs to the hooks type: onFailure on mcp_tool hooks; says nothing more about MCP servers that this type needs
+hooks	SessionStart	excluded		belongs to the hooks type: SessionStart; says nothing more about MCP servers that this type needs
+hooks	Setup decision control	excluded		belongs to the hooks type: Setup; says nothing more about MCP servers that this type needs
+hooks	UserPromptSubmit	excluded		belongs to the hooks type: UserPromptSubmit; says nothing more about MCP servers that this type needs
+hooks	UserPromptExpansion input	excluded		belongs to the hooks type: mcp_prompt as an expansion_type in hook input; says nothing more about MCP servers that this type needs
+hooks	PreSkillShellCommand	excluded		belongs to the hooks type: PreSkillShellCommand; says nothing more about MCP servers that this type needs
+hooks	PreSkillShellCommand decision control	excluded		belongs to the hooks type: PreSkillShellCommand decision control; says nothing more about MCP servers that this type needs
+hooks	PreToolUse	excluded		belongs to the hooks type: PreToolUse; says nothing more about MCP servers that this type needs
+hooks	PreToolUse input	excluded		belongs to the hooks type: the mcp_server object in PreToolUse input; says nothing more about MCP servers that this type needs
+hooks	Tools that require user interaction	excluded		belongs to the hooks type: a hook cannot skip a requiresUserInteraction prompt; the mark repeats mcp › Require approval for a specific tool; says nothing more about MCP servers that this type needs
+hooks	Defer a tool call for later	excluded		belongs to the hooks type: deferring a tool call; says nothing more about MCP servers that this type needs
+hooks	Resume when a deferred tool is unavailable	excluded		belongs to the hooks type: resuming a deferred call whose MCP server is not connected; says nothing more about MCP servers that this type needs
+hooks	PermissionRequest input	excluded		belongs to the hooks type: PermissionRequest input; says nothing more about MCP servers that this type needs
+hooks	Write permission rules as objects	excluded		belongs to the hooks type: permission rules returned by a hook; says nothing more about MCP servers that this type needs
+hooks	PostToolUse input	excluded		belongs to the hooks type: PostToolUse input; says nothing more about MCP servers that this type needs
+hooks	PostToolUse decision control	excluded		belongs to the hooks type: updatedMCPToolOutput; says nothing more about MCP servers that this type needs
+hooks	PostToolUseFailure	excluded		belongs to the hooks type: PostToolUseFailure; says nothing more about MCP servers that this type needs
+hooks	PostToolUseFailure input	excluded		belongs to the hooks type: PostToolUseFailure input; says nothing more about MCP servers that this type needs
+hooks	PermissionDenied input	excluded		belongs to the hooks type: PermissionDenied input; says nothing more about MCP servers that this type needs
+hooks	Notification	excluded		belongs to the hooks type: Notification matchers, including elicitation types; says nothing more about MCP servers that this type needs
+hooks	Stop input	excluded		belongs to the hooks type: Stop input fields for MCP tasks; says nothing more about MCP servers that this type needs
+hooks	Elicitation	excluded		belongs to the hooks type: Elicitation hook; says nothing more about MCP servers that this type needs
+hooks	Elicitation input	excluded		belongs to the hooks type: Elicitation hook input; says nothing more about MCP servers that this type needs
+hooks	Elicitation output	excluded		belongs to the hooks type: Elicitation hook output; says nothing more about MCP servers that this type needs
+hooks	Answer a form request from a script	excluded		belongs to the hooks type: answering an elicitation from a hook script; says nothing more about MCP servers that this type needs
+hooks	ElicitationResult	excluded		belongs to the hooks type: ElicitationResult hook; says nothing more about MCP servers that this type needs
+hooks	ElicitationResult input	excluded		belongs to the hooks type: ElicitationResult hook input; says nothing more about MCP servers that this type needs
+hooks	ElicitationResult output	excluded		belongs to the hooks type: ElicitationResult hook output; says nothing more about MCP servers that this type needs
+hooks	Prompt-based hooks	excluded		belongs to the hooks type: which events take mcp_tool hooks; says nothing more about MCP servers that this type needs
+interactive-mode	General controls	excluded		only names MCP in passing (transcript viewer)
+interactive-mode	Commands	excluded		repeats mcp › Use MCP prompts as commands
+interactive-mode	Queue messages while Claude works	excluded		only names MCP in passing (IDE selection)
+interactive-mode	Background a session with messages queued	excluded		only names MCP in passing (IDE selection)
+keybindings	Select actions	excluded		only names MCP in passing
+model-config	Check what triggered fallback	excluded		only names MCP in passing
+self-hosted-agent-proxy-deploy	Limits of blocking GitHub hosts at the Agent Proxy	excluded		only names MCP in passing
+self-hosted-agent-proxy-troubleshooting	Claude API errors for programs in a session	excluded		about self-hosted cloud sessions; only names MCP in passing
+self-hosted-environments-identity	What the token proves	excluded		about self-hosted cloud session tokens; only names MCP in passing
+self-hosted-environments-identity	Scope derived credentials	excluded		about self-hosted cloud session tokens; only names MCP in passing
+tools-reference	Tools reference	included	running.md	the `McpEvents` and `ReadNotifications` rows
+tools-reference	Tools reference	included	tools.md	the `ListMcpResourcesTool` and `ReadMcpResourceTool` rows
+tools-reference	Tools reference	excluded		repeats mcp › Tool availability and MCP events (rest of the tool table only names MCP)
+tools-reference	Memory limit on Linux and WSL	included	running.md	the cap on local MCP server processes
+tools-reference	Memory limit on Linux and WSL	excluded		rest is tool command capping
+tools-reference	WebSearch tool behavior	excluded		only names MCP in passing
+tools-reference	Check which tools are available	excluded		only names MCP in passing (`/mcp` for tool names)
+tools-reference	See also	excluded		only links

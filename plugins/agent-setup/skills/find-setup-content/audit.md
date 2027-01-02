@@ -27,7 +27,7 @@ check what only the files can show:
 | Subagents | Every frontmatter field is in the table, and its value is one the table allows. `name` is set and unique. Every tool, skill and MCP server named exists | `subagents/index.md`, `frontmatter.md`, `tools.md` |
 | Hooks | The event exists and supports a matcher, where there is one. The matcher can match a real tool name. The script exists, can be executed, and uses the exit code and JSON shape the event reads | `hooks/index.md`, `events.md`, `input-output.md` |
 | Settings | The JSON parses. Each key exists, and the file it is in is one that key is read from. Each permission rule has a form that matches the calls it is meant for | `settings/index.md`, `keys.md`, `permissions.md` |
-| `.mcp.json` | The JSON parses. Each local command or file it starts exists. Each environment variable it expands is documented for whoever clones the repository | |
+| `.mcp.json` | The JSON parses. Every entry with a `url` has a `type`. Each local command or file it starts exists, with no path that depends on the launch directory. Each environment variable it expands is documented for whoever clones the repository | `mcp/index.md`, `adding.md`, `placing.md` |
 
 Look a field or key up in its table rather than trusting memory: one that seems wrong may be new, and one that seems
 right may be ignored in this file. Cite the reference section in the finding. Where the reference says the
