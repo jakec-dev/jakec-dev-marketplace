@@ -53,7 +53,14 @@ awk '
   printf '\n- [%s](%s): %s\n' "$name" "$name" "$task" | wrap
   awk '
     function entry() { if (heading != "") printf "  - %s (%d-%d)\n", heading, start, last }
-    /^[ \t]*(```|~~~)/ { fence = !fence }
+    /^[ \t]*(```|~~~)/ {
+      mark = $0; sub(/^[ \t]*/, "", mark)
+      tick = substr(mark, 1, 1); size = 0
+      while (substr(mark, size + 1, 1) == tick) size++
+      # A fence closes only on its own character, at least as many of them, and nothing after
+      if (!fence) { fence = size; opener = tick }
+      else if (tick == opener && size >= fence && substr(mark, size + 1) ~ /^[ \t]*$/) fence = 0
+    }
     !fence && /^## / {
       entry()
       heading = $0 == "## Contents" ? "" : substr($0, 4)

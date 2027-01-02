@@ -42,9 +42,10 @@ cat >"$root/rules/second.md" <<'EOF'
 
 ## Alpha
 
-```markdown
-## Not a heading, inside a fence
+````markdown
 ```
+## Not a heading, inside a fence
+````
 
 ## A heading that is long enough to wrap once the generator has added the first and the last line of its section to it
 
@@ -68,10 +69,10 @@ expected='## Topics
 - [second.md](second.md): a task whose description is long enough to wrap: word word word word word word word word word
   word word word word word word word word word word word word word word word word word word word word word and carries
   on here
-  - Alpha (7-11)
+  - Alpha (7-12)
   - A heading that is long enough to wrap once the generator has added the first and the last line of its section to it
-    (13-13)
-  - Not stated by the documentation (15-15)'
+    (14-14)
+  - Not stated by the documentation (16-16)'
 expect 'topics in order, wrapped, with line ranges, fences and contents skipped' 0 "$expected" "$root/rules" "$root/topics.md"
 
 printf -- '- `missing.md`: a task\n' >"$root/missing-topics.md"

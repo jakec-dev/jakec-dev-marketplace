@@ -13,11 +13,14 @@ silently, with a field ignored or a file skipped and no error in the session.
 A subagent is defined in a Markdown file in `.claude/agents/`, `~/.claude/agents/` or a plugin's `agents/`, or as JSON
 passed to `claude --agents`.
 
+**Open this plugin's files with the Read tool only.** Claude Code blocks `cd`, `grep`, `cat` and `awk` on them, or asks
+the user first, because they are outside the project. To find a section, don't search for its heading: each `index.md`
+ends with a Topics list that gives the lines of every section. `(120-168)` is `offset` 120, `limit` 49.
+
 1. **Read both indexes in full:** `${CLAUDE_PLUGIN_ROOT}/reference/subagents/index.md` and
    `${CLAUDE_PLUGIN_ROOT}/guidance/index.md`. Their key facts and key principles apply to every task.
 2. **Read `${CLAUDE_PLUGIN_ROOT}/guidance/write-subagents.md` in full,** then pick the other sections the task needs
-   from the two Topics lists. Read each one with the Read tool alone, by its lines in the Topics list: `(120-168)` is
-   `offset` 120, `limit` 49. Don't search the plugin's files through Bash: that can need the user's permission.
+   from the two Topics lists. Read each one by its lines in the Topics list.
    - To write or fix a definition, always read `placing.md` for the scope and `frontmatter.md › Frontmatter fields`,
      and `frontmatter.md › Plugin agents` for an agent in a plugin.
    - Read the `tools.md` sections for the tools, MCP servers and permission mode the subagent uses.

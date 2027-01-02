@@ -37,7 +37,14 @@ check_topic() {
     }
     FNR == 1 && !/^# / { print file ":1: first line is not a # title" }
     /^## / { in_contents = ($0 == "## Contents"); if (in_contents) contents = 1 }
-    /^[ \t]*(```|~~~)/ { fence = !fence }
+    /^[ \t]*(```|~~~)/ {
+      mark = $0; sub(/^[ \t]*/, "", mark)
+      tick = substr(mark, 1, 1); size = 0
+      while (substr(mark, size + 1, 1) == tick) size++
+      # A fence closes only on its own character, at least as many of them, and nothing after
+      if (!fence) { fence = size; opener = tick }
+      else if (tick == opener && size >= fence && substr(mark, size + 1) ~ /^[ \t]*$/) fence = 0
+    }
     # format.md exempts a line holding a link, a table row and a line inside a code block from the length limit.
     !fence && length($0) > 120 && !/\]\((https?:|#)/ && !/^[ \t]*\|/ {
       print file ":" FNR ": line longer than 120 characters"

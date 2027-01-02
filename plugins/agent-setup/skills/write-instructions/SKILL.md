@@ -13,11 +13,14 @@ rule whose pattern matches nothing, fails without an error.
 To find out what a repository's instructions should say, rather than write something the user has in mind, use
 `/agent-setup:find-setup-content`, which tests each candidate.
 
+**Open this plugin's files with the Read tool only.** Claude Code blocks `cd`, `grep`, `cat` and `awk` on them, or asks
+the user first, because they are outside the project. To find a section, don't search for its heading: each `index.md`
+ends with a Topics list that gives the lines of every section. `(120-168)` is `offset` 120, `limit` 49.
+
 1. **Read both indexes in full:** `${CLAUDE_PLUGIN_ROOT}/reference/instructions/index.md` and
    `${CLAUDE_PLUGIN_ROOT}/guidance/index.md`. Their key facts and key principles apply to every task.
 2. **Read `${CLAUDE_PLUGIN_ROOT}/guidance/write.md` in full,** then pick the other sections the task needs from the two
-   Topics lists. Read each one with the Read tool alone, by its lines in the Topics list: `(120-168)` is `offset` 120,
-   `limit` 49. Don't search the plugin's files through Bash: that can need the user's permission.
+   Topics lists. Read each one by its lines in the Topics list.
    - To pick the file, read `choose.md › The instruction file the repository already uses` and the `placing.md` section
      for it. Where the repository has an `AGENTS.md`, or the user asks for one, read `agents-md.md` too.
    - For a rule with `paths`, read `scoping.md`.

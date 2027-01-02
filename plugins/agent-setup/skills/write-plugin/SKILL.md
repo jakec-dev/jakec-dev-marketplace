@@ -15,11 +15,14 @@ What goes inside a plugin has its own skills: `/agent-setup:write-skill`, `/agen
 package around it. A mod, a module that changes Claude Code's own interface, has no reference here: say so, and use the
 documentation at `https://code.claude.com/docs/en/plugins/mods/overview`.
 
+**Open this plugin's files with the Read tool only.** Claude Code blocks `cd`, `grep`, `cat` and `awk` on them, or asks
+the user first, because they are outside the project. To find a section, don't search for its heading: each `index.md`
+ends with a Topics list that gives the lines of every section. `(120-168)` is `offset` 120, `limit` 49.
+
 1. **Read both indexes in full:** `${CLAUDE_PLUGIN_ROOT}/reference/plugins/index.md` and
    `${CLAUDE_PLUGIN_ROOT}/guidance/index.md`. Their key facts and key principles apply to every task.
 2. **Pick the sections the task needs** from the two Topics lists, and from `Stated in other references` for what a
-   component does inside a plugin. Read each one with the Read tool alone, by its lines in the Topics list: `(120-168)`
-   is `offset` 120, `limit` 49. Don't search the plugin's files through Bash: that can need the user's permission.
+   component does inside a plugin. Read each one by its lines in the Topics list.
    - To start a plugin, read `creating.md › Plugin layout` and `› A minimal plugin`. To package a setup that exists,
      read `creating.md › Convert an existing .claude/ setup`, and the rows of `Stated in other references` for each
      component it holds.
